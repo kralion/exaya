@@ -64,8 +64,7 @@ export const Route = createRootRoute({
   head: () => ({
     meta: [
       {
-        title:
-          "Exaya - Tu Solución Integral de Gestión de Transportes",
+        title: "Exaya - Tu Solución Integral de Gestión de Transportes",
       },
       {
         name: "description",

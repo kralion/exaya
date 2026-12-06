@@ -3,17 +3,18 @@ import { api } from "@/utils/api";
 
 /** Replaces `next-auth/react` `useSession` for Supabase-backed sessions. */
 export function useSession() {
-  const { data: session, isLoading, isFetching } = api.auth.session.useQuery(
-    undefined,
-    { staleTime: 60_000 }
-  );
+  const {
+    data: session,
+    isLoading,
+    isFetching,
+  } = api.auth.session.useQuery(undefined, { staleTime: 60_000 });
 
   const status =
     isLoading || isFetching
       ? "loading"
       : session?.user
-        ? "authenticated"
-        : "unauthenticated";
+      ? "authenticated"
+      : "unauthenticated";
 
   return { data: session, status };
 }

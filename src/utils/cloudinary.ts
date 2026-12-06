@@ -23,7 +23,9 @@ interface CloudinaryResponse {
   height: number;
 }
 
-function readFileAsBase64(file: File): Promise<{ base64: string; mimeType: string }> {
+function readFileAsBase64(
+  file: File
+): Promise<{ base64: string; mimeType: string }> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onloadend = () => {
@@ -39,7 +41,8 @@ function readFileAsBase64(file: File): Promise<{ base64: string; mimeType: strin
       }
       resolve({ mimeType: match[1], base64: match[2] });
     };
-    reader.onerror = () => reject(reader.error ?? new Error("Error al leer el archivo"));
+    reader.onerror = () =>
+      reject(reader.error ?? new Error("Error al leer el archivo"));
     reader.readAsDataURL(file);
   });
 }

@@ -1,0 +1,8 @@
+node_modules
+.output
+dist
+build
+coverage
+bun.lock
+src/routeTree.gen.ts
+prisma/migrations

@@ -13,7 +13,10 @@ function Index() {
     <LandingLayout>
       <div className="mx-auto flex max-w-6xl flex-col gap-10 px-4 pb-16 lg:flex-row lg:items-center lg:justify-between lg:gap-16">
         <div className="z-10 space-y-6 text-left">
-          <Typography.Title level={1} className="!mb-0 max-w-xl !text-3xl lg:!text-5xl">
+          <Typography.Title
+            level={1}
+            className="!mb-0 max-w-xl !text-3xl lg:!text-5xl"
+          >
             Gestión integral de transporte para tu empresa
           </Typography.Title>
           <Typography.Paragraph className="max-w-xl text-lg">

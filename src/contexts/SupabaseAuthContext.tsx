@@ -1,10 +1,5 @@
 import { createBrowserClient } from "@supabase/ssr";
-import {
-  createContext,
-  useContext,
-  useMemo,
-  type ReactNode,
-} from "react";
+import { createContext, useContext, useMemo, type ReactNode } from "react";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 
@@ -21,14 +16,18 @@ export function SupabaseAuthProvider({ children }: { children: ReactNode }) {
   );
 
   return (
-    <SupabaseContext.Provider value={client}>{children}</SupabaseContext.Provider>
+    <SupabaseContext.Provider value={client}>
+      {children}
+    </SupabaseContext.Provider>
   );
 }
 
 export function useSupabaseBrowser(): SupabaseClient {
   const ctx = useContext(SupabaseContext);
   if (!ctx) {
-    throw new Error("useSupabaseBrowser must be used within SupabaseAuthProvider");
+    throw new Error(
+      "useSupabaseBrowser must be used within SupabaseAuthProvider"
+    );
   }
   return ctx;
 }

@@ -1,6 +1,10 @@
 import { usuarioSchema } from "@/schemas";
 import { createSupabaseAdminClient } from "@/server/supabase/admin-client";
-import { createTRPCRouter, protectedProcedure, publicProcedure } from "@/server/api/trpc";
+import {
+  createTRPCRouter,
+  protectedProcedure,
+  publicProcedure,
+} from "@/server/api/trpc";
 import { usernameToAuthEmail } from "@/shared/auth/auth-email";
 import { hashSync } from "bcrypt";
 import { z } from "zod";
@@ -206,7 +210,9 @@ export const usuariosRouter = createTRPCRouter({
       }
 
       if (user.supabaseUserId) {
-        const { error } = await admin.auth.admin.deleteUser(user.supabaseUserId);
+        const { error } = await admin.auth.admin.deleteUser(
+          user.supabaseUserId
+        );
         if (error) {
           throw new TRPCError({
             code: "INTERNAL_SERVER_ERROR",

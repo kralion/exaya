@@ -13,7 +13,11 @@ const planes = [
     planPrice: "S/. 0",
     planTimeCharger: "por mes",
     planDescription: "Ideal para comenzar con funciones esenciales.",
-    planFeatures: ["Ventas de pasajes", "Reportes básicos", "Soporte por email"],
+    planFeatures: [
+      "Ventas de pasajes",
+      "Reportes básicos",
+      "Soporte por email",
+    ],
   },
   {
     planTitle: "Profesional",

@@ -1,8 +1,4 @@
-import {
-  createFileRoute,
-  Navigate,
-  useNavigate,
-} from "@tanstack/react-router";
+import { createFileRoute, Navigate, useNavigate } from "@tanstack/react-router";
 import { Button, Form, Input, message, Typography } from "antd";
 import { useState } from "react";
 

@@ -11,10 +11,11 @@ export const Route = createFileRoute("/encomiendas/rastreo")({
 function RastreoPage() {
   const [codigo, setCodigo] = useState<string | null>(null);
 
-  const { data, isFetching, isError } = api.encomiendas.getEncomiendaByTrackingCode.useQuery(
-    { codigoRastreo: codigo ?? "" },
-    { enabled: Boolean(codigo && codigo.length > 0) }
-  );
+  const { data, isFetching, isError } =
+    api.encomiendas.getEncomiendaByTrackingCode.useQuery(
+      { codigoRastreo: codigo ?? "" },
+      { enabled: Boolean(codigo && codigo.length > 0) }
+    );
 
   const onFinish = (values: { codigo: string }) => {
     setCodigo(values.codigo.trim());
