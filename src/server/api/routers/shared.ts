@@ -12,6 +12,15 @@ import {
  * encomiendas, dashboard and the public ticket pages, so they live outside any
  * single feature instead of one feature importing another feature's router.
  */
+/** Trips scheduled within one Lima calendar day. */
+const dayRange = (date: string) => {
+  const day = moment.tz(date, "YYYY-MM-DD", "America/Lima");
+  return {
+    gte: day.startOf("day").toDate(),
+    lt: day.clone().add(1, "day").startOf("day").toDate(),
+  };
+};
+
 export const sharedRouter = createTRPCRouter({
   /**
    * Public seat map / ticket purchase: only what /boletos and
@@ -88,38 +97,65 @@ export const sharedRouter = createTRPCRouter({
       }
     }),
 
+  /**
+   * Public schedule for /boletos and the landing: only what the table renders.
+   * No passenger data and no encomiendas, since this endpoint is reachable
+   * without a session.
+   */
   getViajesByDate: publicProcedure
     .input(z.object({ date: z.string() }))
     .query(async ({ input, ctx }) => {
       try {
-        const date = moment.tz(input.date, "YYYY-MM-DD", "America/Lima");
-        const startOfTheDay = date.startOf("day").toDate();
-        const endOfTheDay = date.clone().add(1, "day").startOf("day").toDate();
-        try {
-          const viajes = await ctx.prisma.viaje.findMany({
-            where: {
-              salida: {
-                gte: startOfTheDay,
-                lt: endOfTheDay,
-              },
+        const viajes = await ctx.prisma.viaje.findMany({
+          where: { salida: dayRange(input.date) },
+          select: {
+            id: true,
+            salida: true,
+            tarifas: true,
+            ruta: {
+              select: { ciudadOrigen: true, ciudadDestino: true },
             },
-            include: {
-              ruta: true,
-              boletos: true,
-              encomiendas: true,
-              bus: true,
+            bus: {
+              select: { placa: true, asientos: true },
             },
-          });
-          return {
-            status: "success",
-            response: viajes,
-          };
-        } catch (error) {
-          throw new TRPCError({
-            code: "INTERNAL_SERVER_ERROR",
-            message: "Error al obtener los viajes",
-          });
-        }
+            boletos: {
+              select: { id: true, asiento: true, estado: true },
+            },
+          },
+        });
+        return {
+          status: "success",
+          response: viajes,
+        };
+      } catch (error) {
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Error al obtener los viajes",
+        });
+      }
+    }),
+
+  /**
+   * Same day of trips with passenger and parcel data, for the authenticated
+   * dashboard and the encomienda form.
+   */
+  getViajesByDateFull: protectedProcedure
+    .input(z.object({ date: z.string() }))
+    .query(async ({ input, ctx }) => {
+      try {
+        const viajes = await ctx.prisma.viaje.findMany({
+          where: { salida: dayRange(input.date) },
+          include: {
+            ruta: true,
+            boletos: true,
+            encomiendas: true,
+            bus: true,
+          },
+        });
+        return {
+          status: "success",
+          response: viajes,
+        };
       } catch (error) {
         throw new TRPCError({
           code: "INTERNAL_SERVER_ERROR",

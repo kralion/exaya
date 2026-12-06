@@ -24,12 +24,16 @@
   ruta (origen/destino), el bus (`asientos`, `foto`) y los boletos reducidos a
   `id`/`asiento`/`estado`/`codigo`/`metodoPago`; ya no incluye encomiendas,
   conductores, pasajeros ni `usuarioId`.
+  `shared.getViajesByDate` expone sólo `id`, `salida`, `tarifas`, la ruta
+  (origen/destino), el bus (`placa`/`asientos`) y los boletos reducidos a
+  `id`/`asiento`/`estado`; ya no incluye encomiendas ni datos del pasajero.
   `boletos.getBoletosByStatusAndViajeId` devuelve sólo `id`/`asiento`/`estado`.
   `boletos.getBoletosById` ya **exige sesión** (sólo lo usa el modal de
   impresión de boleto de las pantallas autenticadas) y devuelve sólo los campos
   del comprobante, sin el `Usuario` completo ni su `sede` completa. El detalle
   completo del viaje para el manifiesto y la edición vive en
-  `shared.getViajeByIdFull`, que exige sesión.
+  `shared.getViajeByIdFull`, y el de la programación del día (con boletos y
+  encomiendas) en `shared.getViajesByDateFull`; ambos exigen sesión.
 - El registro (`auth.signUp`) es **sólo por invitación**: exige un
   `SIGNUP_INVITE_CODE` configurado en el servidor y falla en cerrado (403) si no
   está definido. No sustituye al aislamiento: cualquier persona con el código

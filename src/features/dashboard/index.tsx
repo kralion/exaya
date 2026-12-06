@@ -8,7 +8,7 @@ import dayjs from "dayjs";
 import { Col, Row } from "antd";
 
 export function Dashboard() {
-  const { data, isLoading } = api.shared.getViajesByDate.useQuery({
+  const { data, isLoading } = api.shared.getViajesByDateFull.useQuery({
     date: dayjs().format("YYYY-MM-DD"),
   });
   const viajesDiarios = data?.response;
