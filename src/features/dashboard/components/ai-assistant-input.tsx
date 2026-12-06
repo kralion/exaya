@@ -7,12 +7,12 @@ import { useHotkeys } from "react-hotkeys-hook";
 import { Sparkles, Mic, MicOff } from "lucide-react";
 
 export const AIAssistantInput = () => {
-  const inputRef = useRef(null);
+  const inputRef = useRef<InputRef>(null);
   useHotkeys("ctrl+enter", () => {
     inputRef.current?.focus();
   });
   const { openMessage } = useMessageContext();
-  const [audioRecorded, setAudioRecorded] = useState(null);
+  const [audioRecorded, setAudioRecorded] = useState<Blob | null>(null);
   const { startRecording, stopRecording, recordingBlob, isRecording } =
     useAudioRecorder();
   const [generating, setGenerating] = useState(false);

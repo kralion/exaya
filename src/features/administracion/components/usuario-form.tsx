@@ -71,7 +71,7 @@ export function UsuarioForm({
 }: Props) {
   const { openMessage } = useMessageContext();
   const [usuarioDni, setUsuarioDni] = useState("");
-  const [source, setSource] = useState();
+  const [source, setSource] = useState<string>();
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const [form] = Form.useForm();
   const { data: reniecResponse, error: errorValidacionDNI } =
@@ -129,7 +129,7 @@ export function UsuarioForm({
     );
   };
 
-  function handleUpdateUser(values: z.infer) {
+  function handleUpdateUser(values: z.infer<typeof usuarioSchema>) {
     if (!usuarioSingle?.response) return;
 
     updateUserMutation.mutate(
@@ -164,7 +164,7 @@ export function UsuarioForm({
     );
   }
 
-  function handleCreateUser(values: z.infer) {
+  function handleCreateUser(values: z.infer<typeof usuarioSchema>) {
     if (reniecResponse?.data === undefined) {
       return openMessage({
         content: "El DNI no existe en la base de datos de la RENIEC",
@@ -205,7 +205,7 @@ export function UsuarioForm({
     );
   }
 
-  function onFinish(values: z.infer) {
+  function onFinish(values: z.infer<typeof usuarioSchema>) {
     if (usuarioIdToEdit) {
       handleUpdateUser(values);
     } else {
@@ -316,7 +316,7 @@ export function UsuarioForm({
               maxLength={8}
               addonBefore={<FileText />}
               placeholder="12345678"
-              onChange={(event: React.ChangeEvent) => {
+              onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
                 const dni = event.target.value;
                 setUsuarioDni(dni);
               }}

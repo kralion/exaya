@@ -71,7 +71,7 @@ export const ComprarPasajeModal = ({ viajeId }: { viajeId: string }) => {
     });
   };
 
-  async function onFinish(values: z.infer) {
+  async function onFinish(values: z.infer<typeof boletoSchema>) {
     const n = 1000;
     const nanoid = customAlphabet("0123456789", Math.ceil(Math.log10(n + 1)));
 
@@ -336,7 +336,7 @@ export const ComprarPasajeModal = ({ viajeId }: { viajeId: string }) => {
               }
             >
               <Input
-                onChange={(event: React.ChangeEvent) => {
+                onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
                   const dni = event.target.value;
                   setPasajeroDNI(dni);
                 }}

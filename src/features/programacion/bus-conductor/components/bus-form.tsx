@@ -19,7 +19,7 @@ export function BusForm({ activator }: Props) {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const { openMessage } = useMessageContext();
   const utils = api.useUtils();
-  const [source, setSource] = useState();
+  const [source, setSource] = useState<string>();
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const { mutate: createBusMutation, isLoading } =
     api.buses.createBus.useMutation();
@@ -29,7 +29,7 @@ export function BusForm({ activator }: Props) {
     setSource(undefined);
   };
 
-  function onFinish(values: z.infer) {
+  function onFinish(values: z.infer<typeof busSchema>) {
     createBusMutation(
       {
         ...values,
@@ -140,7 +140,7 @@ export function BusForm({ activator }: Props) {
             ]}
           >
             <Input
-              addonBefore={<CreditCard title="Placa" />}
+              addonBefore={<CreditCard aria-label="Placa" />}
               placeholder="LXC-48C"
             />
           </Form.Item>

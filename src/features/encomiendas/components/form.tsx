@@ -20,8 +20,6 @@ import type { z } from "zod";
 import { customAlphabet } from "nanoid";
 const { Title } = Typography;
 
-enum SerieEncomienda {}
-
 export function EncomiendasForm({
   encomiendaIdToEdit,
   setEncomiendaIdToEdit,
@@ -84,10 +82,10 @@ export function EncomiendasForm({
     }
   );
 
-  async function handleUpdateEncomienda(values: z.infer) {
-    const serie: SerieEncomienda = values.factura
-      ? SerieEncomienda.F001
-      : SerieEncomienda.B001;
+  async function handleUpdateEncomienda(
+    values: z.infer<typeof encomiendaSchema>
+  ) {
+    const serie: "B001" | "F001" = values.factura ? "F001" : "B001";
 
     await updateEncomiendaMutation(
       {
@@ -141,10 +139,10 @@ export function EncomiendasForm({
       }
     );
   }
-  async function handleCreateEncomienda(values: z.infer) {
-    const serie: SerieEncomienda = values.factura
-      ? SerieEncomienda.F001
-      : SerieEncomienda.B001;
+  async function handleCreateEncomienda(
+    values: z.infer<typeof encomiendaSchema>
+  ) {
+    const serie: "B001" | "F001" = values.factura ? "F001" : "B001";
 
     if (remitenteInformacion?.data === undefined) {
       return openMessage({
@@ -197,7 +195,7 @@ export function EncomiendasForm({
     );
   }
 
-  async function onFinish(values: z.infer) {
+  async function onFinish(values: z.infer<typeof encomiendaSchema>) {
     if (encomiendaIdToEdit) {
       await handleUpdateEncomienda(values);
     } else {
@@ -287,7 +285,7 @@ export function EncomiendasForm({
           }
         >
           <Input
-            onChange={(event: React.ChangeEvent) => {
+            onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
               setRemitenteDNI(event.target.value);
             }}
             type="number"
@@ -336,7 +334,7 @@ export function EncomiendasForm({
           }
         >
           <Input
-            onChange={(event: React.ChangeEvent) => {
+            onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
               setDestinatarioDNI(event.target.value);
             }}
             type="number"

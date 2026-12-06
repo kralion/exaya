@@ -32,7 +32,7 @@ export function ConductorForm({
   setIsModalOpen,
   isModalOpen,
 }: Props) {
-  const [source, setSource] = useState();
+  const [source, setSource] = useState<string>();
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const { openMessage } = useMessageContext();
   const utils = api.useUtils();
@@ -58,7 +58,7 @@ export function ConductorForm({
         enabled: conductorDNI?.length === 8,
       }
     );
-  function handleUpdateConductor(values: z.infer) {
+  function handleUpdateConductor(values: z.infer<typeof conductorSchema>) {
     if (!reniecResponse?.data) {
       return openMessage({
         content: "Verique el DNI del conductor",
@@ -103,7 +103,7 @@ export function ConductorForm({
     );
   }
 
-  function handleCreateConductor(values: z.infer) {
+  function handleCreateConductor(values: z.infer<typeof conductorSchema>) {
     if (!reniecResponse?.data) {
       return openMessage({
         content: "Verique el DNI del conductor",
@@ -147,7 +147,7 @@ export function ConductorForm({
     );
   }
 
-  function onFinish(values: z.infer) {
+  function onFinish(values: z.infer<typeof conductorSchema>) {
     if (conductorIdToEdit) {
       handleUpdateConductor(values);
     } else {
@@ -248,7 +248,7 @@ export function ConductorForm({
             }
           >
             <Input
-              onChange={(event: React.ChangeEvent) => {
+              onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
                 const dni = event.target.value;
                 setConductorDNI(dni);
               }}
@@ -267,7 +267,7 @@ export function ConductorForm({
               type="number"
               maxLength={9}
               placeholder="987654321"
-              addonBefore={<Phone title="N° celular" />}
+              addonBefore={<Phone aria-label="N° celular" />}
             />
           </Form.Item>
           <Form.Item

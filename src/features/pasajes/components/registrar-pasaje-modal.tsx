@@ -48,7 +48,8 @@ export const RegistrarPasajeModal = ({ viajeId }: { viajeId: string }) => {
       viajeId,
     });
   const [codigoOperacion, setCodigoOperacion] = useState("");
-  const [boletoStatus, setBoletoStatus] = useState("DISPONIBLE");
+  const [boletoStatus, setBoletoStatus] =
+    useState<z.infer<typeof boletoSchema>["estado"]>("DISPONIBLE");
   const { data: boletosReservados, refetch: refetchBoletosReservados } =
     api.boletos.getBoletosByStatusAndViajeId.useQuery({
       status: "RESERVADO",
@@ -135,7 +136,7 @@ export const RegistrarPasajeModal = ({ viajeId }: { viajeId: string }) => {
     printDocument();
   };
 
-  async function createBoleto(values: z.infer) {
+  async function createBoleto(values: z.infer<typeof boletoSchema>) {
     if (boletoStatus === "PAGADO") {
       await incrementBoletoCounter({ id: sede?.response?.id ?? "" });
       await refetchSede();
@@ -189,7 +190,7 @@ export const RegistrarPasajeModal = ({ viajeId }: { viajeId: string }) => {
     );
   }
 
-  async function updateBoleto(values: z.infer) {
+  async function updateBoleto(values: z.infer<typeof boletoSchema>) {
     if (boletoStatus === "PAGADO") {
       await incrementBoletoCounter({ id: sede?.response?.id ?? "" });
       await refetchSede();
@@ -243,7 +244,7 @@ export const RegistrarPasajeModal = ({ viajeId }: { viajeId: string }) => {
     );
   }
 
-  async function onFinish(values: z.infer) {
+  async function onFinish(values: z.infer<typeof boletoSchema>) {
     if (selectedBoleto) {
       await updateBoleto(values);
     } else {
@@ -532,7 +533,7 @@ export const RegistrarPasajeModal = ({ viajeId }: { viajeId: string }) => {
               }
             >
               <Input
-                onChange={(event: React.ChangeEvent) => {
+                onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
                   const dni = event.target.value;
                   setPasajeroDNI(dni);
                 }}

@@ -44,7 +44,7 @@ export const ProgressesCard = ({ viajesDiarios, isLoading }: Props) => {
           </Title>
           <ExternalLink
             className="text-black group-hover:opacity-70 dark:text-white"
-            title="Ver más"
+            aria-label="Ver más"
           />
         </Link>
       }

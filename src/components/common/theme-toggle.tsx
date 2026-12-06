@@ -27,7 +27,7 @@ export default function ThemeToggle({
           localStorage.setItem("theme", "dark");
           document.documentElement.classList.toggle("dark");
         }}
-        icon={<Moon title="Modo Oscuro" />}
+        icon={<Moon aria-label="Modo Oscuro" />}
       />
       <FloatButton
         onClick={() => {
