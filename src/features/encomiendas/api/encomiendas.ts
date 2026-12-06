@@ -1,11 +1,15 @@
-import { createTRPCRouter, publicProcedure } from "@/server/api/trpc";
+import {
+  createTRPCRouter,
+  protectedProcedure,
+  publicProcedure,
+} from "@/server/api/trpc";
 import { z } from "zod";
 
 import { encomiendaSchema } from "@/schemas";
 import { TRPCError } from "@trpc/server";
 
 export const encomiendasRouter = createTRPCRouter({
-  getAllEncomiendas: publicProcedure.query(({ ctx }) => {
+  getAllEncomiendas: protectedProcedure.query(({ ctx }) => {
     return ctx.prisma.encomienda.findMany({
       include: {
         viaje: {
@@ -22,7 +26,7 @@ export const encomiendasRouter = createTRPCRouter({
       orderBy: { fechaEnvio: "desc" },
     });
   }),
-  getAllBoletosEncomiendas: publicProcedure.query(({ ctx }) => {
+  getAllBoletosEncomiendas: protectedProcedure.query(({ ctx }) => {
     return ctx.prisma.encomienda.findMany({
       where: { factura: false },
       include: {
@@ -40,7 +44,7 @@ export const encomiendasRouter = createTRPCRouter({
       orderBy: { fechaEnvio: "desc" },
     });
   }),
-  getCountOfMonthlyBoletosEncomiendas: publicProcedure.query(
+  getCountOfMonthlyBoletosEncomiendas: protectedProcedure.query(
     async ({ ctx }) => {
       const currentMonth = new Date().getMonth();
       const currentYear = new Date().getFullYear();
@@ -58,7 +62,7 @@ export const encomiendasRouter = createTRPCRouter({
       return result;
     }
   ),
-  getMonthlyBoletosEncomiendas: publicProcedure.query(async ({ ctx }) => {
+  getMonthlyBoletosEncomiendas: protectedProcedure.query(async ({ ctx }) => {
     const currentMonth = new Date().getMonth();
     const currentYear = new Date().getFullYear();
     const encomiendas = await ctx.prisma.encomienda.findMany({
@@ -73,7 +77,7 @@ export const encomiendasRouter = createTRPCRouter({
     return encomiendas;
   }),
 
-  getCountOfMonthlyFacturasEncomiendas: publicProcedure.query(
+  getCountOfMonthlyFacturasEncomiendas: protectedProcedure.query(
     async ({ ctx }) => {
       const currentMonth = new Date().getMonth();
       const currentYear = new Date().getFullYear();
@@ -91,7 +95,7 @@ export const encomiendasRouter = createTRPCRouter({
       return result;
     }
   ),
-  getMonthlyFacturasEncomiendas: publicProcedure.query(async ({ ctx }) => {
+  getMonthlyFacturasEncomiendas: protectedProcedure.query(async ({ ctx }) => {
     const currentMonth = new Date().getMonth();
     const currentYear = new Date().getFullYear();
     const data = await ctx.prisma.encomienda.findMany({
@@ -105,7 +109,7 @@ export const encomiendasRouter = createTRPCRouter({
     });
     return data;
   }),
-  getAllFacturasEncomiendas: publicProcedure.query(({ ctx }) => {
+  getAllFacturasEncomiendas: protectedProcedure.query(({ ctx }) => {
     return ctx.prisma.encomienda.findMany({
       where: { factura: true },
       include: {
@@ -117,7 +121,7 @@ export const encomiendasRouter = createTRPCRouter({
     });
   }),
 
-  getCountOfEncomiendasInLatest6Months: publicProcedure.query(
+  getCountOfEncomiendasInLatest6Months: protectedProcedure.query(
     async ({ ctx }) => {
       try {
         const counts = [];
@@ -152,7 +156,7 @@ export const encomiendasRouter = createTRPCRouter({
     }
   ),
 
-  getEncomiendaById: publicProcedure
+  getEncomiendaById: protectedProcedure
     .input(
       z.object({
         id: z.string(),
@@ -187,7 +191,7 @@ export const encomiendasRouter = createTRPCRouter({
         };
       }
     }),
-  deleteEncomiendaById: publicProcedure
+  deleteEncomiendaById: protectedProcedure
     .input(
       z.object({
         id: z.string(),
@@ -242,7 +246,7 @@ export const encomiendasRouter = createTRPCRouter({
       }
     }),
 
-  createEncomienda: publicProcedure
+  createEncomienda: protectedProcedure
     .input(encomiendaSchema)
     .mutation(async ({ input, ctx }) => {
       try {
@@ -261,7 +265,7 @@ export const encomiendasRouter = createTRPCRouter({
       }
     }),
 
-  updateEncomienda: publicProcedure
+  updateEncomienda: protectedProcedure
     .input(encomiendaSchema.extend({ id: z.string() }))
     .mutation(async ({ input, ctx }) => {
       try {
@@ -281,7 +285,7 @@ export const encomiendasRouter = createTRPCRouter({
       }
     }),
 
-  updateEncomiendaStatus: publicProcedure
+  updateEncomiendaStatus: protectedProcedure
     .input(
       z.object({
         id: z.string(),

@@ -17,6 +17,7 @@ export const Route = createFileRoute("/registro")({
 });
 
 type RegisterValues = {
+  inviteCode: string;
   username: string;
   password: string;
   confirmPassword: string;
@@ -47,6 +48,7 @@ function RegisterPage() {
     setLoading(true);
     try {
       await signUp.mutateAsync({
+        inviteCode: values.inviteCode,
         username: values.username,
         password: values.password,
         nombres: values.nombres,
@@ -85,6 +87,15 @@ function RegisterPage() {
         onFinish={onFinish}
         requiredMark={false}
       >
+        <Form.Item
+          label="Código de invitación"
+          name="inviteCode"
+          rules={[
+            { required: true, message: "Ingresa el código de invitación" },
+          ]}
+        >
+          <Input autoComplete="off" />
+        </Form.Item>
         <Form.Item
           label="Usuario"
           name="username"

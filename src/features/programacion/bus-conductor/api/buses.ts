@@ -1,10 +1,10 @@
-import { createTRPCRouter, publicProcedure } from "@/server/api/trpc";
+import { createTRPCRouter, protectedProcedure } from "@/server/api/trpc";
 import { busSchema } from "@/schemas";
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 
 export const busesRouter = createTRPCRouter({
-  getAllBuses: publicProcedure.query(({ ctx }) => {
+  getAllBuses: protectedProcedure.query(({ ctx }) => {
     return ctx.prisma.bus.findMany({
       //TODO: Rewrite this include
       include: {
@@ -13,7 +13,7 @@ export const busesRouter = createTRPCRouter({
     });
   }),
 
-  getBusById: publicProcedure
+  getBusById: protectedProcedure
     .input(z.object({ id: z.string() }))
     .query(async ({ input, ctx }) => {
       try {
@@ -32,7 +32,7 @@ export const busesRouter = createTRPCRouter({
       }
     }),
 
-  createBus: publicProcedure
+  createBus: protectedProcedure
     .input(busSchema)
     .mutation(async ({ input, ctx }) => {
       try {
@@ -51,7 +51,7 @@ export const busesRouter = createTRPCRouter({
       }
     }),
 
-  updateBus: publicProcedure
+  updateBus: protectedProcedure
     .input(
       busSchema.extend({
         id: z.string(),
@@ -75,7 +75,7 @@ export const busesRouter = createTRPCRouter({
       }
     }),
 
-  deleteBus: publicProcedure
+  deleteBus: protectedProcedure
     .input(z.object({ id: z.string() }))
     .mutation(async ({ input, ctx }) => {
       try {

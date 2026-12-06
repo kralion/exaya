@@ -1,14 +1,14 @@
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { encomiendaSchema } from "@/schemas";
-import { createTRPCRouter, publicProcedure } from "@/server/api/trpc";
+import { createTRPCRouter, protectedProcedure } from "@/server/api/trpc";
 
 /**
  * Viaje-scoped reads owned by the pasajes feature: the boards, seat tables,
  * manifests and tickets it renders all consume them.
  */
 export const pasajesRouter = createTRPCRouter({
-  getConductoresByViajeId: publicProcedure
+  getConductoresByViajeId: protectedProcedure
     .input(z.object({ id: z.string() }))
     .query(async ({ input, ctx }) => {
       try {
@@ -27,7 +27,7 @@ export const pasajesRouter = createTRPCRouter({
       }
     }),
 
-  getMisBoletosByViajeId: publicProcedure
+  getMisBoletosByViajeId: protectedProcedure
     .input(
       z.object({
         id: z.string(),
@@ -55,7 +55,7 @@ export const pasajesRouter = createTRPCRouter({
       }
     }),
 
-  getBoletosByViajeId: publicProcedure
+  getBoletosByViajeId: protectedProcedure
     .input(z.object({ id: z.string() }))
     .query(async ({ input, ctx }) => {
       try {
@@ -74,7 +74,7 @@ export const pasajesRouter = createTRPCRouter({
       }
     }),
 
-  getEncomiendasByViajeId: publicProcedure
+  getEncomiendasByViajeId: protectedProcedure
     .input(
       encomiendaSchema.pick({
         viajeId: true,

@@ -84,8 +84,9 @@ export const usuarioSchema = z.object({
   telefono: z.string().min(9).max(9),
 });
 
-// Sign up Schema (public self-registration)
+// Sign up Schema (invite-only self-registration)
 export const signUpSchema = z.object({
+  inviteCode: z.string().trim().min(1, "Ingresa el código de invitación"),
   username: z
     .string()
     .trim()

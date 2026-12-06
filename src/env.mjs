@@ -12,6 +12,8 @@ const server = z.object({
   API_RENIEC_URL: z.string().min(1).optional(),
   CLOUDINARY_API_SECRET: z.string().min(1).optional(),
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(1),
+  // When unset, public self-registration is disabled (fail closed).
+  SIGNUP_INVITE_CODE: z.string().min(1).optional(),
 });
 
 /**
@@ -37,6 +39,7 @@ const processEnv = {
   API_RENIEC_URL: process.env.API_RENIEC_URL,
   CLOUDINARY_API_SECRET: process.env.CLOUDINARY_API_SECRET,
   SUPABASE_SERVICE_ROLE_KEY: process.env.SUPABASE_SERVICE_ROLE_KEY,
+  SIGNUP_INVITE_CODE: process.env.SIGNUP_INVITE_CODE,
   VITE_APP_URL:
     import.meta.env.VITE_APP_URL ??
     process.env.VITE_APP_URL ??

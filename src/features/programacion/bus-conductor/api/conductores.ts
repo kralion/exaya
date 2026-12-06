@@ -1,18 +1,14 @@
 import { TRPCError } from "@trpc/server";
-import {
-  createTRPCRouter,
-  protectedProcedure,
-  publicProcedure,
-} from "@/server/api/trpc";
+import { createTRPCRouter, protectedProcedure } from "@/server/api/trpc";
 import { conductorSchema } from "@/schemas";
 import { z } from "zod";
 
 export const conductoresRouter = createTRPCRouter({
-  getAllConductores: publicProcedure.query(({ ctx }) => {
+  getAllConductores: protectedProcedure.query(({ ctx }) => {
     return ctx.prisma.conductor.findMany();
   }),
 
-  getConductorById: publicProcedure
+  getConductorById: protectedProcedure
     .input(z.object({ id: z.string() }))
     .query(async ({ input, ctx }) => {
       try {
@@ -57,7 +53,7 @@ export const conductoresRouter = createTRPCRouter({
       }
     }),
 
-  createConductor: publicProcedure
+  createConductor: protectedProcedure
     .input(conductorSchema)
     .mutation(async ({ input, ctx }) => {
       try {
@@ -76,7 +72,7 @@ export const conductoresRouter = createTRPCRouter({
       }
     }),
 
-  updateConductor: publicProcedure
+  updateConductor: protectedProcedure
     .input(
       conductorSchema.extend({
         id: z.string(),

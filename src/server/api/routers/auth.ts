@@ -1,3 +1,4 @@
+import { env } from "@/env.mjs";
 import { signUpSchema } from "@/schemas";
 import { createTRPCRouter, publicProcedure } from "@/server/api/trpc";
 import { createSupabaseAdminClient } from "@/server/supabase/admin-client";
@@ -18,6 +19,15 @@ export const authRouter = createTRPCRouter({
   signUp: publicProcedure
     .input(signUpSchema)
     .mutation(async ({ input, ctx }) => {
+      // Invite-only: if no code is configured, registration stays closed.
+      const inviteCode = env.SIGNUP_INVITE_CODE;
+      if (!inviteCode || input.inviteCode !== inviteCode) {
+        throw new TRPCError({
+          code: "FORBIDDEN",
+          message: "Código de invitación inválido",
+        });
+      }
+
       const existing = await ctx.prisma.usuario.findFirst({
         where: {
           OR: [{ username: input.username }, { usuarioDni: input.usuarioDni }],

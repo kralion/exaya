@@ -1,15 +1,11 @@
 import { z } from "zod";
-import {
-  createTRPCRouter,
-  publicProcedure,
-  protectedProcedure,
-} from "@/server/api/trpc";
+import { createTRPCRouter, protectedProcedure } from "@/server/api/trpc";
 import { viajeSchema } from "@/schemas";
 import moment from "moment-timezone";
 import { TRPCError } from "@trpc/server";
 
 export const viajesRouter = createTRPCRouter({
-  getAllViajes: publicProcedure.query(async ({ ctx }) => {
+  getAllViajes: protectedProcedure.query(async ({ ctx }) => {
     const viajes = await ctx.prisma.viaje.findMany({
       include: {
         ruta: true,
@@ -25,7 +21,7 @@ export const viajesRouter = createTRPCRouter({
     };
   }),
 
-  getViajesForToday: publicProcedure.query(async ({ ctx }) => {
+  getViajesForToday: protectedProcedure.query(async ({ ctx }) => {
     const today = moment.tz("America/Lima").startOf("day");
     const tomorrow = today.clone().add(1, "days");
     try {
@@ -54,7 +50,7 @@ export const viajesRouter = createTRPCRouter({
     }
   }),
 
-  getViajesByScheduleTime: publicProcedure
+  getViajesByScheduleTime: protectedProcedure
     .input(z.object({ time: z.string() }))
     .query(async ({ input, ctx }) => {
       try {
@@ -99,7 +95,7 @@ export const viajesRouter = createTRPCRouter({
       }
     }),
 
-  getViajesByDateAndRutaId: publicProcedure
+  getViajesByDateAndRutaId: protectedProcedure
     .input(z.object({ date: z.string(), id: z.string() }))
     .query(async ({ input, ctx }) => {
       try {
@@ -154,7 +150,7 @@ export const viajesRouter = createTRPCRouter({
         });
       }
     }),
-  getViajesByRutaDestinyAndStatus: publicProcedure
+  getViajesByRutaDestinyAndStatus: protectedProcedure
     .input(z.object({ destiny: z.string() }))
     .query(async ({ input, ctx }) => {
       try {
@@ -180,7 +176,7 @@ export const viajesRouter = createTRPCRouter({
         });
       }
     }),
-  createViaje: publicProcedure
+  createViaje: protectedProcedure
     .input(viajeSchema)
     .mutation(async ({ input, ctx }) => {
       const existingViaje = await ctx.prisma.viaje.findFirst({
@@ -269,7 +265,7 @@ export const viajesRouter = createTRPCRouter({
         message: "Viaje eliminado",
       };
     }),
-  updateViajeById: publicProcedure
+  updateViajeById: protectedProcedure
     .input(viajeSchema.extend({ id: z.string() }))
     .mutation(async ({ input, ctx }) => {
       try {

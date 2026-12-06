@@ -1,10 +1,6 @@
 import { usuarioSchema } from "@/schemas";
 import { createSupabaseAdminClient } from "@/server/supabase/admin-client";
-import {
-  createTRPCRouter,
-  protectedProcedure,
-  publicProcedure,
-} from "@/server/api/trpc";
+import { createTRPCRouter, protectedProcedure } from "@/server/api/trpc";
 import { usernameToAuthEmail } from "@/shared/auth/auth-email";
 import { hashSync } from "bcrypt";
 import { z } from "zod";
@@ -14,14 +10,14 @@ import { TRPCError } from "@trpc/server";
 const PLACEHOLDER_PASSWORD_HASH = hashSync("supabase-auth-only", 10);
 
 export const usuariosRouter = createTRPCRouter({
-  getAllUsuarios: publicProcedure.query(({ ctx }) => {
+  getAllUsuarios: protectedProcedure.query(({ ctx }) => {
     const usuarios = ctx.prisma.usuario.findMany({
       include: { sede: true },
       omit: { password: true },
     });
     return usuarios;
   }),
-  getUsuarioById: publicProcedure
+  getUsuarioById: protectedProcedure
     .input(z.object({ id: z.string() }))
     .query(async ({ input, ctx }) => {
       try {

@@ -11,19 +11,21 @@
 - `Usuario` es el único modelo que referencia una `Sede` (`sedeId`). El resto de
   modelos de negocio (`Boleto`, `Encomienda`, `Viaje`, `Bus`, `Conductor`,
   `Ruta`) **no tienen ninguna relación con sede ni empresa**.
-- **Todos los endpoints de datos son `publicProcedure`** y no filtran por
-  sesión ni por sede. Ejemplos: `encomiendas.getAllEncomiendas`,
-  `encomiendas.getAllBoletosEncomiendas`, `usuarios.getAllUsuarios`,
-  `sedes.getAllSedes`, `pasajes.getBoletosByViajeId`. Cualquier visitante puede
-  leer (y en varios casos escribir) datos de toda la operación.
-- El único control de acceso es de UI: `_app/RequireAuth` redirige a `/login`,
-  pero no protege las rutas tRPC. En el servidor sólo `createUser`,
-  `updateUser`, `deleteUser`, `disableUser` usan `protectedProcedure`, y ni
-  siquiera comprueban la empresa del usuario.
+- **Los endpoints de negocio ya exigen sesión** (`protectedProcedure`) desde el
+  06/12/2026, pero no filtran por sede ni por empresa: cualquier usuario
+  autenticado sigue viendo los datos de toda la operación. Quedan públicos, a
+  propósito, los necesarios para el sitio público: `shared.getViajeById`,
+  `shared.getViajesByDate`, `boletos.getBoletosById`,
+  `boletos.getBoletosByStatusAndViajeId`, `boletos.createBoleto`,
+  `clientes.validateDni`, `encomiendas.getEncomiendaByTrackingCode`,
+  `sedes.getAllSedes`, `auth.session` y `auth.signUp`.
+- El registro (`auth.signUp`) es **sólo por invitación**: exige un
+  `SIGNUP_INVITE_CODE` configurado en el servidor y falla en cerrado (403) si no
+  está definido. No sustituye al aislamiento: cualquier persona con el código
+  crea una cuenta `USER` en la sede que elija.
 - La autenticación es Supabase Auth con email sintético
   `username@auth.exaya.app` (`src/shared/auth/auth-email.ts`) y el vínculo a
-  `Usuario.supabaseUserId`. El registro público (`auth.signUp`) crea un
-  `Usuario` con `rol = USER` en una sede elegida por el usuario.
+  `Usuario.supabaseUserId`.
 
 ### Hallazgos verificados en producción (06/12/2026)
 
@@ -34,13 +36,13 @@ Prueba realizada con una cuenta creada por el registro público
 | ------------------------------------------- | ---------------------------------------------------------------------------------- |
 | `encomiendas.getAllEncomiendas` autenticado | 1 de 1 encomiendas pertenece a **otro** usuario                                    |
 | `usuarios.getAllUsuarios` autenticado       | devuelve los 3 usuarios del sistema, sin importar la sede                          |
-| `usuarios.getAllUsuarios` **anónimo**       | devuelve los mismos 3 usuarios, con DNI y teléfono                                 |
+| `usuarios.getAllUsuarios` **anónimo**       | devolvía los mismos 3 usuarios, con DNI y teléfono; hoy responde `UNAUTHORIZED`    |
 | `usuarios.getAllUsuarios` **anónimo**       | devolvía además el hash bcrypt de `password` (corregido: el campo ya no se expone) |
 | `/pasajes` autenticado                      | carga y consulta `shared.getViajesByDate` sin filtrar por sede del usuario         |
 
-Conclusión: **no existe aislamiento por tenant ni por sede**, y varios endpoints
-no exigen siquiera sesión. Los datos de una empresa/sede son legibles por
-cualquier visitante.
+Conclusión: **no existe aislamiento por tenant ni por sede**. La sesión ya es
+obligatoria para los endpoints de negocio, pero cualquier cuenta autenticada
+sigue leyendo los datos de todas las sedes y usuarios.
 
 ### Consecuencia
 

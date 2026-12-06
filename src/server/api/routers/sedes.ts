@@ -1,11 +1,15 @@
-import { createTRPCRouter, publicProcedure } from "@/server/api/trpc";
+import {
+  createTRPCRouter,
+  protectedProcedure,
+  publicProcedure,
+} from "@/server/api/trpc";
 import { z } from "zod";
 
 export const sedesRouter = createTRPCRouter({
   getAllSedes: publicProcedure.query(({ ctx }) => {
     return ctx.prisma.sede.findMany();
   }),
-  getSedeById: publicProcedure
+  getSedeById: protectedProcedure
     .input(z.object({ id: z.string() }))
     .query(async ({ input, ctx }) => {
       try {
@@ -23,7 +27,7 @@ export const sedesRouter = createTRPCRouter({
         };
       }
     }),
-  incrementBoletosCounterBySedeId: publicProcedure
+  incrementBoletosCounterBySedeId: protectedProcedure
     .input(z.object({ id: z.string() }))
     .mutation(async ({ input, ctx }) => {
       try {
@@ -47,7 +51,7 @@ export const sedesRouter = createTRPCRouter({
         };
       }
     }),
-  incrementContadorFacturasBySedeId: publicProcedure
+  incrementContadorFacturasBySedeId: protectedProcedure
     .input(z.object({ id: z.string() }))
     .mutation(async ({ input, ctx }) => {
       try {
@@ -71,7 +75,7 @@ export const sedesRouter = createTRPCRouter({
         };
       }
     }),
-  decreaseContadorFacturasBySedeId: publicProcedure
+  decreaseContadorFacturasBySedeId: protectedProcedure
     .input(z.object({ id: z.string() }))
     .mutation(async ({ input, ctx }) => {
       try {
@@ -95,7 +99,7 @@ export const sedesRouter = createTRPCRouter({
         };
       }
     }),
-  decreaseContadorBoletosBySedeId: publicProcedure
+  decreaseContadorBoletosBySedeId: protectedProcedure
     .input(z.object({ id: z.string() }))
     .mutation(async ({ input, ctx }) => {
       try {

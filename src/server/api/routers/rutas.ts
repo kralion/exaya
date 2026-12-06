@@ -1,13 +1,13 @@
 import { rutaSchema } from "@/schemas";
-import { createTRPCRouter, protectedProcedure, publicProcedure } from "../trpc";
+import { createTRPCRouter, protectedProcedure } from "../trpc";
 import { z } from "zod";
 
 export const rutasRouter = createTRPCRouter({
-  getAllRutas: publicProcedure.query(async ({ ctx }) => {
+  getAllRutas: protectedProcedure.query(async ({ ctx }) => {
     const rutas = await ctx.prisma.ruta.findMany();
     return rutas;
   }),
-  getRutasByOrigin: publicProcedure
+  getRutasByOrigin: protectedProcedure
     .input(z.object({ ciudadOrigen: z.string() }))
     .query(async ({ input, ctx }) => {
       try {

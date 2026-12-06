@@ -8,7 +8,7 @@ import { boletoSchema } from "@/schemas";
 import { TRPCError } from "@trpc/server";
 
 export const boletosRouter = createTRPCRouter({
-  getAllBoletos: publicProcedure.query(({ ctx }) => {
+  getAllBoletos: protectedProcedure.query(({ ctx }) => {
     return ctx.prisma.boleto.findMany({
       include: {
         viaje: {
@@ -23,7 +23,7 @@ export const boletosRouter = createTRPCRouter({
       orderBy: { fechaRegistro: "desc" },
     });
   }),
-  getCountOfMonthlyBoletos: publicProcedure.query(async ({ ctx }) => {
+  getCountOfMonthlyBoletos: protectedProcedure.query(async ({ ctx }) => {
     const currentMonth = new Date().getMonth();
     const currentYear = new Date().getFullYear();
 
@@ -39,7 +39,7 @@ export const boletosRouter = createTRPCRouter({
 
     return result;
   }),
-  getMonthlyBoletos: publicProcedure.query(async ({ ctx }) => {
+  getMonthlyBoletos: protectedProcedure.query(async ({ ctx }) => {
     const currentMonth = new Date().getMonth();
     const currentYear = new Date().getFullYear();
     const data = await ctx.prisma.boleto.findMany({
@@ -53,39 +53,41 @@ export const boletosRouter = createTRPCRouter({
     return data;
   }),
 
-  getCountOfBoletosInLatest6Months: publicProcedure.query(async ({ ctx }) => {
-    try {
-      const counts = [];
-      for (let i = 5; i >= 0; i--) {
-        const date = new Date();
-        date.setMonth(date.getMonth() - i);
-        const year = date.getFullYear();
-        const month = date.getMonth() + 1;
-        const startDate = new Date(year, month - 1, 1);
-        const endDate = new Date(year, month, 0);
+  getCountOfBoletosInLatest6Months: protectedProcedure.query(
+    async ({ ctx }) => {
+      try {
+        const counts = [];
+        for (let i = 5; i >= 0; i--) {
+          const date = new Date();
+          date.setMonth(date.getMonth() - i);
+          const year = date.getFullYear();
+          const month = date.getMonth() + 1;
+          const startDate = new Date(year, month - 1, 1);
+          const endDate = new Date(year, month, 0);
 
-        const boletos = await ctx.prisma.boleto.findMany({
-          where: {
-            fechaRegistro: {
-              gte: startDate,
-              lt: endDate,
+          const boletos = await ctx.prisma.boleto.findMany({
+            where: {
+              fechaRegistro: {
+                gte: startDate,
+                lt: endDate,
+              },
             },
-          },
+          });
+          counts.push(boletos.length);
+        }
+        return {
+          status: "success",
+          response: counts,
+        };
+      } catch (error) {
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Error al obtener el conteo de boletos",
         });
-        counts.push(boletos.length);
       }
-      return {
-        status: "success",
-        response: counts,
-      };
-    } catch (error) {
-      throw new TRPCError({
-        code: "INTERNAL_SERVER_ERROR",
-        message: "Error al obtener el conteo de boletos",
-      });
     }
-  }),
-  getLatestCodeOfBoleto: publicProcedure.query(async ({ ctx }) => {
+  ),
+  getLatestCodeOfBoleto: protectedProcedure.query(async ({ ctx }) => {
     try {
       const boleto = await ctx.prisma.boleto.findFirst({
         orderBy: { id: "desc" },
@@ -165,7 +167,7 @@ export const boletosRouter = createTRPCRouter({
       }
     }),
 
-  getBoletosByViaje: publicProcedure
+  getBoletosByViaje: protectedProcedure
     .input(z.object({ viajeId: z.string() }))
     .query(async ({ input, ctx }) => {
       try {
