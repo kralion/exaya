@@ -1,4 +1,4 @@
-import TravelTicketPrint from "@/features/pasajes/components/travel-ticket";
+import TravelTicketPrint from "./travel-ticket";
 import { useMessageContext } from "@/context/MessageContext";
 import { api } from "@/utils/api";
 import {
@@ -34,27 +34,39 @@ export const RegistrarPasajeModal = ({ viajeId }: { viajeId: string }) => {
   const [form] = Form.useForm();
   const [selectedSeat, setSelectedSeat] = useState(1);
   const { data: viaje, isLoading: isLoadingViaje } =
-    api.shared.getViajeById.useQuery({
-      id: viajeId,
-    });
+    api.shared.getViajeById.useQuery(
+      {
+        id: viajeId,
+      },
+      { enabled: open }
+    );
 
   const { data: session } = useSession();
-  const { data: sede, refetch: refetchSede } = api.sedes.getSedeById.useQuery({
-    id: session?.user.sedeId ?? "",
-  });
+  const { data: sede, refetch: refetchSede } = api.sedes.getSedeById.useQuery(
+    {
+      id: session?.user.sedeId ?? "",
+    },
+    { enabled: open }
+  );
   const { data: boletosVendidos, refetch: refetchBoletosVendidos } =
-    api.boletos.getBoletosByStatusAndViajeId.useQuery({
-      status: "PAGADO",
-      viajeId,
-    });
+    api.boletos.getBoletosByStatusAndViajeId.useQuery(
+      {
+        status: "PAGADO",
+        viajeId,
+      },
+      { enabled: open }
+    );
   const [codigoOperacion, setCodigoOperacion] = useState("");
   const [boletoStatus, setBoletoStatus] =
     useState<z.infer<typeof boletoSchema>["estado"]>("DISPONIBLE");
   const { data: boletosReservados, refetch: refetchBoletosReservados } =
-    api.boletos.getBoletosByStatusAndViajeId.useQuery({
-      status: "RESERVADO",
-      viajeId,
-    });
+    api.boletos.getBoletosByStatusAndViajeId.useQuery(
+      {
+        status: "RESERVADO",
+        viajeId,
+      },
+      { enabled: open }
+    );
   const { mutateAsync: createBoletoMutation, isLoading } =
     api.boletos.createBoleto.useMutation();
   const { mutateAsync: incrementBoletoCounter } =
@@ -65,13 +77,19 @@ export const RegistrarPasajeModal = ({ viajeId }: { viajeId: string }) => {
     (boleto) => boleto.asiento === selectedSeat
   );
   const { data: boletosViaje, refetch: refetchBoletosViaje } =
-    api.boletos.getBoletosByViaje.useQuery({
-      viajeId,
-    });
+    api.boletos.getBoletosByViaje.useQuery(
+      {
+        viajeId,
+      },
+      { enabled: open }
+    );
 
-  const { data: boletoSingle } = api.boletos.getBoletosById.useQuery({
-    id: selectedBoleto?.id as string,
-  });
+  const { data: boletoSingle } = api.boletos.getBoletosById.useQuery(
+    {
+      id: selectedBoleto?.id as string,
+    },
+    { enabled: open && !!selectedBoleto }
+  );
 
   const {
     mutateAsync: updateBoletoMutation,

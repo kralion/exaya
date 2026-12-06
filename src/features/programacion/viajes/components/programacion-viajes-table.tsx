@@ -1,6 +1,7 @@
 import { useMessageContext } from "@/context/MessageContext";
 import { api } from "@/utils/api";
-import { Button, Popconfirm, Space, Table, Tag, Tooltip } from "antd";
+import { Button, Popconfirm, Space, Tag, Tooltip } from "antd";
+import { DataTable } from "@/components/common/data-table";
 import type { ColumnsType } from "antd/es/table";
 import { Trash2, Edit, Bus } from "lucide-react";
 export function ProgramacionTable({
@@ -142,18 +143,12 @@ export function ProgramacionTable({
   ];
 
   return (
-    <Table
+    <DataTable
       // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
       dataSource={viajes?.response}
       columns={columns}
       loading={isLoading}
       rowClassName="editable-row"
-      pagination={{
-        defaultPageSize: 5,
-        position: ["bottomRight"],
-        pageSizeOptions: ["5", "10", "20"],
-        showSizeChanger: true,
-      }}
     />
   );
 }

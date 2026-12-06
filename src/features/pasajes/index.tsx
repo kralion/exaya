@@ -2,6 +2,7 @@ import { PasajesTable } from "./components/pasajes-table";
 
 export { Manifiesto } from "./components/manifiesto";
 export { PasajesTable };
+export { ComprarPasajeModal } from "./components/comprar-pasaje-modal";
 import { DatePicker, Space, Typography } from "antd";
 import dayjs from "dayjs";
 import { useState } from "react";

@@ -1,10 +1,11 @@
 import { api } from "@/utils/api";
-import { Button, Dropdown, Space, Table, Tag, Tooltip, Typography } from "antd";
+import { Button, Dropdown, Space, Tag, Tooltip, Typography } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import { type Dayjs } from "dayjs";
 import { useSession } from "@/hooks/use-session";
 import { Filter, Bus, ChevronDown } from "lucide-react";
-import { ComprarPasajeModal } from "@/components/ui/boletos/comprar-pasaje-modal";
+import { DataTable } from "@/components/common/data-table";
+import { ComprarPasajeModal } from "./comprar-pasaje-modal";
 import { Manifiesto } from "./manifiesto";
 import { MisBoletos } from "./mis-boletos-modal";
 import { RegistrarPasajeModal } from "./registrar-pasaje-modal";
@@ -209,7 +210,7 @@ export function PasajesTable({ dayQuery }: { dayQuery: Dayjs }) {
     },
   ];
   return (
-    <Table
+    <DataTable
       expandable={{
         expandedRowRender: (record: {
           salida: Date;

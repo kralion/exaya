@@ -1,4 +1,5 @@
-import { Descriptions, Table, Tag } from "antd";
+import { Descriptions, Tag } from "antd";
+import { DataTable } from "@/components/common/data-table";
 import type { ColumnsType } from "antd/es/table";
 import type { TableProps } from "antd/lib/table";
 
@@ -51,7 +52,7 @@ export function MisBoletosVendidosTable({
   const comission = totalPrice * 0.15;
 
   return (
-    <Table
+    <DataTable
       className="w-full"
       pagination={false}
       loading={isLoading}

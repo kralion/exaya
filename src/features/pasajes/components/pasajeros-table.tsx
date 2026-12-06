@@ -1,5 +1,6 @@
 import { api } from "@/utils/api";
-import { Table, Tag } from "antd";
+import { Tag } from "antd";
+import { DataTable } from "@/components/common/data-table";
 import type { ColumnsType } from "antd/es/table";
 
 type BoletoEstado = "DISPONIBLE" | "RESERVADO" | "PAGADO";
@@ -70,13 +71,7 @@ export function PasajerosManifiestoTable({ viajeId }: { viajeId: string }) {
     (pasajero: Pasajero) => pasajero.estado === ("PAGADO" as BoletoEstado)
   );
   return (
-    <Table
-      pagination={{
-        defaultPageSize: 5,
-        position: ["bottomRight"],
-        pageSizeOptions: ["5", "10", "20", "50"],
-        showSizeChanger: true,
-      }}
+    <DataTable
       loading={isLoading}
       columns={columns}
       dataSource={filteredPasajeros}

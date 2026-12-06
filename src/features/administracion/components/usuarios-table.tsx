@@ -8,11 +8,11 @@ import {
   Button,
   Popconfirm,
   Space,
-  Table,
   Tag,
   Typography,
 } from "antd";
 import { Link } from "@tanstack/react-router";
+import { DataTable } from "@/components/common/data-table";
 
 import type { ColumnsType } from "antd/es/table";
 import { Edit } from "lucide-react";
@@ -190,7 +190,7 @@ export default function UsuariosTable({
           showIcon
         />
       )}
-      <Table columns={columns} dataSource={usuarios} loading={isLoading} />
+      <DataTable columns={columns} dataSource={usuarios} loading={isLoading} />
     </>
   );
 }

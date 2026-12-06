@@ -1,5 +1,6 @@
 import React from "react";
-import { Table, Tag, Typography, Button, Popconfirm, Space } from "antd";
+import { Tag, Typography, Button, Popconfirm, Space } from "antd";
+import { DataTable } from "@/components/common/data-table";
 import { api } from "@/utils/api";
 import EncomiendaDetails from "./detalles-encomienda";
 import type { ColumnsType } from "antd/es/table";
@@ -129,10 +130,7 @@ export function EncomiendasTable({
   return (
     <div className="space-y-3.5">
       <Title level={5}>Historial de Encomiendas</Title>
-      <Table
-        pagination={{
-          defaultPageSize: 5,
-        }}
+      <DataTable
         dataSource={encomiendas as AnyObject[]}
         columns={columns}
         loading={isLoading}

@@ -1,5 +1,6 @@
 import { api } from "@/utils/api";
-import { Table, Tag } from "antd";
+import { Tag } from "antd";
+import { DataTable } from "@/components/common/data-table";
 import type { ColumnsType } from "antd/es/table";
 // FIXME: Correct the columns rendered in the table
 export function EncomiendasManifiestoTable({ viajeId }: { viajeId: string }) {
@@ -39,13 +40,7 @@ export function EncomiendasManifiestoTable({ viajeId }: { viajeId: string }) {
     },
   ];
   return (
-    <Table
-      pagination={{
-        defaultPageSize: 5,
-        position: ["bottomRight"],
-        pageSizeOptions: ["5", "10", "20", "50"],
-        showSizeChanger: true,
-      }}
+    <DataTable
       columns={columns}
       loading={isLoading}
       // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unnecessary-type-assertion

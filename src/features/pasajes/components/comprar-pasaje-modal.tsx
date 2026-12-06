@@ -29,21 +29,30 @@ export const ComprarPasajeModal = ({ viajeId }: { viajeId: string }) => {
   const { openMessage } = useMessageContext();
   const [form] = Form.useForm();
   const [selectedSeat, setSelectedSeat] = useState(1);
-  const { data: viaje } = api.shared.getViajeById.useQuery({
-    id: viajeId,
-  });
+  const { data: viaje } = api.shared.getViajeById.useQuery(
+    {
+      id: viajeId,
+    },
+    { enabled: open }
+  );
 
   const { data: boletosVendidos, refetch: refetchBoletosVendidos } =
-    api.boletos.getBoletosByStatusAndViajeId.useQuery({
-      status: "PAGADO",
-      viajeId,
-    });
+    api.boletos.getBoletosByStatusAndViajeId.useQuery(
+      {
+        status: "PAGADO",
+        viajeId,
+      },
+      { enabled: open }
+    );
 
   const { data: boletosReservados, refetch: refetchBoletosReservados } =
-    api.boletos.getBoletosByStatusAndViajeId.useQuery({
-      status: "RESERVADO",
-      viajeId,
-    });
+    api.boletos.getBoletosByStatusAndViajeId.useQuery(
+      {
+        status: "RESERVADO",
+        viajeId,
+      },
+      { enabled: open }
+    );
   const { mutateAsync: createBoletoMutation, isLoading } =
     api.boletos.createBoleto.useMutation();
   const selectedBoleto = viaje?.response?.boletos.find(

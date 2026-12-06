@@ -62,15 +62,16 @@ The following resources remain in their original locations as they are shared ac
 
 ## Usage
 
-Import components from features using the feature path:
+Import from a feature only through its index. ESLint blocks deep imports
+(`@/features/<nombre>/components/...`) outside the feature, and blocks a feature
+from importing another feature:
 
 ```tsx
-// Direct component import
-import { PasajesTable } from "@/features/pasajes/components/pasajes-table";
-
-// Or using the feature index
 import { PasajesTable } from "@/features/pasajes";
 ```
+
+Shared UI (for example `DataTable` in `src/components/common/data-table.tsx`)
+lives in the shared folders above, never in a feature.
 
 ## Benefits
 

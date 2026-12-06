@@ -1,5 +1,5 @@
 import LandingLayout from "@/components/landing/landing-layout";
-import { ComprarPasajeModal } from "@/components/ui/boletos/comprar-pasaje-modal";
+import { ComprarPasajeModal } from "@/features/pasajes";
 import { api } from "@/utils/api";
 import { createFileRoute } from "@tanstack/react-router";
 import { Space, Spin, Typography } from "antd";

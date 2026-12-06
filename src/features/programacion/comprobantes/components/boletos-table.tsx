@@ -1,5 +1,6 @@
 import { api } from "@/utils/api";
-import { Table, Tag, Typography } from "antd";
+import { Tag, Typography } from "antd";
+import { DataTable } from "@/components/common/data-table";
 import type { ColumnsType } from "antd/es/table";
 const { Title, Text } = Typography;
 const columns: ColumnsType = [
@@ -84,15 +85,9 @@ export default function BoletosTable() {
           />
         </Tooltip> */}
       </div>
-      <Table
+      <DataTable
         columns={columns}
         loading={isLoading}
-        pagination={{
-          defaultPageSize: 3,
-          position: ["bottomRight"],
-          pageSizeOptions: ["3", "6", "9"],
-          showSizeChanger: true,
-        }}
         dataSource={boletos}
       />
     </div>

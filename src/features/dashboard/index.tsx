@@ -1,6 +1,5 @@
 import ControlPaneGraph from "./components/graph";
 
-export { AIAssistantInput } from "./components/ai-assistant-input";
 import { ControlPaneCard } from "./components/control-pane-card";
 import { ProgressesCard } from "./components/progresses-card";
 import { api } from "@/utils/api";

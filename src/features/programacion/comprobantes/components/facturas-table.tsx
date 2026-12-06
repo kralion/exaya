@@ -1,5 +1,6 @@
 import { api } from "@/utils/api";
-import { Table, Tag, Tooltip, Typography } from "antd";
+import { Tag, Tooltip, Typography } from "antd";
+import { DataTable } from "@/components/common/data-table";
 import type { ColumnsType } from "antd/es/table";
 const { Title, Text } = Typography;
 
@@ -101,15 +102,9 @@ export default function FacturasTable() {
         <Title level={5}>Facturas Recientes</Title>
       </div>
 
-      <Table
+      <DataTable
         columns={columns}
         loading={isLoading}
-        pagination={{
-          defaultPageSize: 3,
-          position: ["bottomRight"],
-          pageSizeOptions: ["3", "6", "9"],
-          showSizeChanger: true,
-        }}
         dataSource={facturas}
       />
     </div>

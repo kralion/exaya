@@ -1,4 +1,4 @@
-import ParcelTicketPrint from "@/features/encomiendas/components/parcel-ticket";
+import ParcelTicketPrint from "./parcel-ticket";
 import { useMessageContext } from "@/context/MessageContext";
 import { api } from "@/utils/api";
 import { Button, Modal, Popconfirm, Tag } from "antd";
@@ -16,9 +16,10 @@ export default function EncomiendaDetails({ id, modalActivator }: Props) {
   const { openMessage } = useMessageContext();
   const { mutate: statusMutation } =
     api.encomiendas.updateEncomiendaStatus.useMutation();
-  const { data: encomienda } = api.encomiendas.getEncomiendaById.useQuery({
-    id,
-  });
+  const { data: encomienda } = api.encomiendas.getEncomiendaById.useQuery(
+    { id },
+    { enabled: open }
+  );
   const ref = useRef(null);
 
   const handlePrint = useReactToPrint({
@@ -99,7 +100,9 @@ export default function EncomiendaDetails({ id, modalActivator }: Props) {
         onCancel={() => setOpen(false)}
         footer={null}
       >
-        <ParcelTicketPrint id={encomienda?.response?.id as string} ref={ref} />
+        {encomienda?.response?.id && (
+          <ParcelTicketPrint id={encomienda.response.id} ref={ref} />
+        )}
       </Modal>
     </>
   );

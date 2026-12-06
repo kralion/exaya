@@ -12,6 +12,7 @@ export default tseslint.config(
       ".output/**",
       "dist/**",
       "src/routeTree.gen.ts",
+      "src/server/generated/**",
       "prisma/migrations/**",
       "coverage/**",
       "eslint.config.js",
@@ -88,6 +89,50 @@ export default tseslint.config(
       "@typescript-eslint/no-floating-promises": "warn",
       "@typescript-eslint/no-misused-promises": "warn",
       "@typescript-eslint/no-require-imports": "off",
+    },
+  },
+  {
+    // Routes, components and hooks reach a feature only through its index.
+    // Server code is the composition root that wires each feature's api/ routers.
+    files: ["src/**/*.{ts,tsx}"],
+    ignores: ["src/server/**", "src/features/**"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: [
+                "@/features/*/components/**",
+                "@/features/*/api/**",
+                "@/features/*/*/components/**",
+                "@/features/*/*/api/**",
+              ],
+              message:
+                "Importa desde el index de la feature (@/features/<nombre>), no desde sus archivos internos.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    // A feature never imports another feature (sibling or sub-feature) and
+    // never reaches into its own internals from outside its folder.
+    files: ["src/features/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: ["@/features/*", "@/features/*/**"],
+              message:
+                "Una feature no importa de otra. Lo compartido va en src/components/common, src/hooks, src/utils o src/shared.",
+            },
+          ],
+        },
+      ],
     },
   },
   {

@@ -5,8 +5,8 @@ import type { MenuProps } from "antd";
 import { Button, FloatButton, Layout, Menu, theme, Typography } from "antd";
 import { useSignOut, useSession } from "@/hooks/use-session";
 import { useNavigate, useRouterState } from "@tanstack/react-router";
-import React, { useContext, useEffect } from "react";
-import { AIAssistantInput } from "@/features/dashboard";
+import React, { useContext, useEffect, useState } from "react";
+import { AsistenteFab, AsistenteSheet } from "@/features/asistente";
 import { AccountingIcon } from "../ui/icons/accounting-icons";
 import { ChartIcon } from "../ui/icons/chart-icon";
 import { HomeIcon } from "../ui/icons/home-icon";
@@ -58,6 +58,7 @@ export default function AppLayout({ children }: LayoutProps) {
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const { data: session } = useSession();
+  const [asistenteOpen, setAsistenteOpen] = useState(false);
 
   useEffect(() => {
     if (pathname.startsWith("/viaje/")) {
@@ -128,9 +129,7 @@ export default function AppLayout({ children }: LayoutProps) {
             background: colorBgContainer,
           }}
         >
-          <AIAssistantInput />
-
-          <div className="flex w-full items-center  justify-between lg:hidden">
+          <div className="flex w-full items-center  justify-between">
             <h3 className="text-xl font-bold text-primary">Expreso Ayacucho</h3>
             <Text type="secondary" className="text-sm">
               Agencia, {data?.response?.agencia}
@@ -147,8 +146,13 @@ export default function AppLayout({ children }: LayoutProps) {
           {children}
         </Content>
         <FloatButton.BackTop
-          className="bottom-4 right-4"
+          className="bottom-20 right-4"
           icon={<ArrowUp size={20} />}
+        />
+        <AsistenteFab onClick={() => setAsistenteOpen(true)} />
+        <AsistenteSheet
+          open={asistenteOpen}
+          onClose={() => setAsistenteOpen(false)}
         />
 
         <Footer className="my-2 bg-transparent text-center text-sm text-zinc-400">

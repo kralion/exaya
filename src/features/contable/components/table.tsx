@@ -1,5 +1,6 @@
 import { api } from "@/utils/api";
-import { Table, Tag, Tooltip } from "antd";
+import { Tag, Tooltip } from "antd";
+import { DataTable } from "@/components/common/data-table";
 import type { ColumnsType } from "antd/es/table";
 import type { AnyObject } from "antd/lib/_util/type";
 import { Filter } from "lucide-react";
@@ -155,13 +156,7 @@ export default function TableContable() {
     },
   ];
   return (
-    <Table
-      pagination={{
-        position: ["bottomCenter"],
-        defaultPageSize: 5,
-        showSizeChanger: true,
-        pageSizeOptions: ["5", "10"],
-      }}
+    <DataTable
       loading={isLoading}
       columns={columns}
       dataSource={contables?.response as AnyObject[]}
