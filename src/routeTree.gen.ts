@@ -9,6 +9,7 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as RegistroRouteImport } from './routes/registro'
 import { Route as PlanesRouteImport } from './routes/planes'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as FeaturesRouteImport } from './routes/features'
@@ -30,6 +31,11 @@ import { Route as AppProgramacionViajesRouteImport } from './routes/_app/program
 import { Route as AppProgramacionComprobantesRouteImport } from './routes/_app/programacion/comprobantes'
 import { Route as AppProgramacionBusConductorRouteImport } from './routes/_app/programacion/bus-conductor'
 
+const RegistroRoute = RegistroRouteImport.update({
+  id: '/registro',
+  path: '/registro',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PlanesRoute = PlanesRouteImport.update({
   id: '/planes',
   path: '/planes',
@@ -138,6 +144,7 @@ export interface FileRoutesByFullPath {
   '/features': typeof FeaturesRoute
   '/login': typeof LoginRoute
   '/planes': typeof PlanesRoute
+  '/registro': typeof RegistroRoute
   '/administracion': typeof AppAdministracionRoute
   '/contable': typeof AppContableRoute
   '/dashboard': typeof AppDashboardRoute
@@ -159,6 +166,7 @@ export interface FileRoutesByTo {
   '/features': typeof FeaturesRoute
   '/login': typeof LoginRoute
   '/planes': typeof PlanesRoute
+  '/registro': typeof RegistroRoute
   '/administracion': typeof AppAdministracionRoute
   '/contable': typeof AppContableRoute
   '/dashboard': typeof AppDashboardRoute
@@ -182,6 +190,7 @@ export interface FileRoutesById {
   '/features': typeof FeaturesRoute
   '/login': typeof LoginRoute
   '/planes': typeof PlanesRoute
+  '/registro': typeof RegistroRoute
   '/_app/administracion': typeof AppAdministracionRoute
   '/_app/contable': typeof AppContableRoute
   '/_app/dashboard': typeof AppDashboardRoute
@@ -205,6 +214,7 @@ export interface FileRouteTypes {
     | '/features'
     | '/login'
     | '/planes'
+    | '/registro'
     | '/administracion'
     | '/contable'
     | '/dashboard'
@@ -226,6 +236,7 @@ export interface FileRouteTypes {
     | '/features'
     | '/login'
     | '/planes'
+    | '/registro'
     | '/administracion'
     | '/contable'
     | '/dashboard'
@@ -248,6 +259,7 @@ export interface FileRouteTypes {
     | '/features'
     | '/login'
     | '/planes'
+    | '/registro'
     | '/_app/administracion'
     | '/_app/contable'
     | '/_app/dashboard'
@@ -271,6 +283,7 @@ export interface RootRouteChildren {
   FeaturesRoute: typeof FeaturesRoute
   LoginRoute: typeof LoginRoute
   PlanesRoute: typeof PlanesRoute
+  RegistroRoute: typeof RegistroRoute
   EncomiendasRastreoRoute: typeof EncomiendasRastreoRoute
   BoletosIndexRoute: typeof BoletosIndexRoute
   ApiTrpcSplatRoute: typeof ApiTrpcSplatRoute
@@ -279,6 +292,13 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/registro': {
+      id: '/registro'
+      path: '/registro'
+      fullPath: '/registro'
+      preLoaderRoute: typeof RegistroRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/planes': {
       id: '/planes'
       path: '/planes'
@@ -457,6 +477,7 @@ const rootRouteChildren: RootRouteChildren = {
   FeaturesRoute: FeaturesRoute,
   LoginRoute: LoginRoute,
   PlanesRoute: PlanesRoute,
+  RegistroRoute: RegistroRoute,
   EncomiendasRastreoRoute: EncomiendasRastreoRoute,
   BoletosIndexRoute: BoletosIndexRoute,
   ApiTrpcSplatRoute: ApiTrpcSplatRoute,

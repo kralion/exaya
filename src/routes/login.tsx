@@ -1,4 +1,9 @@
-import { createFileRoute, Navigate, useNavigate } from "@tanstack/react-router";
+import {
+  createFileRoute,
+  Link,
+  Navigate,
+  useNavigate,
+} from "@tanstack/react-router";
 import { Button, Form, Input, message, Typography } from "antd";
 import { useState } from "react";
 
@@ -68,6 +73,9 @@ function LoginPage() {
             Entrar
           </Button>
         </Form.Item>
+        <div className="text-center">
+          <Link to="/registro">Crear una cuenta</Link>
+        </div>
       </Form>
     </div>
   );

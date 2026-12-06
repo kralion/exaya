@@ -84,6 +84,28 @@ export const usuarioSchema = z.object({
   telefono: z.string().min(9).max(9),
 });
 
+// Sign up Schema (public self-registration)
+export const signUpSchema = z.object({
+  username: z
+    .string()
+    .trim()
+    .min(3, "Mínimo 3 caracteres")
+    .max(30, "Máximo 30 caracteres")
+    .regex(
+      /^[a-zA-Z0-9._-]+$/,
+      "Solo letras, números, punto, guion y guion bajo"
+    ),
+  password: z
+    .string()
+    .min(8, "Mínimo 8 caracteres")
+    .max(72, "Máximo 72 caracteres"),
+  nombres: z.string().trim().min(1, "Ingresa tus nombres"),
+  apellidos: z.string().trim().min(1, "Ingresa tus apellidos"),
+  usuarioDni: z.string().regex(/^\d{8}$/, "El DNI debe tener 8 dígitos"),
+  telefono: z.string().regex(/^\d{9}$/, "El teléfono debe tener 9 dígitos"),
+  sedeId: z.string().min(1, "Selecciona una sede"),
+});
+
 // Viaje Schema
 export const viajeSchema = z.object({
   estado: z.enum(["DISPONIBLE", "CANCELADO", "LLENO"]),
