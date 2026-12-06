@@ -1,6 +1,7 @@
 node_modules
 .output
 dist
+.netlify
 build
 coverage
 bun.lock

@@ -19,13 +19,28 @@ import "dayjs/locale/es";
 import { useState, type ReactNode } from "react";
 dayjs.locale("es");
 
+function RootDocument({ children }: { children: ReactNode }) {
+  return (
+    <html lang="es">
+      <head>
+        <meta charSet="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <HeadContent />
+      </head>
+      <body>
+        {children}
+        <Scripts />
+      </body>
+    </html>
+  );
+}
+
 function RootLayout({ children }: { children: ReactNode }) {
   const { defaultAlgorithm, darkAlgorithm } = theme;
   const [theming, setTheming] = useState("defaultAlgorithm");
 
   return (
     <>
-      <HeadContent />
       <ConfigProvider
         locale={locale}
         renderEmpty={() => <EmptyCustomized />}
@@ -55,7 +70,6 @@ function RootLayout({ children }: { children: ReactNode }) {
           </TrpcProvider>
         </SupabaseAuthProvider>
       </ConfigProvider>
-      <Scripts />
     </>
   );
 }
@@ -104,6 +118,7 @@ export const Route = createRootRoute({
       },
     ],
   }),
+  shellComponent: RootDocument,
   component: () => (
     <RootLayout>
       <Outlet />
