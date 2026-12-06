@@ -29,7 +29,7 @@ export const ComprarPasajeModal = ({ viajeId }: { viajeId: string }) => {
   const { openMessage } = useMessageContext();
   const [form] = Form.useForm();
   const [selectedSeat, setSelectedSeat] = useState(1);
-  const { data: viaje } = api.viajes.getViajeById.useQuery({
+  const { data: viaje } = api.shared.getViajeById.useQuery({
     id: viajeId,
   });
 

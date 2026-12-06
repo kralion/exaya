@@ -7,4 +7,6 @@ export { busesRouter } from "@/features/programacion/bus-conductor/api/buses";
 export { conductoresRouter } from "@/features/programacion/bus-conductor/api/conductores";
 export { usuariosRouter } from "@/features/administracion/api/usuarios";
 export { encomiendasRouter } from "@/features/encomiendas/api/encomiendas";
+export { pasajesRouter } from "@/features/pasajes/api/pasajes";
 export { sedesRouter } from "./sedes";
+export { sharedRouter } from "./shared";

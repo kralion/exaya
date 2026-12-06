@@ -25,72 +25,6 @@ export const viajesRouter = createTRPCRouter({
     };
   }),
 
-  getConductoresByViajeId: publicProcedure
-    .input(z.object({ id: z.string() }))
-    .query(async ({ input, ctx }) => {
-      try {
-        const conductores = await ctx.prisma.conductor.findMany({
-          where: { viajeId: input.id },
-        });
-        return {
-          status: "success",
-          response: conductores,
-        };
-      } catch (error) {
-        throw new TRPCError({
-          code: "INTERNAL_SERVER_ERROR",
-          message: "Error al obtener los conductores",
-        });
-      }
-    }),
-
-  getMisBoletosByViajeId: publicProcedure
-    .input(
-      z.object({
-        id: z.string(),
-        userId: z.string(),
-      })
-    )
-    .query(async ({ input, ctx }) => {
-      try {
-        const boletos = await ctx.prisma.boleto.findMany({
-          where: {
-            viajeId: input.id,
-            usuarioId: input.userId,
-            estado: "PAGADO",
-          },
-        });
-        return {
-          status: "success",
-          response: boletos,
-        };
-      } catch (error) {
-        throw new TRPCError({
-          code: "INTERNAL_SERVER_ERROR",
-          message: "Error al obtener los boletos",
-        });
-      }
-    }),
-
-  getBoletosByViajeId: publicProcedure
-    .input(z.object({ id: z.string() }))
-    .query(async ({ input, ctx }) => {
-      try {
-        const boletos = await ctx.prisma.boleto.findMany({
-          where: { viajeId: input.id },
-        });
-        return {
-          status: "success",
-          response: boletos,
-        };
-      } catch (error) {
-        throw new TRPCError({
-          code: "INTERNAL_SERVER_ERROR",
-          message: "Error al obtener los boletos",
-        });
-      }
-    }),
-
   getViajesForToday: publicProcedure.query(async ({ ctx }) => {
     const today = moment.tz("America/Lima").startOf("day");
     const tomorrow = today.clone().add(1, "days");
@@ -165,45 +99,6 @@ export const viajesRouter = createTRPCRouter({
       }
     }),
 
-  getViajesByDate: publicProcedure
-    .input(z.object({ date: z.string() }))
-    .query(async ({ input, ctx }) => {
-      try {
-        const date = moment.tz(input.date, "YYYY-MM-DD", "America/Lima");
-        const startOfTheDay = date.startOf("day").toDate();
-        const endOfTheDay = date.clone().add(1, "day").startOf("day").toDate();
-        try {
-          const viajes = await ctx.prisma.viaje.findMany({
-            where: {
-              salida: {
-                gte: startOfTheDay,
-                lt: endOfTheDay,
-              },
-            },
-            include: {
-              ruta: true,
-              boletos: true,
-              encomiendas: true,
-              bus: true,
-            },
-          });
-          return {
-            status: "success",
-            response: viajes,
-          };
-        } catch (error) {
-          throw new TRPCError({
-            code: "INTERNAL_SERVER_ERROR",
-            message: "Error al obtener los viajes",
-          });
-        }
-      } catch (error) {
-        throw new TRPCError({
-          code: "INTERNAL_SERVER_ERROR",
-          message: "Error al obtener los viajes",
-        });
-      }
-    }),
   getViajesByDateAndRutaId: publicProcedure
     .input(z.object({ date: z.string(), id: z.string() }))
     .query(async ({ input, ctx }) => {
@@ -259,32 +154,6 @@ export const viajesRouter = createTRPCRouter({
         });
       }
     }),
-  getViajeById: publicProcedure
-    .input(z.object({ id: z.string() }))
-    .query(async ({ input, ctx }) => {
-      try {
-        const viaje = await ctx.prisma.viaje.findUnique({
-          where: { id: input.id },
-          include: {
-            bus: true,
-            boletos: true,
-            encomiendas: true,
-            conductores: true,
-            ruta: true,
-          },
-        });
-        return {
-          status: "success",
-          response: viaje,
-        };
-      } catch (error) {
-        throw new TRPCError({
-          code: "INTERNAL_SERVER_ERROR",
-          message: "Error al obtener el viaje",
-        });
-      }
-    }),
-
   getViajesByRutaDestinyAndStatus: publicProcedure
     .input(z.object({ destiny: z.string() }))
     .query(async ({ input, ctx }) => {

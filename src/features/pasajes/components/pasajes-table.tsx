@@ -18,7 +18,7 @@ type Viaje = {
 };
 
 export function PasajesTable({ dayQuery }: { dayQuery: Dayjs }) {
-  const { data: viajes, isLoading } = api.viajes.getViajesByDate.useQuery({
+  const { data: viajes, isLoading } = api.shared.getViajesByDate.useQuery({
     date: dayQuery.format("YYYY-MM-DD"),
   });
   const navigate = useNavigate();

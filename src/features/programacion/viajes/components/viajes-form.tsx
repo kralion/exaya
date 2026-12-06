@@ -37,7 +37,7 @@ export function ViajesForm({
     api.rutas.getAllRutas.useQuery();
   const { data: bus, isLoading: isLoadingBus } =
     api.buses.getAllBuses.useQuery();
-  const { data: singleViaje } = api.viajes.getViajeById.useQuery({
+  const { data: singleViaje } = api.shared.getViajeById.useQuery({
     id: idToEdit,
   });
   const { openMessage } = useMessageContext();

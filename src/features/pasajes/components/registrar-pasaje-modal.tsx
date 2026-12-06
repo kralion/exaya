@@ -34,7 +34,7 @@ export const RegistrarPasajeModal = ({ viajeId }: { viajeId: string }) => {
   const [form] = Form.useForm();
   const [selectedSeat, setSelectedSeat] = useState(1);
   const { data: viaje, isLoading: isLoadingViaje } =
-    api.viajes.getViajeById.useQuery({
+    api.shared.getViajeById.useQuery({
       id: viajeId,
     });
 

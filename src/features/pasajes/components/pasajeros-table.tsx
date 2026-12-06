@@ -51,7 +51,7 @@ const columns: ColumnsType = [
 
 export function PasajerosManifiestoTable({ viajeId }: { viajeId: string }) {
   const { data: pasajeros, isLoading } =
-    api.viajes.getBoletosByViajeId.useQuery({
+    api.pasajes.getBoletosByViajeId.useQuery({
       id: viajeId,
     });
   interface Pasajero {

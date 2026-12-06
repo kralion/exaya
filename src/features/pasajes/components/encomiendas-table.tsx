@@ -4,7 +4,7 @@ import type { ColumnsType } from "antd/es/table";
 // FIXME: Correct the columns rendered in the table
 export function EncomiendasManifiestoTable({ viajeId }: { viajeId: string }) {
   const { data: encomiendas, isLoading } =
-    api.encomiendas.getEncomiendasByViajeId.useQuery({
+    api.pasajes.getEncomiendasByViajeId.useQuery({
       viajeId,
     });
 

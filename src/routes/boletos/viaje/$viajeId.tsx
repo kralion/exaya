@@ -10,7 +10,7 @@ export const Route = createFileRoute("/boletos/viaje/$viajeId")({
 
 function BoletosViajePage() {
   const { viajeId } = Route.useParams();
-  const { data: viaje, isLoading } = api.viajes.getViajeById.useQuery({
+  const { data: viaje, isLoading } = api.shared.getViajeById.useQuery({
     id: viajeId,
   });
 

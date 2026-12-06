@@ -46,7 +46,7 @@ export function EncomiendasForm({
   const {
     data: viajesDiariosDisponibles,
     isLoading: isLoadingViajesDiariosDisponibles,
-  } = api.viajes.getViajesByDate.useQuery({
+  } = api.shared.getViajesByDate.useQuery({
     date: dateQuery.format("YYYY-MM-DD"),
   });
   const { openMessage } = useMessageContext();

@@ -9,7 +9,9 @@ import {
   usuariosRouter,
   conductoresRouter,
   encomiendasRouter,
+  pasajesRouter,
   sedesRouter,
+  sharedRouter,
 } from "@/server/api/routers";
 
 /**
@@ -24,7 +26,9 @@ export const appRouter = createTRPCRouter({
   rutas: rutasRouter,
   usuarios: usuariosRouter,
   encomiendas: encomiendasRouter,
+  pasajes: pasajesRouter,
   sedes: sedesRouter,
+  shared: sharedRouter,
   buses: busesRouter,
   clientes: clientesRouter,
   conductores: conductoresRouter,
