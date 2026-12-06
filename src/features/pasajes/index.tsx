@@ -1,4 +1,7 @@
 import { PasajesTable } from "./components/pasajes-table";
+
+export { Manifiesto } from "./components/manifiesto";
+export { PasajesTable };
 import { DatePicker, Space, Typography } from "antd";
 import dayjs from "dayjs";
 import { useState } from "react";
