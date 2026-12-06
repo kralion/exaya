@@ -20,10 +20,13 @@ export default function ConductorModal({
   setIsModalOpen,
 }: TProps) {
   const conductorDeleteMutation = api.conductores.deleteConductor.useMutation();
-  const { data: conductorSingle } = api.conductores.getConductorById.useQuery({
-    id,
-  });
   const [open, setOpen] = useState(false);
+  const { data: conductorSingle } = api.conductores.getConductorById.useQuery(
+    {
+      id,
+    },
+    { enabled: open }
+  );
   const showDeleteConfirm = (id: string) => {
     confirm({
       title: "Estas segur@ de eliminar a este conductor ?",

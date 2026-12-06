@@ -10,13 +10,17 @@ export const MisBoletos = ({ viajeId }: { viajeId: string }) => {
   const { data: session } = useSession();
   const usuarioId = session?.user.id;
   const { data: misBoletos, isLoading } =
-    api.pasajes.getMisBoletosByViajeId.useQuery({
-      id: viajeId,
-      userId: usuarioId ?? "",
-    });
-  const { data: viaje } = api.shared.getViajeById.useQuery({
-    id: viajeId,
-  });
+    api.pasajes.getMisBoletosByViajeId.useQuery(
+      {
+        id: viajeId,
+        userId: usuarioId ?? "",
+      },
+      { enabled: open }
+    );
+  const { data: viaje } = api.shared.getViajeById.useQuery(
+    { id: viajeId },
+    { enabled: open }
+  );
 
   return (
     <div>

@@ -37,7 +37,8 @@ export function EncomiendasForm({
   const { data: singleEncomienda } = api.encomiendas.getEncomiendaById.useQuery(
     {
       id: encomiendaIdToEdit,
-    }
+    },
+    { enabled: !!encomiendaIdToEdit }
   );
   const [remitenteDNI, setRemitenteDNI] = useState("");
 

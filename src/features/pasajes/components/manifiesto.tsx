@@ -43,12 +43,18 @@ export function Manifiesto({ viajeId }: { viajeId: string }) {
   const [open, setOpen] = useState(false);
   const { openMessage } = useMessageContext();
   const { data: conductores, isLoading } =
-    api.pasajes.getConductoresByViajeId.useQuery({
+    api.pasajes.getConductoresByViajeId.useQuery(
+      {
+        id: viajeId,
+      },
+      { enabled: open }
+    );
+  const { data: viajeCurrent } = api.shared.getViajeByIdFull.useQuery(
+    {
       id: viajeId,
-    });
-  const { data: viajeCurrent } = api.shared.getViajeByIdFull.useQuery({
-    id: viajeId,
-  });
+    },
+    { enabled: open }
+  );
 
   const [print, setPrint] = useState(false);
 
