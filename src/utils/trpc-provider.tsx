@@ -8,7 +8,12 @@ import { api } from "./api";
 
 const getBaseUrl = () => {
   if (typeof window !== "undefined") return "";
-  return import.meta.env.VITE_APP_URL;
+  // Server-side: VITE_APP_URL may be unset in the hosting environment; Netlify
+  // exposes the site URL as URL, so fall back to it instead of a relative URL.
+  return (
+    import.meta.env.VITE_APP_URL ??
+    (typeof process !== "undefined" ? process.env.URL : undefined)
+  );
 };
 
 export function TrpcProvider({ children }: { children: ReactNode }) {

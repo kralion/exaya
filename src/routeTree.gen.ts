@@ -17,7 +17,6 @@ import { Route as AppRouteImport } from './routes/_app'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as BoletosIndexRouteImport } from './routes/boletos/index'
 import { Route as EncomiendasRastreoRouteImport } from './routes/encomiendas/rastreo'
-import { Route as ApiTrpcRouteImport } from './routes/api/trpc'
 import { Route as AppSoporteRouteImport } from './routes/_app/soporte'
 import { Route as AppPasajesRouteImport } from './routes/_app/pasajes'
 import { Route as AppEncomiendasRouteImport } from './routes/_app/encomiendas'
@@ -25,6 +24,7 @@ import { Route as AppDashboardRouteImport } from './routes/_app/dashboard'
 import { Route as AppContableRouteImport } from './routes/_app/contable'
 import { Route as AppAdministracionRouteImport } from './routes/_app/administracion'
 import { Route as BoletosViajeViajeIdRouteImport } from './routes/boletos/viaje/$viajeId'
+import { Route as ApiTrpcSplatRouteImport } from './routes/api/trpc.$'
 import { Route as AppViajeViajeIdRouteImport } from './routes/_app/viaje/$viajeId'
 import { Route as AppProgramacionViajesRouteImport } from './routes/_app/programacion/viajes'
 import { Route as AppProgramacionComprobantesRouteImport } from './routes/_app/programacion/comprobantes'
@@ -69,11 +69,6 @@ const EncomiendasRastreoRoute = EncomiendasRastreoRouteImport.update({
   path: '/encomiendas/rastreo',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiTrpcRoute = ApiTrpcRouteImport.update({
-  id: '/api/trpc',
-  path: '/api/trpc',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const AppSoporteRoute = AppSoporteRouteImport.update({
   id: '/soporte',
   path: '/soporte',
@@ -107,6 +102,11 @@ const AppAdministracionRoute = AppAdministracionRouteImport.update({
 const BoletosViajeViajeIdRoute = BoletosViajeViajeIdRouteImport.update({
   id: '/boletos/viaje/$viajeId',
   path: '/boletos/viaje/$viajeId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiTrpcSplatRoute = ApiTrpcSplatRouteImport.update({
+  id: '/api/trpc/$',
+  path: '/api/trpc/$',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppViajeViajeIdRoute = AppViajeViajeIdRouteImport.update({
@@ -144,13 +144,13 @@ export interface FileRoutesByFullPath {
   '/encomiendas': typeof AppEncomiendasRoute
   '/pasajes': typeof AppPasajesRoute
   '/soporte': typeof AppSoporteRoute
-  '/api/trpc': typeof ApiTrpcRoute
   '/encomiendas/rastreo': typeof EncomiendasRastreoRoute
   '/boletos/': typeof BoletosIndexRoute
   '/programacion/bus-conductor': typeof AppProgramacionBusConductorRoute
   '/programacion/comprobantes': typeof AppProgramacionComprobantesRoute
   '/programacion/viajes': typeof AppProgramacionViajesRoute
   '/viaje/$viajeId': typeof AppViajeViajeIdRoute
+  '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/boletos/viaje/$viajeId': typeof BoletosViajeViajeIdRoute
 }
 export interface FileRoutesByTo {
@@ -165,13 +165,13 @@ export interface FileRoutesByTo {
   '/encomiendas': typeof AppEncomiendasRoute
   '/pasajes': typeof AppPasajesRoute
   '/soporte': typeof AppSoporteRoute
-  '/api/trpc': typeof ApiTrpcRoute
   '/encomiendas/rastreo': typeof EncomiendasRastreoRoute
   '/boletos': typeof BoletosIndexRoute
   '/programacion/bus-conductor': typeof AppProgramacionBusConductorRoute
   '/programacion/comprobantes': typeof AppProgramacionComprobantesRoute
   '/programacion/viajes': typeof AppProgramacionViajesRoute
   '/viaje/$viajeId': typeof AppViajeViajeIdRoute
+  '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/boletos/viaje/$viajeId': typeof BoletosViajeViajeIdRoute
 }
 export interface FileRoutesById {
@@ -188,13 +188,13 @@ export interface FileRoutesById {
   '/_app/encomiendas': typeof AppEncomiendasRoute
   '/_app/pasajes': typeof AppPasajesRoute
   '/_app/soporte': typeof AppSoporteRoute
-  '/api/trpc': typeof ApiTrpcRoute
   '/encomiendas/rastreo': typeof EncomiendasRastreoRoute
   '/boletos/': typeof BoletosIndexRoute
   '/_app/programacion/bus-conductor': typeof AppProgramacionBusConductorRoute
   '/_app/programacion/comprobantes': typeof AppProgramacionComprobantesRoute
   '/_app/programacion/viajes': typeof AppProgramacionViajesRoute
   '/_app/viaje/$viajeId': typeof AppViajeViajeIdRoute
+  '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/boletos/viaje/$viajeId': typeof BoletosViajeViajeIdRoute
 }
 export interface FileRouteTypes {
@@ -211,13 +211,13 @@ export interface FileRouteTypes {
     | '/encomiendas'
     | '/pasajes'
     | '/soporte'
-    | '/api/trpc'
     | '/encomiendas/rastreo'
     | '/boletos/'
     | '/programacion/bus-conductor'
     | '/programacion/comprobantes'
     | '/programacion/viajes'
     | '/viaje/$viajeId'
+    | '/api/trpc/$'
     | '/boletos/viaje/$viajeId'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -232,13 +232,13 @@ export interface FileRouteTypes {
     | '/encomiendas'
     | '/pasajes'
     | '/soporte'
-    | '/api/trpc'
     | '/encomiendas/rastreo'
     | '/boletos'
     | '/programacion/bus-conductor'
     | '/programacion/comprobantes'
     | '/programacion/viajes'
     | '/viaje/$viajeId'
+    | '/api/trpc/$'
     | '/boletos/viaje/$viajeId'
   id:
     | '__root__'
@@ -254,13 +254,13 @@ export interface FileRouteTypes {
     | '/_app/encomiendas'
     | '/_app/pasajes'
     | '/_app/soporte'
-    | '/api/trpc'
     | '/encomiendas/rastreo'
     | '/boletos/'
     | '/_app/programacion/bus-conductor'
     | '/_app/programacion/comprobantes'
     | '/_app/programacion/viajes'
     | '/_app/viaje/$viajeId'
+    | '/api/trpc/$'
     | '/boletos/viaje/$viajeId'
   fileRoutesById: FileRoutesById
 }
@@ -271,9 +271,9 @@ export interface RootRouteChildren {
   FeaturesRoute: typeof FeaturesRoute
   LoginRoute: typeof LoginRoute
   PlanesRoute: typeof PlanesRoute
-  ApiTrpcRoute: typeof ApiTrpcRoute
   EncomiendasRastreoRoute: typeof EncomiendasRastreoRoute
   BoletosIndexRoute: typeof BoletosIndexRoute
+  ApiTrpcSplatRoute: typeof ApiTrpcSplatRoute
   BoletosViajeViajeIdRoute: typeof BoletosViajeViajeIdRoute
 }
 
@@ -335,13 +335,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EncomiendasRastreoRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/trpc': {
-      id: '/api/trpc'
-      path: '/api/trpc'
-      fullPath: '/api/trpc'
-      preLoaderRoute: typeof ApiTrpcRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/_app/soporte': {
       id: '/_app/soporte'
       path: '/soporte'
@@ -389,6 +382,13 @@ declare module '@tanstack/react-router' {
       path: '/boletos/viaje/$viajeId'
       fullPath: '/boletos/viaje/$viajeId'
       preLoaderRoute: typeof BoletosViajeViajeIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/trpc/$': {
+      id: '/api/trpc/$'
+      path: '/api/trpc/$'
+      fullPath: '/api/trpc/$'
+      preLoaderRoute: typeof ApiTrpcSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_app/viaje/$viajeId': {
@@ -457,9 +457,9 @@ const rootRouteChildren: RootRouteChildren = {
   FeaturesRoute: FeaturesRoute,
   LoginRoute: LoginRoute,
   PlanesRoute: PlanesRoute,
-  ApiTrpcRoute: ApiTrpcRoute,
   EncomiendasRastreoRoute: EncomiendasRastreoRoute,
   BoletosIndexRoute: BoletosIndexRoute,
+  ApiTrpcSplatRoute: ApiTrpcSplatRoute,
   BoletosViajeViajeIdRoute: BoletosViajeViajeIdRoute,
 }
 export const routeTree = rootRouteImport

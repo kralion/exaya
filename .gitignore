@@ -45,3 +45,7 @@ yarn-error.log*
 
 # vs code config
 .vscode/*
+
+# build output
+/dist
+.netlify/
