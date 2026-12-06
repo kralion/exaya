@@ -15,18 +15,19 @@
   06/12/2026, pero no filtran por sede ni por empresa: cualquier usuario
   autenticado sigue viendo los datos de toda la operación. Quedan públicos, a
   propósito, los necesarios para el sitio público: `shared.getViajeById`,
-  `shared.getViajesByDate`, `boletos.getBoletosById`,
-  `boletos.getBoletosByStatusAndViajeId`, `boletos.createBoleto`,
-  `clientes.validateDni`, `encomiendas.getEncomiendaByTrackingCode`,
-  `sedes.getAllSedes`, `auth.session` y `auth.signUp`.
+  `shared.getViajesByDate`, `boletos.getBoletosByStatusAndViajeId`,
+  `boletos.createBoleto`, `clientes.validateDni`,
+  `encomiendas.getEncomiendaByTrackingCode`, `sedes.getAllSedes`,
+  `auth.session` y `auth.signUp`.
 - Esos endpoints públicos devuelven **sólo los campos que el sitio público
   pinta**: `shared.getViajeById` expone `id`, `salida`, `estado`, `tarifas`, la
   ruta (origen/destino), el bus (`asientos`, `foto`) y los boletos reducidos a
   `id`/`asiento`/`estado`/`codigo`/`metodoPago`; ya no incluye encomiendas,
   conductores, pasajeros ni `usuarioId`.
-  `boletos.getBoletosByStatusAndViajeId` devuelve sólo
-  `id`/`asiento`/`estado` y `boletos.getBoletosById` sólo los campos del
-  comprobante (sin el `Usuario` completo ni su `sede` completa). El detalle
+  `boletos.getBoletosByStatusAndViajeId` devuelve sólo `id`/`asiento`/`estado`.
+  `boletos.getBoletosById` ya **exige sesión** (sólo lo usa el modal de
+  impresión de boleto de las pantallas autenticadas) y devuelve sólo los campos
+  del comprobante, sin el `Usuario` completo ni su `sede` completa. El detalle
   completo del viaje para el manifiesto y la edición vive en
   `shared.getViajeByIdFull`, que exige sesión.
 - El registro (`auth.signUp`) es **sólo por invitación**: exige un

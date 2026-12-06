@@ -109,7 +109,7 @@ export const boletosRouter = createTRPCRouter({
     }
   }),
 
-  getBoletosById: publicProcedure
+  getBoletosById: protectedProcedure
     .input(z.object({ id: z.string() }))
     .query(async ({ input, ctx }) => {
       try {
