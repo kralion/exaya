@@ -136,7 +136,7 @@ export function UsuarioForm({
       {
         ...usuarioSingle.response,
         ...values,
-        password: values.password || usuarioSingle.response.password,
+        password: values.password || "",
         foto: source ?? usuarioSingle.response.foto,
         id: usuarioSingle.response.id,
       },

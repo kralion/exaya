@@ -25,6 +25,23 @@
   `Usuario.supabaseUserId`. El registro público (`auth.signUp`) crea un
   `Usuario` con `rol = USER` en una sede elegida por el usuario.
 
+### Hallazgos verificados en producción (06/12/2026)
+
+Prueba realizada con una cuenta creada por el registro público
+(`pruebatenant01`, rol `USER`, sede Huancayo), más llamadas anónimas sin cookie:
+
+| Prueba                                      | Resultado                                                                          |
+| ------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `encomiendas.getAllEncomiendas` autenticado | 1 de 1 encomiendas pertenece a **otro** usuario                                    |
+| `usuarios.getAllUsuarios` autenticado       | devuelve los 3 usuarios del sistema, sin importar la sede                          |
+| `usuarios.getAllUsuarios` **anónimo**       | devuelve los mismos 3 usuarios, con DNI y teléfono                                 |
+| `usuarios.getAllUsuarios` **anónimo**       | devolvía además el hash bcrypt de `password` (corregido: el campo ya no se expone) |
+| `/pasajes` autenticado                      | carga y consulta `shared.getViajesByDate` sin filtrar por sede del usuario         |
+
+Conclusión: **no existe aislamiento por tenant ni por sede**, y varios endpoints
+no exigen siquiera sesión. Los datos de una empresa/sede son legibles por
+cualquier visitante.
+
 ### Consecuencia
 
 El aislamiento por tenant **no se puede resolver con cambios locales**: requiere

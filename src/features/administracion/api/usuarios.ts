@@ -17,6 +17,7 @@ export const usuariosRouter = createTRPCRouter({
   getAllUsuarios: publicProcedure.query(({ ctx }) => {
     const usuarios = ctx.prisma.usuario.findMany({
       include: { sede: true },
+      omit: { password: true },
     });
     return usuarios;
   }),
@@ -27,6 +28,7 @@ export const usuariosRouter = createTRPCRouter({
         const usuario = await ctx.prisma.usuario.findUnique({
           where: { id: input.id },
           include: { sede: true },
+          omit: { password: true },
         });
         return {
           status: "success",
