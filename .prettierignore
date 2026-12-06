@@ -7,3 +7,4 @@ coverage
 bun.lock
 src/routeTree.gen.ts
 prisma/migrations
+src/server/generated
