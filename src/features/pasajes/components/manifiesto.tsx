@@ -46,7 +46,7 @@ export function Manifiesto({ viajeId }: { viajeId: string }) {
     api.pasajes.getConductoresByViajeId.useQuery({
       id: viajeId,
     });
-  const { data: viajeCurrent } = api.shared.getViajeById.useQuery({
+  const { data: viajeCurrent } = api.shared.getViajeByIdFull.useQuery({
     id: viajeId,
   });
 
@@ -185,7 +185,7 @@ const TablesToPrint = ({ viajeId }: { viajeId: string }) => {
   (jsPDF as any).autoTableSetDefaults({
     headStyles: { fillColor: [250, 173, 20] },
   });
-  const { data: viaje } = api.shared.getViajeById.useQuery({ id: viajeId });
+  const { data: viaje } = api.shared.getViajeByIdFull.useQuery({ id: viajeId });
   const viajeInfo = `Origen: ${
     viaje?.response?.ruta?.ciudadOrigen ?? ""
   }\nDestino: ${viaje?.response?.ruta?.ciudadDestino ?? ""}

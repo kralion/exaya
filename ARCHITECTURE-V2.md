@@ -19,6 +19,16 @@
   `boletos.getBoletosByStatusAndViajeId`, `boletos.createBoleto`,
   `clientes.validateDni`, `encomiendas.getEncomiendaByTrackingCode`,
   `sedes.getAllSedes`, `auth.session` y `auth.signUp`.
+- Esos endpoints públicos devuelven **sólo los campos que el sitio público
+  pinta**: `shared.getViajeById` expone `id`, `salida`, `estado`, `tarifas`, la
+  ruta (origen/destino), el bus (`asientos`, `foto`) y los boletos reducidos a
+  `id`/`asiento`/`estado`/`codigo`/`metodoPago`; ya no incluye encomiendas,
+  conductores, pasajeros ni `usuarioId`.
+  `boletos.getBoletosByStatusAndViajeId` devuelve sólo
+  `id`/`asiento`/`estado` y `boletos.getBoletosById` sólo los campos del
+  comprobante (sin el `Usuario` completo ni su `sede` completa). El detalle
+  completo del viaje para el manifiesto y la edición vive en
+  `shared.getViajeByIdFull`, que exige sesión.
 - El registro (`auth.signUp`) es **sólo por invitación**: exige un
   `SIGNUP_INVITE_CODE` configurado en el servidor y falla en cerrado (403) si no
   está definido. No sustituye al aislamiento: cualquier persona con el código

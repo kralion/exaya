@@ -115,15 +115,28 @@ export const boletosRouter = createTRPCRouter({
       try {
         const boleto = await ctx.prisma.boleto.findUnique({
           where: { id: input.id },
-          include: {
+          select: {
+            id: true,
+            codigo: true,
+            asiento: true,
+            destino: true,
+            precio: true,
+            metodoPago: true,
+            estado: true,
+            fechaRegistro: true,
+            pasajeroDni: true,
+            pasajeroNombres: true,
+            pasajeroApellidos: true,
             viaje: {
-              include: {
-                ruta: true,
+              select: {
+                salida: true,
+                ruta: { select: { ciudadOrigen: true } },
               },
             },
             usuario: {
-              include: {
-                sede: true,
+              select: {
+                nombres: true,
+                sede: { select: { agenciaUbicacion: true } },
               },
             },
           },
@@ -151,9 +164,7 @@ export const boletosRouter = createTRPCRouter({
       try {
         const boletos = await ctx.prisma.boleto.findMany({
           where: { estado: input.status, viajeId: input.viajeId },
-          include: {
-            usuario: true,
-          },
+          select: { id: true, asiento: true, estado: true },
         });
         return {
           status: "success",

@@ -1,7 +1,11 @@
 import { z } from "zod";
 import moment from "moment-timezone";
 import { TRPCError } from "@trpc/server";
-import { createTRPCRouter, publicProcedure } from "@/server/api/trpc";
+import {
+  createTRPCRouter,
+  protectedProcedure,
+  publicProcedure,
+} from "@/server/api/trpc";
 
 /**
  * Reads shared by more than one feature: viajes are consumed by pasajes,
@@ -9,7 +13,56 @@ import { createTRPCRouter, publicProcedure } from "@/server/api/trpc";
  * single feature instead of one feature importing another feature's router.
  */
 export const sharedRouter = createTRPCRouter({
+  /**
+   * Public seat map / ticket purchase: only what /boletos and
+   * /boletos/viaje/$viajeId render. No passenger data, no encomiendas and no
+   * conductores, since this endpoint is reachable without a session.
+   */
   getViajeById: publicProcedure
+    .input(z.object({ id: z.string() }))
+    .query(async ({ input, ctx }) => {
+      try {
+        const viaje = await ctx.prisma.viaje.findUnique({
+          where: { id: input.id },
+          select: {
+            id: true,
+            salida: true,
+            estado: true,
+            tarifas: true,
+            ruta: {
+              select: { ciudadOrigen: true, ciudadDestino: true },
+            },
+            bus: {
+              select: { asientos: true, foto: true },
+            },
+            boletos: {
+              select: {
+                id: true,
+                asiento: true,
+                estado: true,
+                codigo: true,
+                metodoPago: true,
+              },
+            },
+          },
+        });
+        return {
+          status: "success",
+          response: viaje,
+        };
+      } catch (error) {
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Error al obtener el viaje",
+        });
+      }
+    }),
+
+  /**
+   * Full trip for the authenticated operations UI (manifiesto, edit form):
+   * includes passenger boletos, encomiendas and conductores.
+   */
+  getViajeByIdFull: protectedProcedure
     .input(z.object({ id: z.string() }))
     .query(async ({ input, ctx }) => {
       try {
