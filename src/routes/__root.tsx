@@ -7,11 +7,12 @@ import { TrpcProvider } from "@/utils/trpc-provider";
 import "../styles/globals.css";
 import {
   Outlet,
+  Link,
   createRootRoute,
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
-import { ConfigProvider, theme } from "antd";
+import { ConfigProvider, Result, Button, theme } from "antd";
 import locale from "antd/locale/es_ES";
 import dayjs from "dayjs";
 import "dayjs/locale/es";
@@ -68,6 +69,21 @@ function ThemedRoot({ children }: { children: ReactNode }) {
   );
 }
 
+function NotFound() {
+  return (
+    <Result
+      status="404"
+      title="Página no encontrada"
+      subTitle="El enlace que abriste no existe o cambió de lugar."
+      extra={
+        <Link to="/">
+          <Button type="primary">Volver al inicio</Button>
+        </Link>
+      }
+    />
+  );
+}
+
 export const Route = createRootRoute({
   head: () => ({
     meta: [
@@ -113,6 +129,7 @@ export const Route = createRootRoute({
     ],
   }),
   shellComponent: RootDocument,
+  notFoundComponent: NotFound,
   component: () => (
     <RootLayout>
       <Outlet />

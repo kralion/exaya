@@ -1,7 +1,8 @@
 import LandingLayout from "@/components/landing/landing-layout";
 import ContactForm from "@/components/landing/contact-form";
+import PageContent from "@/components/landing/page-content";
 import { createFileRoute } from "@tanstack/react-router";
-import { Typography } from "antd";
+import { Flex } from "antd";
 
 export const Route = createFileRoute("/contacto")({
   component: ContactoPage,
@@ -10,10 +11,14 @@ export const Route = createFileRoute("/contacto")({
 function ContactoPage() {
   return (
     <LandingLayout>
-      <Typography.Title level={2}>Contacto</Typography.Title>
-      <div className="mx-auto flex justify-center pb-16">
-        <ContactForm />
-      </div>
+      <PageContent
+        title="Contacto"
+        description="Cuéntanos cómo operas hoy y coordinamos una demostración con tus rutas y tarifas."
+      >
+        <Flex justify="center">
+          <ContactForm />
+        </Flex>
+      </PageContent>
     </LandingLayout>
   );
 }

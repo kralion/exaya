@@ -1,34 +1,32 @@
-import React from "react";
+import { Card, Image } from "antd";
+
 type CardProps = {
   cardTitle: string;
   cardDescription: string;
   cardImage: string;
   delay: string;
 };
-export default function Card({
+
+export default function FeatureCard({
   cardTitle,
   cardDescription,
-  delay,
   cardImage,
+  delay,
 }: CardProps) {
   return (
-    <div
+    <Card
       data-aos="zoom-in"
       data-aos-delay={delay}
       data-aos-duration="500"
-      className="w-80  space-y-14 rounded-xl border-2 border-transparent bg-white bg-opacity-20 p-7 shadow-md backdrop-blur-2xl      duration-300   hover:scale-105 hover:border-2    hover:shadow-xl  "
+      style={{ height: "100%" }}
     >
-      <img
-        src={cardImage}
-        className="ml-24 rounded-full border-4 border-white shadow-lg lg:ml-0"
-        width={70}
-        height={70}
-        alt="card"
+      <Card.Meta
+        avatar={
+          <Image src={cardImage} alt={cardTitle} width={64} preview={false} />
+        }
+        title={cardTitle}
+        description={cardDescription}
       />
-      <div className="space-y-2 lg:text-left">
-        <h1 className="font-semibold lg:text-xl">{cardTitle}</h1>
-        <h4 className="lg:text-md text-sm ">{cardDescription}</h4>
-      </div>
-    </div>
+    </Card>
   );
 }

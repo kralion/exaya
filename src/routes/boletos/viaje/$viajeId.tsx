@@ -1,8 +1,9 @@
 import LandingLayout from "@/components/landing/landing-layout";
+import PageContent from "@/components/landing/page-content";
 import { ComprarPasajeModal } from "@/features/pasajes";
 import { api } from "@/utils/api";
 import { createFileRoute } from "@tanstack/react-router";
-import { Space, Spin, Typography } from "antd";
+import { Flex, Spin, Typography } from "antd";
 
 export const Route = createFileRoute("/boletos/viaje/$viajeId")({
   component: BoletosViajePage,
@@ -17,7 +18,9 @@ function BoletosViajePage() {
   if (isLoading) {
     return (
       <LandingLayout>
-        <Spin className="mt-10" />
+        <PageContent title="Comprar pasaje">
+          <Spin style={{ display: "block", textAlign: "center" }} />
+        </PageContent>
       </LandingLayout>
     );
   }
@@ -26,18 +29,21 @@ function BoletosViajePage() {
 
   return (
     <LandingLayout>
-      <Space direction="vertical" size="large" className="w-full pb-16">
-        <Typography.Title level={2}>Comprar pasaje</Typography.Title>
-        {v ? (
-          <Typography.Paragraph>
-            {v.ruta.ciudadOrigen} → {v.ruta.ciudadDestino} —{" "}
-            {new Date(v.salida).toLocaleString("es-PE")}
-          </Typography.Paragraph>
-        ) : (
-          <Typography.Paragraph>No se encontró el viaje.</Typography.Paragraph>
-        )}
-        <ComprarPasajeModal viajeId={viajeId} />
-      </Space>
+      <PageContent title="Comprar pasaje">
+        <Flex vertical align="center" gap={16}>
+          {v ? (
+            <Typography.Paragraph style={{ margin: 0 }}>
+              {v.ruta.ciudadOrigen} → {v.ruta.ciudadDestino} —{" "}
+              {new Date(v.salida).toLocaleString("es-PE")}
+            </Typography.Paragraph>
+          ) : (
+            <Typography.Paragraph style={{ margin: 0 }}>
+              No se encontró el viaje.
+            </Typography.Paragraph>
+          )}
+          <ComprarPasajeModal viajeId={viajeId} />
+        </Flex>
+      </PageContent>
     </LandingLayout>
   );
 }

@@ -10,9 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as RegistroRouteImport } from './routes/registro'
-import { Route as PlanesRouteImport } from './routes/planes'
 import { Route as LoginRouteImport } from './routes/login'
-import { Route as FeaturesRouteImport } from './routes/features'
 import { Route as ContactoRouteImport } from './routes/contacto'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as IndexRouteImport } from './routes/index'
@@ -36,19 +34,9 @@ const RegistroRoute = RegistroRouteImport.update({
   path: '/registro',
   getParentRoute: () => rootRouteImport,
 } as any)
-const PlanesRoute = PlanesRouteImport.update({
-  id: '/planes',
-  path: '/planes',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const FeaturesRoute = FeaturesRouteImport.update({
-  id: '/features',
-  path: '/features',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ContactoRoute = ContactoRouteImport.update({
@@ -141,9 +129,7 @@ const AppProgramacionBusConductorRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/contacto': typeof ContactoRoute
-  '/features': typeof FeaturesRoute
   '/login': typeof LoginRoute
-  '/planes': typeof PlanesRoute
   '/registro': typeof RegistroRoute
   '/administracion': typeof AppAdministracionRoute
   '/contable': typeof AppContableRoute
@@ -163,9 +149,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/contacto': typeof ContactoRoute
-  '/features': typeof FeaturesRoute
   '/login': typeof LoginRoute
-  '/planes': typeof PlanesRoute
   '/registro': typeof RegistroRoute
   '/administracion': typeof AppAdministracionRoute
   '/contable': typeof AppContableRoute
@@ -187,9 +171,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_app': typeof AppRouteWithChildren
   '/contacto': typeof ContactoRoute
-  '/features': typeof FeaturesRoute
   '/login': typeof LoginRoute
-  '/planes': typeof PlanesRoute
   '/registro': typeof RegistroRoute
   '/_app/administracion': typeof AppAdministracionRoute
   '/_app/contable': typeof AppContableRoute
@@ -211,9 +193,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/contacto'
-    | '/features'
     | '/login'
-    | '/planes'
     | '/registro'
     | '/administracion'
     | '/contable'
@@ -233,9 +213,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/contacto'
-    | '/features'
     | '/login'
-    | '/planes'
     | '/registro'
     | '/administracion'
     | '/contable'
@@ -256,9 +234,7 @@ export interface FileRouteTypes {
     | '/'
     | '/_app'
     | '/contacto'
-    | '/features'
     | '/login'
-    | '/planes'
     | '/registro'
     | '/_app/administracion'
     | '/_app/contable'
@@ -280,9 +256,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AppRoute: typeof AppRouteWithChildren
   ContactoRoute: typeof ContactoRoute
-  FeaturesRoute: typeof FeaturesRoute
   LoginRoute: typeof LoginRoute
-  PlanesRoute: typeof PlanesRoute
   RegistroRoute: typeof RegistroRoute
   EncomiendasRastreoRoute: typeof EncomiendasRastreoRoute
   BoletosIndexRoute: typeof BoletosIndexRoute
@@ -299,25 +273,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RegistroRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/planes': {
-      id: '/planes'
-      path: '/planes'
-      fullPath: '/planes'
-      preLoaderRoute: typeof PlanesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/login': {
       id: '/login'
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/features': {
-      id: '/features'
-      path: '/features'
-      fullPath: '/features'
-      preLoaderRoute: typeof FeaturesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/contacto': {
@@ -474,9 +434,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AppRoute: AppRouteWithChildren,
   ContactoRoute: ContactoRoute,
-  FeaturesRoute: FeaturesRoute,
   LoginRoute: LoginRoute,
-  PlanesRoute: PlanesRoute,
   RegistroRoute: RegistroRoute,
   EncomiendasRastreoRoute: EncomiendasRastreoRoute,
   BoletosIndexRoute: BoletosIndexRoute,

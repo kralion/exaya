@@ -1,202 +1,232 @@
 import { useSession } from "@/hooks/use-session";
-import { useThemeStore } from "@/stores/theme-store";
+import { landingMedia } from "@/shared/landing/media";
+import {
+  MenuOutlined,
+  SearchOutlined,
+  ShoppingCartOutlined,
+} from "@ant-design/icons";
 import { Link } from "@tanstack/react-router";
+import {
+  Button,
+  Col,
+  Divider,
+  Drawer,
+  Flex,
+  Grid,
+  Image,
+  Layout,
+  Menu,
+  Row,
+  Space,
+  Typography,
+  theme,
+} from "antd";
+import type { MenuProps } from "antd";
 import { useState } from "react";
 import type { ReactNode } from "react";
-import styles from "./landing.module.css";
+import { containerStyle } from "./container";
 
-export const navLinks = [
-  { label: "Funciones", to: "/features" },
-  { label: "Membresías", to: "/planes" },
-  { label: "Rastreo", to: "/encomiendas/rastreo" },
-  { label: "Contacto", to: "/contacto" },
+const { Header, Content, Footer } = Layout;
+const { Text, Title, Paragraph } = Typography;
+
+const footerGroups = [
+  {
+    title: "Producto",
+    links: [
+      { label: "Inicio", to: "/" },
+      { label: "Rastreo", to: "/encomiendas/rastreo" },
+      { label: "Boletos", to: "/boletos" },
+    ],
+  },
+  {
+    title: "Contacto",
+    links: [
+      { label: "Escríbenos", to: "/contacto" },
+      { label: "WhatsApp", href: "https://wa.me/+51914019629" },
+    ],
+  },
 ] as const;
 
-const footerLinks = [
-  { label: "Funciones", to: "/features" },
-  { label: "Membresías", to: "/planes" },
-  { label: "Rastreo", to: "/encomiendas/rastreo" },
-  { label: "Contacto", to: "/contacto" },
+const menuItems = [
+  { key: "funciones", label: "Funciones", to: "/", hash: "funciones" },
+  { key: "membresias", label: "Membresías", to: "/", hash: "membresias" },
+  { key: "rastreo", label: "Rastreo", to: "/encomiendas/rastreo" },
+  { key: "boletos", label: "Comprar online", to: "/boletos" },
+  { key: "contacto", label: "Contacto", to: "/contacto" },
 ] as const;
-
-function ThemeButton() {
-  const theme = useThemeStore((state) => state.theme);
-  const setTheme = useThemeStore((state) => state.setTheme);
-  const isDark = theme === "dark";
-
-  return (
-    <button
-      type="button"
-      className={styles.iconButton}
-      aria-label={isDark ? "Cambiar al tema claro" : "Cambiar al tema oscuro"}
-      onClick={() => setTheme(isDark ? "defaultAlgorithm" : "dark")}
-    >
-      <svg
-        viewBox="0 0 24 24"
-        width="14"
-        height="14"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.3"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-      >
-        {isDark ? (
-          <>
-            <circle cx="12" cy="12" r="4" />
-            <path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4" />
-          </>
-        ) : (
-          <path d="M20.2 14.6A8.4 8.4 0 1 1 9.4 3.8a6.6 6.6 0 0 0 10.8 10.8Z" />
-        )}
-      </svg>
-    </button>
-  );
-}
 
 export default function LandingLayout({ children }: { children: ReactNode }) {
   const { data: session } = useSession();
-  const [open, setOpen] = useState(false);
+  const { token } = theme.useToken();
+  const screens = Grid.useBreakpoint();
+  const [menuOpen, setMenuOpen] = useState(false);
   const access = session ? "/dashboard" : "/login";
+  const isMobile = screens.lg === false;
+  const closeMenu = () => setMenuOpen(false);
+
+  const drawerItems: MenuProps["items"] = menuItems.map((item) => ({
+    key: item.key,
+    label: (
+      <Link to={item.to} hash={"hash" in item ? item.hash : undefined}>
+        {item.label}
+      </Link>
+    ),
+  }));
 
   return (
-    <div className={styles.landing}>
-      <a href="#main" className={styles.skip}>
+    <Layout>
+      <Typography.Link
+        href="#main"
+        style={{ position: "absolute", left: -9999 }}
+      >
         Saltar al contenido
-      </a>
+      </Typography.Link>
 
-      <header className={styles.header}>
-        <div className={`${styles.shell} ${styles.headerInner}`}>
-          <Link to="/" className={styles.brand} aria-label="Exaya, inicio">
-            <span className={styles.brandMark} aria-hidden="true">
-              E
-            </span>
-            <span className={styles.brandName}>Exaya</span>
-            <span className={styles.brandMeta}>Transporte interprovincial</span>
+      <Header
+        style={{
+          position: "sticky",
+          top: 0,
+          borderRadius: 20,
+          zIndex: 10,
+          margin: 10,
+          background: token.colorBgContainer,
+        }}
+      >
+        <Flex align="center" justify="space-between" style={containerStyle}>
+          <Link to="/" aria-label="Exaya, inicio">
+            <Flex align="center" gap={8}>
+              <Image
+                src={landingMedia.logo}
+                alt="Exaya"
+                width={40}
+                preview={false}
+              />
+              <Title
+                level={3}
+                className="font-['Black_Ops_One',sans-serif]"
+                style={{ margin: 0 }}
+              >
+                Exaya
+              </Title>
+            </Flex>
           </Link>
 
-          <nav className={styles.navLinks} aria-label="Principal">
-            {navLinks.map((link) => (
-              <Link key={link.to} to={link.to} className={styles.navLink}>
-                {link.label}
+          {isMobile ? (
+            <Button
+              aria-label="Abrir menú"
+              icon={<MenuOutlined />}
+              onClick={() => setMenuOpen(true)}
+            />
+          ) : (
+            <Space size={8} wrap>
+              <Link to="/encomiendas/rastreo">
+                <Button aria-label="Rastreo" icon={<SearchOutlined />} />
               </Link>
-            ))}
-          </nav>
+              <Link to="/boletos">
+                <Button
+                  aria-label="Comprar online"
+                  icon={<ShoppingCartOutlined />}
+                />
+              </Link>
+              <Link to={access}>
+                <Button>{session ? "Panel" : "Ingresar"}</Button>
+              </Link>
+              <Link to="/contacto">
+                <Button type="primary">Agendar una demo</Button>
+              </Link>
+            </Space>
+          )}
+        </Flex>
+      </Header>
 
-          <div className={styles.navActions}>
-            <ThemeButton />
+      <Drawer
+        title="Menú"
+        placement="right"
+        open={menuOpen}
+        onClose={closeMenu}
+      >
+        <Flex vertical gap={16}>
+          <Menu mode="inline" items={drawerItems} onClick={closeMenu} />
 
-            <Link
-              to={access}
-              className={`${styles.navLink} ${styles.navLogin}`}
-            >
-              {session ? "Panel" : "Ingresar"}
+          <Divider style={{ margin: 0 }} />
+
+          <Space direction="vertical" size={8} style={{ width: "100%" }}>
+            <Link to={access} onClick={closeMenu}>
+              <Button block>{session ? "Ir al panel" : "Ingresar"}</Button>
             </Link>
-
-            <Link
-              to="/contacto"
-              className={`${styles.btn} ${styles.btnPrimary} ${styles.navCta}`}
-            >
-              Agendar una demo
+            <Link to="/contacto" onClick={closeMenu}>
+              <Button block type="primary">
+                Agendar una demo
+              </Button>
             </Link>
+          </Space>
+        </Flex>
+      </Drawer>
 
-            <button
-              type="button"
-              className={styles.menuButton}
-              aria-label={open ? "Cerrar menú" : "Abrir menú"}
-              aria-expanded={open}
-              aria-controls="landing-menu"
-              onClick={() => setOpen(!open)}
-            >
-              <span className={styles.menuBar} aria-hidden="true" />
-              <span className={styles.menuBar} aria-hidden="true" />
-            </button>
-          </div>
-        </div>
+      <Content id="main">{children}</Content>
 
-        {open ? (
-          <div className={styles.mobilePanel} id="landing-menu">
-            <div className={styles.shell}>
-              <nav className={styles.mobileLinks} aria-label="Menú">
-                {navLinks.map((link, index) => (
-                  <Link
-                    key={link.to}
-                    to={link.to}
-                    className={styles.mobileLink}
-                    style={{ animationDelay: `${index * 55}ms` }}
-                    onClick={() => setOpen(false)}
+      <Footer style={{ paddingInline: 0 }}>
+        <div style={containerStyle}>
+          <Flex vertical gap={24}>
+            <Row gutter={[32, 32]}>
+              <Col xs={24} md={10}>
+                <Space direction="vertical" size={8}>
+                  <Space size={8}>
+                    <Image
+                      src={landingMedia.logo}
+                      alt="Exaya"
+                      width={24}
+                      preview={false}
+                    />
+                    <Text strong>Exaya</Text>
+                  </Space>
+                  <Paragraph
+                    type="secondary"
+                    style={{ margin: 0, maxWidth: 320 }}
                   >
-                    {link.label}
-                  </Link>
-                ))}
-              </nav>
+                    Gestión de pasajes, encomiendas y caja para empresas de
+                    transporte interprovincial.
+                  </Paragraph>
+                </Space>
+              </Col>
 
-              <div className={styles.mobileActions}>
-                <Link
-                  to={access}
-                  className={`${styles.btn} ${styles.btnGhost}`}
-                  onClick={() => setOpen(false)}
-                >
-                  {session ? "Ir al panel" : "Iniciar sesión"}
-                </Link>
-                <Link
-                  to="/contacto"
-                  className={`${styles.btn} ${styles.btnPrimary}`}
-                  onClick={() => setOpen(false)}
-                >
-                  Agendar una demo
-                </Link>
-              </div>
-            </div>
-          </div>
-        ) : null}
-      </header>
-
-      <main id="main">{children}</main>
-
-      <footer className={styles.footer}>
-        <div className={styles.shell}>
-          <div className={styles.footerTop}>
-            <div className={styles.footerBrand}>
-              <Link to="/" className={styles.brand}>
-                <span className={styles.brandMark} aria-hidden="true">
-                  E
-                </span>
-                <span className={styles.brandName}>Exaya</span>
-              </Link>
-              <p className={styles.footerNote}>
-                Gestión de pasajes, encomiendas y caja para empresas de
-                transporte interprovincial.
-              </p>
-            </div>
-
-            <nav className={styles.footerLinks} aria-label="Pie de página">
-              {footerLinks.map((link) => (
-                <Link key={link.to} to={link.to} className={styles.footerLink}>
-                  {link.label}
-                </Link>
+              {footerGroups.map((group) => (
+                <Col key={group.title} xs={12} md={7}>
+                  <Space direction="vertical" size={4}>
+                    <Text strong>{group.title}</Text>
+                    {group.links.map((link) =>
+                      "href" in link ? (
+                        <Typography.Link
+                          key={link.href}
+                          href={link.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          {link.label}
+                        </Typography.Link>
+                      ) : (
+                        <Link key={link.to} to={link.to}>
+                          {link.label}
+                        </Link>
+                      )
+                    )}
+                  </Space>
+                </Col>
               ))}
-              <a
-                href="https://wa.me/+51914019629"
-                className={styles.footerLink}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                WhatsApp
-              </a>
-              <Link to={access} className={styles.footerLink}>
-                {session ? "Panel" : "Ingresar"}
-              </Link>
-            </nav>
-          </div>
+            </Row>
 
-          <div className={styles.footerBottom}>
-            <span>© {new Date().getFullYear()} Exaya</span>
-            <span>Lima, Perú</span>
-          </div>
+            <Divider style={{ margin: 0 }} />
+
+            <Flex justify="space-between" wrap gap={8}>
+              <Text type="secondary">© {new Date().getFullYear()} Exaya</Text>
+              <Space size={16}>
+                <Link to={access}>{session ? "Panel" : "Ingresar"}</Link>
+                <Text type="secondary">Lima, Perú</Text>
+              </Space>
+            </Flex>
+          </Flex>
         </div>
-      </footer>
-    </div>
+      </Footer>
+    </Layout>
   );
 }
