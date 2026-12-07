@@ -348,7 +348,7 @@ export function ConductorForm({
               {conductorIdToEdit ? "Guardar Cambios" : "Registrar"}
             </Button>
           </Space>
-        </Form>
-      </Modal>
+      </Form>
+    </Modal>
   );
 }

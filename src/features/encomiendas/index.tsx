@@ -23,4 +23,3 @@ export function Encomiendas() {
     </div>
   );
 }
-

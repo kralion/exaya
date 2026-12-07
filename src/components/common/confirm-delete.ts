@@ -6,11 +6,7 @@ type ConfirmDeleteOptions = {
   onOk: () => void;
 };
 
-export function confirmDelete({
-  title,
-  content,
-  onOk,
-}: ConfirmDeleteOptions) {
+export function confirmDelete({ title, content, onOk }: ConfirmDeleteOptions) {
   Modal.confirm({
     title,
     content,

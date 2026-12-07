@@ -190,7 +190,11 @@ export function BusForm({ busIdToEdit, isModalOpen, setIsModalOpen }: Props) {
           </div>
         </Form.Item>
         <div className="mt-10 flex justify-end">
-          <Button loading={isLoading || isLoadingUpdate} htmlType="submit" type="primary">
+          <Button
+            loading={isLoading || isLoadingUpdate}
+            htmlType="submit"
+            type="primary"
+          >
             {busIdToEdit ? "Guardar Cambios" : "Registrar"}
           </Button>
         </div>
@@ -198,4 +202,3 @@ export function BusForm({ busIdToEdit, isModalOpen, setIsModalOpen }: Props) {
     </Modal>
   );
 }
-
