@@ -1,5 +1,7 @@
-import Reveal from "../reveal";
-import styles from "../landing.module.css";
+import { Col, Collapse, Flex, Row, Tag, Typography } from "antd";
+import PageSection from "../section";
+
+const { Title, Paragraph } = Typography;
 
 const preguntas = [
   {
@@ -30,37 +32,32 @@ const preguntas = [
 
 export default function Faq() {
   return (
-    <section className={styles.section} aria-labelledby="faq-title">
-      <div className={`${styles.shell} ${styles.split}`}>
-        <Reveal>
-          <div className={styles.head}>
-            <span className={styles.kicker}>Preguntas</span>
-            <h2 id="faq-title" className={styles.h2}>
+    <PageSection ariaLabelledBy="faq-title">
+      <Row gutter={[48, 32]}>
+        <Col xs={24} lg={10}>
+          <Flex vertical gap={16} align="flex-start">
+            <Tag>Preguntas</Tag>
+            <Title id="faq-title" level={2} style={{ margin: 0 }}>
               Lo que suelen preguntar antes de decidir.
-            </h2>
-            <p className={styles.lead}>
+            </Title>
+            <Paragraph type="secondary" style={{ margin: 0 }}>
               Si el caso no está acá, escribe y se revisa antes de cualquier
               compromiso.
-            </p>
-          </div>
-        </Reveal>
+            </Paragraph>
+          </Flex>
+        </Col>
 
-        <Reveal delay={90}>
-          <div>
-            {preguntas.map((item) => (
-              <details key={item.q} className={styles.details}>
-                <summary className={styles.summary}>
-                  {item.q}
-                  <span className={styles.marker} aria-hidden="true" />
-                </summary>
-                <div className={styles.answer}>
-                  <p>{item.a}</p>
-                </div>
-              </details>
-            ))}
-          </div>
-        </Reveal>
-      </div>
-    </section>
+        <Col xs={24} lg={14}>
+          <Collapse
+            accordion
+            items={preguntas.map((item, index) => ({
+              key: String(index),
+              label: item.q,
+              children: <Paragraph style={{ margin: 0 }}>{item.a}</Paragraph>,
+            }))}
+          />
+        </Col>
+      </Row>
+    </PageSection>
   );
 }

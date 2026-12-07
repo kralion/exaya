@@ -1,28 +1,21 @@
-import { useThemeStore, type AppTheme } from "@/stores/theme-store";
-import { Segmented } from "antd";
+import { useThemeStore } from "@/stores/theme-store";
+import { Button } from "antd";
 import { Moon, Sun } from "lucide-react";
 
-/** Theme picker shown in the sidebar footer. */
+/** Toggle button for switching between light and dark themes. */
 export default function ThemeToggle() {
   const theme = useThemeStore((state) => state.theme);
   const setTheme = useThemeStore((state) => state.setTheme);
+  const isDark = theme === "dark";
 
   return (
-    <Segmented
-      block
-      size="small"
-      value={theme}
-      onChange={(value) => setTheme(value as AppTheme)}
-      options={[
-        {
-          value: "defaultAlgorithm",
-          label: <Sun size={16} aria-label="Modo claro" />,
-        },
-        {
-          value: "dark",
-          label: <Moon size={16} aria-label="Modo oscuro" />,
-        },
-      ]}
+    <Button
+      type="text"
+      shape="circle"
+      aria-label={isDark ? "Activar modo claro" : "Activar modo oscuro"}
+      title={isDark ? "Modo claro" : "Modo oscuro"}
+      icon={isDark ? <Sun size={18} /> : <Moon size={18} />}
+      onClick={() => setTheme(isDark ? "defaultAlgorithm" : "dark")}
     />
   );
 }

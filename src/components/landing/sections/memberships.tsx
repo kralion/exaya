@@ -1,76 +1,84 @@
 import { planes } from "@/shared/landing/planes";
-import { Link } from "@tanstack/react-router";
-import Reveal from "../reveal";
-import styles from "../landing.module.css";
+import { PricingModal } from "@/components/landing/pricing-modal";
+import { CheckOutlined } from "@ant-design/icons";
+import {
+  Badge,
+  Card,
+  Col,
+  Flex,
+  List,
+  Row,
+  Space,
+  Tag,
+  Typography,
+} from "antd";
+import PageSection from "../section";
+
+const { Title, Paragraph, Text } = Typography;
 
 export default function Memberships() {
   return (
-    <section
-      className={styles.section}
-      id="membresias"
-      aria-labelledby="plans-title"
-    >
-      <div className={styles.shell}>
-        <Reveal>
-          <div className={`${styles.head} ${styles.headWide}`}>
-            <span className={styles.kicker}>Membresías</span>
-            <h2 id="plans-title" className={styles.h2}>
-              Empieza gratis. Paga cuando la operación lo pida.
-            </h2>
-            <p className={styles.lead}>
-              Un plan para la agencia que recién ordena sus pasajes y otro para
-              la que ya suma encomiendas y programación de flota.
-            </p>
-          </div>
-        </Reveal>
+    <PageSection id="membresias" ariaLabelledBy="plans-title">
+      <Flex vertical gap={32}>
+        <Flex vertical gap={16} align="flex-start">
+          <Tag>Membresías</Tag>
+          <Title id="plans-title" level={2} style={{ margin: 0 }}>
+            Empieza gratis. Paga cuando la operación lo pida.
+          </Title>
+          <Paragraph type="secondary" style={{ margin: 0 }}>
+            Un plan para la agencia que recién ordena sus pasajes y otro para la
+            que ya suma encomiendas y programación de flota.
+          </Paragraph>
+        </Flex>
 
-        <Reveal delay={70}>
-          <div className={styles.plans}>
-            {planes.map((plan, index) => (
-              <article key={plan.planTitle} className={styles.plan}>
-                {index === planes.length - 1 ? (
-                  <span className={styles.badge}>Recomendado</span>
-                ) : null}
+        <Row gutter={[16, 16]}>
+          {planes.map((plan, index) => {
+            const recommended = index === planes.length - 1;
 
-                <div className={styles.planHead}>
-                  <h3 className={styles.planName}>{plan.planTitle}</h3>
-                </div>
+            const card = (
+              <Card title={plan.planTitle} style={{ height: "100%" }}>
+                <Flex vertical gap={16}>
+                  <Space align="baseline" size={4}>
+                    <Title level={3} style={{ margin: 0 }}>
+                      {plan.planPrice}
+                    </Title>
+                    <Text type="secondary">{plan.planTimeCharger}</Text>
+                  </Space>
 
-                <p className={styles.planPrice}>
-                  <span className={styles.price}>{plan.planPrice}</span>
-                  <span className={styles.priceUnit}>
-                    {plan.planTimeCharger}
-                  </span>
-                </p>
+                  <Text type="secondary">{plan.planDescription}</Text>
 
-                <p className={styles.planText}>{plan.planDescription}</p>
+                  <List
+                    size="small"
+                    dataSource={plan.planFeatures}
+                    renderItem={(feature) => (
+                      <List.Item>
+                        <Space size={8}>
+                          <CheckOutlined />
+                          <Text>{feature}</Text>
+                        </Space>
+                      </List.Item>
+                    )}
+                  />
 
-                <ul className={styles.planList}>
-                  {plan.planFeatures.map((feature) => (
-                    <li key={feature} className={styles.planItem}>
-                      <span className={styles.tick} aria-hidden="true">
-                        ✓
-                      </span>
-                      {feature}
-                    </li>
-                  ))}
-                </ul>
+                  <PricingModal />
+                </Flex>
+              </Card>
+            );
 
-                <Link
-                  to="/planes"
-                  className={`${styles.btn} ${
-                    index === planes.length - 1
-                      ? styles.btnPrimary
-                      : styles.btnGhost
-                  }`}
-                >
-                  Ver el plan {plan.planTitle}
-                </Link>
-              </article>
-            ))}
-          </div>
-        </Reveal>
-      </div>
-    </section>
+            return (
+              <Col key={plan.planTitle} xs={24} md={12}>
+                {recommended ? (
+                  <Badge.Ribbon text="Recomendado" color="gold">
+                    {card}
+                  </Badge.Ribbon>
+                ) : (
+                  card
+                )}
+              </Col>
+            );
+          })}
+        </Row>
+      </Flex>
+    </PageSection>
   );
 }

@@ -1,7 +1,8 @@
 import LandingLayout from "@/components/landing/landing-layout";
+import PageContent from "@/components/landing/page-content";
 import { api } from "@/utils/api";
 import { createFileRoute } from "@tanstack/react-router";
-import { Button, Form, Input, Typography } from "antd";
+import { Button, Flex, Form, Input, Typography } from "antd";
 import { useState } from "react";
 
 export const Route = createFileRoute("/encomiendas/rastreo")({
@@ -30,43 +31,55 @@ function RastreoPage() {
 
   return (
     <LandingLayout>
-      <Typography.Title level={2} id="rastreo-title">
-        Rastreo de encomienda
-      </Typography.Title>
-      <Form
-        layout="inline"
-        onFinish={onFinish}
-        initialValues={{ codigo: codigoParam }}
-        className="mb-8"
+      <PageContent
+        title="Rastreo de encomienda"
+        titleId="rastreo-title"
+        description="Ingresa el código que se entregó al registrar el envío en la agencia."
       >
-        <Form.Item
-          name="codigo"
-          rules={[{ required: true, message: "Ingresa el código" }]}
+        <Flex
+          vertical
+          align="center"
+          gap={16}
+          style={{ maxWidth: 640, marginInline: "auto" }}
         >
-          <Input placeholder="Código de rastreo" className="min-w-[220px]" />
-        </Form.Item>
-        <Form.Item>
-          <Button type="primary" htmlType="submit" loading={isFetching}>
-            Consultar
-          </Button>
-        </Form.Item>
-      </Form>
-      {isError && (
-        <Typography.Paragraph type="danger">
-          No se pudo consultar. Intenta de nuevo.
-        </Typography.Paragraph>
-      )}
-      {codigo && data?.status === "success" && !enc && (
-        <Typography.Paragraph>
-          No hay resultados para ese código.
-        </Typography.Paragraph>
-      )}
-      {enc && (
-        <Typography.Paragraph>
-          Estado del envío: datos encontrados (origen / destino en sistema).
-          Código: <code>{enc.codigoRastreo}</code>
-        </Typography.Paragraph>
-      )}
+          <Form
+            layout="inline"
+            onFinish={onFinish}
+            initialValues={{ codigo: codigoParam }}
+          >
+            <Form.Item
+              name="codigo"
+              rules={[{ required: true, message: "Ingresa el código" }]}
+            >
+              <Input
+                placeholder="Código de rastreo"
+                style={{ minWidth: 220 }}
+              />
+            </Form.Item>
+            <Form.Item>
+              <Button type="primary" htmlType="submit" loading={isFetching}>
+                Consultar
+              </Button>
+            </Form.Item>
+          </Form>
+          {isError && (
+            <Typography.Paragraph type="danger" style={{ margin: 0 }}>
+              No se pudo consultar. Intenta de nuevo.
+            </Typography.Paragraph>
+          )}
+          {codigo && data?.status === "success" && !enc && (
+            <Typography.Paragraph style={{ margin: 0 }}>
+              No hay resultados para ese código.
+            </Typography.Paragraph>
+          )}
+          {enc && (
+            <Typography.Paragraph style={{ margin: 0 }}>
+              Estado del envío: datos encontrados (origen / destino en sistema).
+              Código: <code>{enc.codigoRastreo}</code>
+            </Typography.Paragraph>
+          )}
+        </Flex>
+      </PageContent>
     </LandingLayout>
   );
 }

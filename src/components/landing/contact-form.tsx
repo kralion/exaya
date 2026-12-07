@@ -1,4 +1,5 @@
-import { Checkbox, Form, Input } from "antd";
+import { Button, Checkbox, Flex, Form, Input } from "antd";
+
 type TContact = {
   nombres: string;
   apellidos: string;
@@ -16,68 +17,43 @@ export default function ContactForm() {
   return (
     <Form
       name="contact"
-      labelCol={{ span: 10 }}
-      wrapperCol={{ span: 20 }}
       layout="vertical"
-      style={{ maxWidth: 600 }}
-      initialValues={{ remember: true }}
+      style={{ maxWidth: 600, width: "100%" }}
+      initialValues={{ notificaciones: true }}
       onFinish={onFinish}
       autoComplete="off"
     >
-      <div className="flex gap-2  ">
-        <Form.Item
-          name="nombres"
-          rules={[{ required: false, message: "Please input your username!" }]}
-        >
-          <h3 className="mb-2 dark:text-white">Nombres</h3>
+      <Flex gap={16}>
+        <Form.Item name="nombres" label="Nombres" style={{ flex: 1 }}>
           <Input size="large" />
         </Form.Item>
-        <Form.Item
-          name="apellidos"
-          rules={[{ required: false, message: "Please input your username!" }]}
-        >
-          <h3 className="mb-2 dark:text-white">Apellidos</h3>
+        <Form.Item name="apellidos" label="Apellidos" style={{ flex: 1 }}>
           <Input size="large" />
         </Form.Item>
-      </div>
-      <Form.Item
-        name="empresa"
-        rules={[{ required: false, message: "Please input your username!" }]}
-      >
-        <h3 className="mb-2 dark:text-white">Nombre de la Empresa</h3>
+      </Flex>
+
+      <Form.Item name="empresa" label="Nombre de la empresa">
         <Input size="large" />
       </Form.Item>
-      <Form.Item
-        name="email"
-        rules={[{ required: false, message: "Please input your username!" }]}
-      >
-        <h3 className="mb-2 dark:text-white">Email</h3>
+
+      <Form.Item name="email" label="Email">
         <Input size="large" />
       </Form.Item>
-      <Form.Item
-        name="mensaje"
-        rules={[{ required: false, message: "Please input your username!" }]}
-      >
-        <h3 className="mb-2 dark:text-white">Mensaje</h3>
+
+      <Form.Item name="mensaje" label="Mensaje">
         <Input.TextArea rows={4} />
       </Form.Item>
 
       <Form.Item name="notificaciones" valuePropName="checked">
-        <Checkbox className="space-x-2">
-          <span className="dark:text-white">
-            Me gustaría recebir correos sobre las nuevas actualizaciones de
-            Exaya.
-          </span>
+        <Checkbox>
+          Me gustaría recibir correos sobre las nuevas actualizaciones de Exaya.
         </Checkbox>
       </Form.Item>
 
-      <Form.Item>
-        <button
-          className="w-full rounded-lg bg-primary py-2   text-white hover:opacity-80  active:opacity-80 "
-          type="submit"
-        >
-          Enviar Mensaje
-        </button>
+      <Form.Item style={{ marginBottom: 0 }}>
+        <Button type="primary" htmlType="submit" block>
+          Enviar mensaje
+        </Button>
       </Form.Item>
     </Form>
   );

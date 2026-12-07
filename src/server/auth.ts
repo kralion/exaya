@@ -10,6 +10,13 @@ export async function getAppSession(
   req: Request,
   resHeaders: Headers
 ): Promise<AppSession | null> {
+  // Anonymous request: skip the Supabase round trip (and the DB query) on every
+  // public page render, the session fn runs in the root route `beforeLoad`.
+  const cookieHeader = req.headers.get("cookie") ?? "";
+  if (!cookieHeader.includes("-auth-token")) {
+    return null;
+  }
+
   const supabase = createSupabaseServerClient(req, resHeaders);
   const {
     data: { user },

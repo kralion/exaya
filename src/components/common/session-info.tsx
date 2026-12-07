@@ -1,7 +1,6 @@
 import { useMenuStore } from "@/stores/menu-store";
 import { Avatar, Space, Tag, Typography } from "antd";
 import { useSession } from "@/hooks/use-session";
-import UserSkeleton from "../skeletons/user-info-skeleton";
 const { Text } = Typography;
 
 export default function SessionInfo({
@@ -10,11 +9,9 @@ export default function SessionInfo({
   onOpenPerfil?: () => void;
 }) {
   const isCollapsed = useMenuStore((state) => state.isCollapsed);
-  const { data: sessionData, status } = useSession();
+  // The /_app guard guarantees a session here, so there is no loading state.
+  const { data: sessionData } = useSession();
 
-  if (status === "loading") {
-    return <UserSkeleton />;
-  }
   function capitalizeFirstLetter(string: string | undefined) {
     if (string === undefined) {
       return "";
@@ -28,11 +25,15 @@ export default function SessionInfo({
 
   return (
     <div
-      className={onOpenPerfil ? "w-fit cursor-pointer" : "w-fit"}
+      className={
+        onOpenPerfil
+          ? "flex w-full cursor-pointer justify-center"
+          : "flex w-full justify-center"
+      }
       title={onOpenPerfil ? "Mi perfil" : undefined}
       onClick={onOpenPerfil}
     >
-      <Space wrap size={1} className="my-14 flex flex-col">
+      <Space wrap size={1} className="my-14 flex flex-col items-center">
         <Avatar
           className="motion-preset-shrink rounded-full border-4 border-yellow-400 "
           size={isCollapsed ? 35 : 80}
