@@ -1,4 +1,4 @@
-import { notification } from "antd";
+import { type notification } from "antd";
 import type { NotificationPlacement } from "antd/es/notification/interface";
 import { create } from "zustand";
 

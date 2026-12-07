@@ -187,7 +187,7 @@ export function Manifiesto({ viajeId }: { viajeId: string }) {
 }
 
 const TablesToPrint = ({ viajeId }: { viajeId: string }) => {
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
+   
   (jsPDF as any).autoTableSetDefaults({
     headStyles: { fillColor: [250, 173, 20] },
   });
@@ -233,7 +233,7 @@ const TablesToPrint = ({ viajeId }: { viajeId: string }) => {
         numeroLicencia: conductor.numeroLicencia,
       })),
     });
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+     
     const finalY1 = (doc as any).lastAutoTable.finalY as number;
     doc.setFontSize(14);
     doc.text("PASAJEROS", 14, finalY1 + 15);
@@ -255,7 +255,7 @@ const TablesToPrint = ({ viajeId }: { viajeId: string }) => {
           asiento: pasajero.asiento,
         })),
     });
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+     
     const finalY2 = (doc as any).lastAutoTable.finalY as number;
     doc.setFontSize(14);
     doc.text("ENCOMIENDAS", 14, finalY2 + 15);
@@ -274,7 +274,7 @@ const TablesToPrint = ({ viajeId }: { viajeId: string }) => {
         fechaEnvio: new Date(encomienda.fechaEnvio).toLocaleDateString(),
       })),
     });
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+     
     const finalY3 = (doc as any).lastAutoTable.finalY as number;
     doc.setFontSize(11);
     doc.setTextColor(100);

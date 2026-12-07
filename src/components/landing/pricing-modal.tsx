@@ -1,5 +1,6 @@
 import { Modal, Typography } from "antd";
-import React, { useState } from "react";
+import type React from "react";
+import { useState } from "react";
 import { MessageCircle } from "lucide-react";
 
 export function PricingModal({ trigger }: { trigger: React.ReactNode }) {

@@ -29,9 +29,9 @@ export function EncomiendasForm({
 }) {
   const [form] = Form.useForm();
   const { data: session } = useSession();
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call
+   
   const nanoid = customAlphabet("0123456789abcdef", 6);
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-argument
+   
   const [trackingCode, setTrackingCode] = useState(nanoid());
   const utils = api.useUtils();
   const { data: singleEncomienda } = api.encomiendas.getEncomiendaById.useQuery(

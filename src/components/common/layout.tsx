@@ -6,7 +6,8 @@ import type { MenuProps } from "antd";
 import { Button, FloatButton, Layout, Menu, theme, Typography } from "antd";
 import { useSignOut, useSession } from "@/hooks/use-session";
 import { useNavigate, useRouterState } from "@tanstack/react-router";
-import React, { useEffect, useState } from "react";
+import type React from "react";
+import { useEffect, useState } from "react";
 import { AsistenteFab, AsistenteSheet } from "@/features/asistente";
 import { PerfilDrawer } from "@/features/perfil";
 import { AccountingIcon } from "../ui/icons/accounting-icons";
@@ -127,7 +128,7 @@ export default function AppLayout({ children }: LayoutProps) {
             type="text"
             className=" flex h-10 w-full items-center justify-start gap-2 rounded-b-xl rounded-t-lg pl-5   text-left"
             danger
-            // eslint-disable-next-line @typescript-eslint/no-misused-promises
+             
             onClick={handleSignOut}
           >
             <LogoutIcon />
@@ -167,10 +168,7 @@ export default function AppLayout({ children }: LayoutProps) {
           open={asistenteOpen}
           onClose={() => setAsistenteOpen(false)}
         />
-        <PerfilDrawer
-          open={perfilOpen}
-          onClose={() => setPerfilOpen(false)}
-        />
+        <PerfilDrawer open={perfilOpen} onClose={() => setPerfilOpen(false)} />
 
         <Footer className="my-2 bg-transparent text-center text-sm text-zinc-400">
           © 2024 Exaya Inc. Todos los derechos reservados.

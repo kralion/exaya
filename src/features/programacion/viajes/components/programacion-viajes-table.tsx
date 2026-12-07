@@ -144,7 +144,7 @@ export function ProgramacionTable({
 
   return (
     <DataTable
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+       
       dataSource={viajes?.response}
       columns={columns}
       loading={isLoading}

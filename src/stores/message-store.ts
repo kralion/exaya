@@ -1,4 +1,4 @@
-import { message } from "antd";
+import { type message } from "antd";
 import { create } from "zustand";
 
 type MessageApi = ReturnType<typeof message.useMessage>[0];

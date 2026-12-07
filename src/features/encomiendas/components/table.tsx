@@ -16,7 +16,7 @@ export function EncomiendasTable({
   setEncomiendaIdToEdit: (id: string) => void;
 }) {
   const {
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+     
     data: encomiendas,
     refetch,
     isLoading,

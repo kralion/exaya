@@ -1,4 +1,4 @@
-import React from "react";
+import type React from "react";
 import { Card, Typography } from "antd";
 import { Link } from "@tanstack/react-router";
 import { ExternalLink } from "lucide-react";

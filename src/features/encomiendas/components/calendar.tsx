@@ -1,7 +1,7 @@
 import { Calendar, theme, Typography } from "antd";
 import type { CalendarMode } from "antd/es/calendar/generateCalendar";
 import type { Dayjs } from "dayjs";
-import React from "react";
+import type React from "react";
 
 const onPanelChange = (value: Dayjs, mode: CalendarMode) => {
   console.log(value.format("YYYY-MM-DD"), mode);

@@ -12,7 +12,8 @@ import {
   message,
 } from "antd";
 import { customAlphabet } from "nanoid";
-import React, { useState } from "react";
+import type React from "react";
+import { useState } from "react";
 import { Square } from "lucide-react";
 import type { z } from "zod";
 // eslint-disable-next-line @typescript-eslint/consistent-type-imports

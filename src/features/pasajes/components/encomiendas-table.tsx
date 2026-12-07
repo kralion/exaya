@@ -43,7 +43,7 @@ export function EncomiendasManifiestoTable({ viajeId }: { viajeId: string }) {
     <DataTable
       columns={columns}
       loading={isLoading}
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unnecessary-type-assertion
+       
       dataSource={encomiendas?.response as any}
     />
   );

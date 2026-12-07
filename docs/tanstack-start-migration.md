@@ -8,19 +8,19 @@ This document describes migrating **Exaya** from the **T3 Stack** (Next.js 14 **
 
 ## Current stack (source of truth)
 
-| Area            | Implementation                                                                                                                                                                       |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Framework       | **TanStack Start** (~v1.167) (SSR, Vite 8, Nitro)                                                                                                                                    |
-| Bundler         | Vite 8 (no vinxi)                                                                                                                                                                    |
-| Routing         | TanStack Router file routes (`src/routes/`)                                                                                                                                          |
-| Data            | tRPC → `src/server/api/**`, Prisma (`src/server/db.ts`)                                                                                                                              |
-| Auth            | **Supabase Auth** + **`@supabase/ssr`** (browser + server clients). Session for tRPC from **`getAppSession`** (`src/server/auth.ts`) via cookies + `getUser()`.                      |
-| tRPC browser    | **`@trpc/react-query`** + **`@tanstack/react-query` v4** (tRPC v10 peer) + `TrpcProvider` in `src/utils/trpc-provider.tsx` (`credentials: "include"`)                                |
-| tRPC server     | **`fetchRequestHandler`** on route **`/api/trpc`** (`src/routes/api/trpc.tsx`); context from **`Request` + `Headers`** (`src/server/api/trpc.ts`)                                    |
+| Area            | Implementation                                                                                                                                                                                                                            |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Framework       | **TanStack Start** (~v1.167) (SSR, Vite 8, Nitro)                                                                                                                                                                                         |
+| Bundler         | Vite 8 (no vinxi)                                                                                                                                                                                                                         |
+| Routing         | TanStack Router file routes (`src/routes/`)                                                                                                                                                                                               |
+| Data            | tRPC → `src/server/api/**`, Prisma (`src/server/db.ts`)                                                                                                                                                                                   |
+| Auth            | **Supabase Auth** + **`@supabase/ssr`** (browser + server clients). Session for tRPC from **`getAppSession`** (`src/server/auth.ts`) via cookies + `getUser()`.                                                                           |
+| tRPC browser    | **`@trpc/react-query`** + **`@tanstack/react-query` v4** (tRPC v10 peer) + `TrpcProvider` in `src/utils/trpc-provider.tsx` (`credentials: "include"`)                                                                                     |
+| tRPC server     | **`fetchRequestHandler`** on route **`/api/trpc`** (`src/routes/api/trpc.tsx`); context from **`Request` + `Headers`** (`src/server/api/trpc.ts`)                                                                                         |
 | UI globals      | `src/routes/__root.tsx`: `ConfigProvider`, **`TrpcProvider`**, `ThemeSync`, `MessageHolder`, `NotificationHolder`; state in Zustand stores (`src/stores/`), theme picker in the sidebar footer (`src/components/common/theme-toggle.tsx`) |
-| Styles          | Tailwind v3 + PostCSS                                                                                                                                                                |
-| Package manager | Bun                                                                                                                                                                                  |
-| Cloudinary      | Client upload via **`src/utils/cloudinary.ts`** (unsigned REST upload) + Ant Design **`Upload`**; preset **`ml_default`**, folder **`exaya`**; env **`VITE_CLOUDINARY_CLOUD_NAME`**. |
+| Styles          | Tailwind v3 + PostCSS                                                                                                                                                                                                                     |
+| Package manager | Bun                                                                                                                                                                                                                                       |
+| Cloudinary      | Client upload via **`src/utils/cloudinary.ts`** (unsigned REST upload) + Ant Design **`Upload`**; preset **`ml_default`**, folder **`exaya`**; env **`VITE_CLOUDINARY_CLOUD_NAME`**.                                                      |
 
 ---
 
@@ -113,18 +113,18 @@ Use this as a checklist when creating file routes. Adjust file naming to your Ta
 
 Follow-up work so **`tsc --noEmit`** passes and the app matches TanStack Router / Vite semantics:
 
-| Item                            | Notes                                                                                                                                                                                          |
-| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| State (Zustand)                 | Global stores live in **`src/stores/`**: `menu-store`, `theme-store`, `message-store`, `notification-store`, `supabase-store`. No React Context remains in app code.                        |
-| **tRPC React client**           | **`src/utils/api.ts`**: `createTRPCReact<AppRouter>()`, exports `RouterInputs` / `RouterOutputs`, **`AppTRPCClientError`** (`TRPCClientErrorLike<AppRouter>`).                                 |
-| **React Query + tRPC provider** | **`src/utils/trpc-provider.tsx`**: `QueryClient`, `api.Provider`, `httpBatchLink` → **`/api/trpc`**, `superjson`, **`credentials: "include"`**. Wired in **`src/routes/__root.tsx`**.          |
-| **Root document head**          | TanStack Router **`HeadContent`** does not accept children. Meta and links moved to **`createRootRoute({ head: () => ({ meta, links }) })`**; `<HeadContent />` is self-closing.               |
-| **AOS**                         | **`src/utils/AOS.tsx`**: `aos` + `aos/dist/aos.css`, `declare module "aos"` in **`src/vite-env.d.ts`**.                                                                                        |
-| **Static assets**               | PNG imports typed as **`string`** in `vite-env.d.ts`; backgrounds use `url(${import})` without Next’s **`.src`**.                                                                              |
-| **Landing layout**              | Prefer TanStack **`Link`** where routes exist; **`<a href>`** for routes not yet in the route tree.                                                                                            |
-| **App shell layout**            | **`useNavigate`** from `@tanstack/react-router` instead of `next/navigation`.                                                                                                                  |
-| **Cloudinary (Phase 1b)**       | Initially **`next-cloudinary`** / widget; **superseded** — see **Phase 5** and **`src/utils/cloudinary.ts`**.                                                                                  |
-| **Dependencies added**          | `@tanstack/react-query@4.36.1` (tRPC v10 peer), `aos`, `react-audio-voice-recorder`, `@supabase/supabase-js`, `@supabase/ssr`, `cookie`.                                                       |
+| Item                            | Notes                                                                                                                                                                                 |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| State (Zustand)                 | Global stores live in **`src/stores/`**: `menu-store`, `theme-store`, `message-store`, `notification-store`, `supabase-store`. No React Context remains in app code.                  |
+| **tRPC React client**           | **`src/utils/api.ts`**: `createTRPCReact<AppRouter>()`, exports `RouterInputs` / `RouterOutputs`, **`AppTRPCClientError`** (`TRPCClientErrorLike<AppRouter>`).                        |
+| **React Query + tRPC provider** | **`src/utils/trpc-provider.tsx`**: `QueryClient`, `api.Provider`, `httpBatchLink` → **`/api/trpc`**, `superjson`, **`credentials: "include"`**. Wired in **`src/routes/__root.tsx`**. |
+| **Root document head**          | TanStack Router **`HeadContent`** does not accept children. Meta and links moved to **`createRootRoute({ head: () => ({ meta, links }) })`**; `<HeadContent />` is self-closing.      |
+| **AOS**                         | **`src/utils/AOS.tsx`**: `aos` + `aos/dist/aos.css`, `declare module "aos"` in **`src/vite-env.d.ts`**.                                                                               |
+| **Static assets**               | PNG imports typed as **`string`** in `vite-env.d.ts`; backgrounds use `url(${import})` without Next’s **`.src`**.                                                                     |
+| **Landing layout**              | Prefer TanStack **`Link`** where routes exist; **`<a href>`** for routes not yet in the route tree.                                                                                   |
+| **App shell layout**            | **`useNavigate`** from `@tanstack/react-router` instead of `next/navigation`.                                                                                                         |
+| **Cloudinary (Phase 1b)**       | Initially **`next-cloudinary`** / widget; **superseded** — see **Phase 5** and **`src/utils/cloudinary.ts`**.                                                                         |
+| **Dependencies added**          | `@tanstack/react-query@4.36.1` (tRPC v10 peer), `aos`, `react-audio-voice-recorder`, `@supabase/supabase-js`, `@supabase/ssr`, `cookie`.                                              |
 
 **Exit:** `bunx tsc --noEmit` succeeds; dev/build per project scripts.
 
@@ -203,36 +203,36 @@ Prisma is **not** tied to Next.js. On TanStack Start, keep **`PrismaClient` serv
 
 ## Reference paths in this repo
 
-| Purpose                            | Path                                                                |
-| ---------------------------------- | ------------------------------------------------------------------- |
-| Vite config                        | `vite.config.ts`                                                    |
-| ESLint (flat)                      | `eslint.config.js`                                                  |
-| Router instance                    | `src/router.tsx`                                                    |
-| Root route (providers, `head`)     | `src/routes/__root.tsx`                                             |
-| Routes directory                   | `src/routes/`                                                       |
-| Login; app shell (dashboard, etc.) | `src/routes/login.tsx`, `src/routes/_app.tsx`, `src/routes/_app/**` |
-| tRPC HTTP route                    | `src/routes/api/trpc.tsx`                                           |
-| Supabase browser client            | `src/stores/supabase-store.ts`                                      |
-| Session hooks (replaces next-auth) | `src/hooks/use-session.ts`                                          |
-| Auth email helpers                 | `src/shared/auth/auth-email.ts`                                     |
-| Session types                      | `src/shared/auth/session.ts`                                        |
-| Server auth + `Usuario` resolution | `src/server/auth.ts`                                                |
-| Supabase server / admin clients    | `src/server/supabase/server-client.ts`, `admin-client.ts`           |
-| Zustand stores                     | `src/stores/`                                                       |
+| Purpose                            | Path                                                                  |
+| ---------------------------------- | --------------------------------------------------------------------- |
+| Vite config                        | `vite.config.ts`                                                      |
+| ESLint (flat)                      | `eslint.config.js`                                                    |
+| Router instance                    | `src/router.tsx`                                                      |
+| Root route (providers, `head`)     | `src/routes/__root.tsx`                                               |
+| Routes directory                   | `src/routes/`                                                         |
+| Login; app shell (dashboard, etc.) | `src/routes/login.tsx`, `src/routes/_app.tsx`, `src/routes/_app/**`   |
+| tRPC HTTP route                    | `src/routes/api/trpc.tsx`                                             |
+| Supabase browser client            | `src/stores/supabase-store.ts`                                        |
+| Session hooks (replaces next-auth) | `src/hooks/use-session.ts`                                            |
+| Auth email helpers                 | `src/shared/auth/auth-email.ts`                                       |
+| Session types                      | `src/shared/auth/session.ts`                                          |
+| Server auth + `Usuario` resolution | `src/server/auth.ts`                                                  |
+| Supabase server / admin clients    | `src/server/supabase/server-client.ts`, `admin-client.ts`             |
+| Zustand stores                     | `src/stores/`                                                         |
 | antd message / notification holder | `src/components/common/message-holder.tsx`, `notification-holder.tsx` |
-| tRPC React client                  | `src/utils/api.ts`                                                  |
-| tRPC + React Query provider        | `src/utils/trpc-provider.tsx`                                       |
-| Auth state → tRPC invalidation     | `src/utils/auth-state-sync.tsx`                                     |
-| AOS wrapper                        | `src/utils/AOS.tsx`                                                 |
-| Cloudinary client upload           | `src/utils/cloudinary.ts`                                           |
-| Global styles                      | `src/styles/globals.css`                                            |
-| Vite env / module declarations     | `src/vite-env.d.ts`                                                 |
-| tRPC context & procedures          | `src/server/api/trpc.ts`                                            |
-| Auth router                        | `src/server/api/routers/auth.ts`                                    |
-| Router root                        | `src/server/api/root.ts`                                            |
-| Prisma client                      | `src/server/db.ts`                                                  |
-| Env validation                     | `src/env.mjs`                                                       |
-| Schema                             | `prisma/schema.prisma`                                              |
+| tRPC React client                  | `src/utils/api.ts`                                                    |
+| tRPC + React Query provider        | `src/utils/trpc-provider.tsx`                                         |
+| Auth state → tRPC invalidation     | `src/utils/auth-state-sync.tsx`                                       |
+| AOS wrapper                        | `src/utils/AOS.tsx`                                                   |
+| Cloudinary client upload           | `src/utils/cloudinary.ts`                                             |
+| Global styles                      | `src/styles/globals.css`                                              |
+| Vite env / module declarations     | `src/vite-env.d.ts`                                                   |
+| tRPC context & procedures          | `src/server/api/trpc.ts`                                              |
+| Auth router                        | `src/server/api/routers/auth.ts`                                      |
+| Router root                        | `src/server/api/root.ts`                                              |
+| Prisma client                      | `src/server/db.ts`                                                    |
+| Env validation                     | `src/env.mjs`                                                         |
+| Schema                             | `prisma/schema.prisma`                                                |
 
 **Removed / obsolete (do not reference as current):** `src/pages/api/trpc/*`, `src/pages/api/auth/*`, **NextAuth** packages, **`NEXTAUTH_*`** env.
 

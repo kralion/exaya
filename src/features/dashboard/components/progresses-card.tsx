@@ -1,4 +1,4 @@
-import React from "react";
+import type React from "react";
 import { Alert, Card, Progress, Skeleton, Space, Typography } from "antd";
 import { ExternalLink } from "lucide-react";
 const { Title, Text } = Typography;

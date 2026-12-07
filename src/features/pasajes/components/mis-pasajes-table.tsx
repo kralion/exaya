@@ -42,7 +42,7 @@ export function MisBoletosVendidosTable({
     },
   ];
 
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-call
+   
   const totalPrice: number = (data as any)?.reduce(
     (acc: number, current: { precio: number }) => acc + current.precio,
     0

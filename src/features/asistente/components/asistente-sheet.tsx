@@ -92,7 +92,11 @@ export function AsistenteSheet({
         )
       );
       setGenerating(false);
-      openMessage({ content: "Operación exitosa", type: "success", duration: 3 });
+      openMessage({
+        content: "Operación exitosa",
+        type: "success",
+        duration: 3,
+      });
     }, 3000);
   };
 

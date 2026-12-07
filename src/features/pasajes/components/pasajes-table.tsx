@@ -249,9 +249,9 @@ export function PasajesTable({ dayQuery }: { dayQuery: Dayjs }) {
       pagination={false}
       className=" rounded-xl border shadow duration-300  dark:border-zinc-800 lg:min-w-[55vw]"
       loading={isLoading}
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+       
       columns={columns as any}
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+       
       dataSource={viajes?.response}
     />
   );
