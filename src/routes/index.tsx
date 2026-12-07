@@ -28,8 +28,7 @@ const beneficios = [
 const pasos = [
   {
     title: "Programa tus viajes",
-    description:
-      "Define ruta, hora de salida, tarifas y el bus de cada viaje.",
+    description: "Define ruta, hora de salida, tarifas y el bus de cada viaje.",
   },
   {
     title: "Vende pasajes y encomiendas",
