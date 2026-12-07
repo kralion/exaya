@@ -183,7 +183,7 @@ export default function UsuariosTable({
                 recarge la página
               </a>{" "}
               . Si el error persiste contacte con el área de
-              <Link to="/soporte">
+              <Link to="/contacto">
                 <code className="ml-2 underline">Soporte</code>
               </Link>
             </p>

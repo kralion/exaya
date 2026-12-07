@@ -65,7 +65,7 @@ function RegisterPage() {
       }
 
       await router.invalidate();
-      await navigate({ to: "/dashboard" });
+      await navigate({ to: "/" });
     } catch (error) {
       void message.error(
         error instanceof Error ? error.message : "No se pudo crear la cuenta"

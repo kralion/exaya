@@ -77,7 +77,7 @@ function NotFound() {
       title="Página no encontrada"
       subTitle="El enlace que abriste no existe o cambió de lugar."
       extra={
-        <Link to="/">
+        <Link to="/login">
           <Button type="primary">Volver al inicio</Button>
         </Link>
       }

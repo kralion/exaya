@@ -1,8 +1,6 @@
-import LandingLayout from "@/components/landing/landing-layout";
-import PageContent from "@/components/landing/page-content";
+import { createFileRoute } from "@tanstack/react-router";
 import { ComprarPasajeModal } from "@/features/pasajes";
 import { api } from "@/utils/api";
-import { createFileRoute } from "@tanstack/react-router";
 import { Flex, Spin, Typography } from "antd";
 
 export const Route = createFileRoute("/boletos/viaje/$viajeId")({
@@ -17,33 +15,33 @@ function BoletosViajePage() {
 
   if (isLoading) {
     return (
-      <LandingLayout>
-        <PageContent title="Comprar pasaje">
-          <Spin style={{ display: "block", textAlign: "center" }} />
-        </PageContent>
-      </LandingLayout>
+      <Flex vertical align="center" gap={16} style={{ paddingBlock: 48 }}>
+        <Typography.Title level={2} style={{ margin: 0 }}>
+          Comprar pasaje
+        </Typography.Title>
+        <Spin style={{ display: "block", textAlign: "center" }} />
+      </Flex>
     );
   }
 
   const v = viaje?.response;
 
   return (
-    <LandingLayout>
-      <PageContent title="Comprar pasaje">
-        <Flex vertical align="center" gap={16}>
-          {v ? (
-            <Typography.Paragraph style={{ margin: 0 }}>
-              {v.ruta.ciudadOrigen} → {v.ruta.ciudadDestino} —{" "}
-              {new Date(v.salida).toLocaleString("es-PE")}
-            </Typography.Paragraph>
-          ) : (
-            <Typography.Paragraph style={{ margin: 0 }}>
-              No se encontró el viaje.
-            </Typography.Paragraph>
-          )}
-          <ComprarPasajeModal viajeId={viajeId} />
-        </Flex>
-      </PageContent>
-    </LandingLayout>
+    <Flex vertical align="center" gap={16} style={{ paddingBlock: 48 }}>
+      <Typography.Title level={2} style={{ margin: 0 }}>
+        Comprar pasaje
+      </Typography.Title>
+      {v ? (
+        <Typography.Paragraph style={{ margin: 0 }}>
+          {v.ruta.ciudadOrigen} → {v.ruta.ciudadDestino} —{" "}
+          {new Date(v.salida).toLocaleString("es-PE")}
+        </Typography.Paragraph>
+      ) : (
+        <Typography.Paragraph style={{ margin: 0 }}>
+          No se encontró el viaje.
+        </Typography.Paragraph>
+      )}
+      <ComprarPasajeModal viajeId={viajeId} />
+    </Flex>
   );
 }

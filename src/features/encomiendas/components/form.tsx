@@ -242,7 +242,7 @@ export function EncomiendasForm({
   return (
     <Modal
       centered
-      width={900}
+      width={600}
       footer={null}
       open={isModalOpen}
       onCancel={handleCancel}
@@ -255,7 +255,7 @@ export function EncomiendasForm({
         // eslint-disable-next-line @typescript-eslint/no-misused-promises
         onFinish={onFinish}
         scrollToFirstError
-        className="flex flex-col lg:grid lg:grid-flow-row lg:grid-cols-4 lg:gap-4"
+        className="flex flex-col gap-4"
       >
         <Form.Item
           name="remitenteDni"
@@ -354,125 +354,117 @@ export function EncomiendasForm({
             className="w-full"
           />
         </Form.Item>
-        <div className="lg:col-span-2 lg:flex lg:gap-4">
-          <Form.Item
-            name="fechaEnvio"
-            label="Fecha de Envío"
-            rules={[{ required: true, message: "Selecciona" }]}
-          >
-            <DatePicker
-              onChange={(date) => setDateQuery(date)}
-              placeholder=""
-              className="w-full lg:w-[150px]"
-            />
-          </Form.Item>
-          <Form.Item
-            name="viajeId"
-            tooltip="En qué viaje llevará la encomienda"
-            help="Sé cuidadoso, este valor es importante"
-            label="Viaje"
-            rules={[
-              {
-                required: true,
-                message: "Selecciona",
-              },
-            ]}
-          >
-            <Select
-              status="warning"
-              loading={isLoadingViajesDiariosDisponibles}
-              className="w-full lg:w-[340px]"
-            >
-              {viajesDiariosDisponibles?.response?.map(
-                (viaje: {
-                  ruta: { ciudadOrigen: string; ciudadDestino: string };
-                  id: string;
-                  salida: Date;
-                }) => (
-                  <Select.Option key={viaje.id} value={viaje.id}>
-                    {viaje.ruta.ciudadOrigen} - {viaje.ruta.ciudadDestino} -{" "}
-                    {new Date(viaje.salida).toLocaleTimeString([], {
-                      hour: "2-digit",
-                      minute: "2-digit",
-                      hour12: true,
-                    })}
-                  </Select.Option>
-                )
-              )}
-            </Select>
-          </Form.Item>
-        </div>
-        <div className="flex gap-4">
-          <Form.Item
-            name="precio"
-            label="Precio"
-            rules={[
-              {
-                min: 1,
-                required: true,
-                message: "Requerido",
-              },
-              {
-                pattern: /^[0-9]+(\.[0-9]+)?$/,
-                message: "Solo valores numéricos",
-              },
-            ]}
-          >
-            <Input addonBefore="S/." type="number" />
-          </Form.Item>
-          <Form.Item
-            name="destino"
-            label="Destino"
-            rules={[{ required: true, message: "Requerido" }]}
-          >
-            <Select className="min-w-[140px]">
-              <Select.Option value="Huanta">Huanta</Select.Option>
-              <Select.Option value="Ayacucho">Ayacucho</Select.Option>
-              <Select.Option value="Huancayo">Huancayo</Select.Option>
-            </Select>
-          </Form.Item>
-        </div>
-        <div className="flex justify-between">
-          <Form.Item
-            name="factura"
-            label="Comprobante"
-            rules={[
-              {
-                required: true,
-                message: "Selecciona",
-              },
-            ]}
-          >
-            <Select
-              onChange={(value) => setFacturaUI(value as boolean)}
-              style={{ width: 150 }}
-            >
-              <Select.Option value={false}>Boleto</Select.Option>
-              <Select.Option value={true}>Factura</Select.Option>
-            </Select>
-          </Form.Item>
-          <Form.Item
-            name="pagado"
-            tooltip="¿La encomienda va ir pagada
-            ?"
-            label="Pagado"
-          >
-            <Switch
-              checkedChildren="Sí"
-              unCheckedChildren="No"
-              className=" w-[130px] bg-red-500 shadow-lg lg:w-[80px]"
-            />
-          </Form.Item>
-        </div>
         <Form.Item
-          className="col-span-2"
+          name="fechaEnvio"
+          label="Fecha de Envío"
+          rules={[{ required: true, message: "Selecciona" }]}
+        >
+          <DatePicker
+            onChange={(date) => setDateQuery(date)}
+            placeholder=""
+            className="w-full"
+          />
+        </Form.Item>
+        <Form.Item
+          name="viajeId"
+          tooltip="En qué viaje llevará la encomienda"
+          help="Sé cuidadoso, este valor es importante"
+          label="Viaje"
+          rules={[
+            {
+              required: true,
+              message: "Selecciona",
+            },
+          ]}
+        >
+          <Select
+            status="warning"
+            loading={isLoadingViajesDiariosDisponibles}
+            className="w-full"
+          >
+            {viajesDiariosDisponibles?.response?.map(
+              (viaje: {
+                ruta: { ciudadOrigen: string; ciudadDestino: string };
+                id: string;
+                salida: Date;
+              }) => (
+                <Select.Option key={viaje.id} value={viaje.id}>
+                  {viaje.ruta.ciudadOrigen} - {viaje.ruta.ciudadDestino} -{" "}
+                  {new Date(viaje.salida).toLocaleTimeString([], {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                    hour12: true,
+                  })}
+                </Select.Option>
+              )
+            )}
+          </Select>
+        </Form.Item>
+        <Form.Item
+          name="precio"
+          label="Precio"
+          rules={[
+            {
+              min: 1,
+              required: true,
+              message: "Requerido",
+            },
+            {
+              pattern: /^[0-9]+(\.[0-9]+)?$/,
+              message: "Solo valores numéricos",
+            },
+          ]}
+        >
+          <Input addonBefore="S/." type="number" className="w-full" />
+        </Form.Item>
+        <Form.Item
+          name="destino"
+          label="Destino"
+          rules={[{ required: true, message: "Requerido" }]}
+        >
+          <Select className="w-full">
+            <Select.Option value="Huanta">Huanta</Select.Option>
+            <Select.Option value="Ayacucho">Ayacucho</Select.Option>
+            <Select.Option value="Huancayo">Huancayo</Select.Option>
+          </Select>
+        </Form.Item>
+        <Form.Item
+          name="factura"
+          label="Comprobante"
+          rules={[
+            {
+              required: true,
+              message: "Selecciona",
+            },
+          ]}
+        >
+          <Select
+            onChange={(value) => setFacturaUI(value as boolean)}
+          >
+            <Select.Option value={false}>Boleto</Select.Option>
+            <Select.Option value={true}>Factura</Select.Option>
+          </Select>
+        </Form.Item>
+        <Form.Item
+          name="pagado"
+          tooltip="¿La encomienda va ir pagada
+          ?"
+          label="Pagado"
+        >
+          <Switch
+            checkedChildren="Sí"
+            unCheckedChildren="No"
+            className="bg-red-500 shadow-lg"
+          />
+        </Form.Item>
+        <Form.Item
           name="descripcion"
           label="Descripción de la Encomienda"
         >
           <Input.TextArea autoSize={{ minRows: 1, maxRows: 2 }} />
         </Form.Item>
         {facturaUI === true ? (
-          <div className="flex w-full flex-col lg:col-span-2 lg:gap-4">
+          <>
             <Form.Item
               name="razonSocial"
               label="Razón Social"
@@ -484,10 +476,7 @@ export function EncomiendasForm({
                 },
               ]}
             >
-              <Input
-                className="w-full lg:w-[505px]"
-                addonBefore={<Building />}
-              />
+              <Input className="w-full" addonBefore={<Building />} />
             </Form.Item>
             <Form.Item
               name="ruc"
@@ -498,13 +487,13 @@ export function EncomiendasForm({
                 type="number"
                 addonBefore={<Building2 />}
                 maxLength={11}
-                className="w-full lg:w-[505px]"
+                className="w-full"
               />
             </Form.Item>
-          </div>
+          </>
         ) : null}
 
-        <div className="col-span-4 flex items-end justify-end gap-3">
+        <div className="flex items-end justify-end gap-3 w-full">
           <Button
             htmlType="submit"
             type="primary"

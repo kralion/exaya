@@ -98,7 +98,7 @@ export const sharedRouter = createTRPCRouter({
     }),
 
   /**
-   * Public schedule for /boletos and the landing: only what the table renders.
+   * Public schedule for /boletos: only what the table renders.
    * No passenger data and no encomiendas, since this endpoint is reachable
    * without a session.
    */

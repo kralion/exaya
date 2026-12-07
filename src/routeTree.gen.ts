@@ -13,13 +13,11 @@ import { Route as RegistroRouteImport } from './routes/registro'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as ContactoRouteImport } from './routes/contacto'
 import { Route as AppRouteImport } from './routes/_app'
-import { Route as IndexRouteImport } from './routes/index'
 import { Route as BoletosIndexRouteImport } from './routes/boletos/index'
+import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as EncomiendasRastreoRouteImport } from './routes/encomiendas/rastreo'
-import { Route as AppSoporteRouteImport } from './routes/_app/soporte'
 import { Route as AppPasajesRouteImport } from './routes/_app/pasajes'
 import { Route as AppEncomiendasRouteImport } from './routes/_app/encomiendas'
-import { Route as AppDashboardRouteImport } from './routes/_app/dashboard'
 import { Route as AppContableRouteImport } from './routes/_app/contable'
 import { Route as AppAdministracionRouteImport } from './routes/_app/administracion'
 import { Route as BoletosViajeViajeIdRouteImport } from './routes/boletos/viaje/$viajeId'
@@ -48,25 +46,20 @@ const AppRoute = AppRouteImport.update({
   id: '/_app',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const BoletosIndexRoute = BoletosIndexRouteImport.update({
   id: '/boletos/',
   path: '/boletos/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AppIndexRoute = AppIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AppRoute,
+} as any)
 const EncomiendasRastreoRoute = EncomiendasRastreoRouteImport.update({
   id: '/encomiendas/rastreo',
   path: '/encomiendas/rastreo',
   getParentRoute: () => rootRouteImport,
-} as any)
-const AppSoporteRoute = AppSoporteRouteImport.update({
-  id: '/soporte',
-  path: '/soporte',
-  getParentRoute: () => AppRoute,
 } as any)
 const AppPasajesRoute = AppPasajesRouteImport.update({
   id: '/pasajes',
@@ -76,11 +69,6 @@ const AppPasajesRoute = AppPasajesRouteImport.update({
 const AppEncomiendasRoute = AppEncomiendasRouteImport.update({
   id: '/encomiendas',
   path: '/encomiendas',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppDashboardRoute = AppDashboardRouteImport.update({
-  id: '/dashboard',
-  path: '/dashboard',
   getParentRoute: () => AppRoute,
 } as any)
 const AppContableRoute = AppContableRouteImport.update({
@@ -127,16 +115,14 @@ const AppProgramacionBusConductorRoute =
   } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
+  '/': typeof AppIndexRoute
   '/contacto': typeof ContactoRoute
   '/login': typeof LoginRoute
   '/registro': typeof RegistroRoute
   '/administracion': typeof AppAdministracionRoute
   '/contable': typeof AppContableRoute
-  '/dashboard': typeof AppDashboardRoute
   '/encomiendas': typeof AppEncomiendasRoute
   '/pasajes': typeof AppPasajesRoute
-  '/soporte': typeof AppSoporteRoute
   '/encomiendas/rastreo': typeof EncomiendasRastreoRoute
   '/boletos/': typeof BoletosIndexRoute
   '/programacion/bus-conductor': typeof AppProgramacionBusConductorRoute
@@ -147,17 +133,15 @@ export interface FileRoutesByFullPath {
   '/boletos/viaje/$viajeId': typeof BoletosViajeViajeIdRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
   '/contacto': typeof ContactoRoute
   '/login': typeof LoginRoute
   '/registro': typeof RegistroRoute
   '/administracion': typeof AppAdministracionRoute
   '/contable': typeof AppContableRoute
-  '/dashboard': typeof AppDashboardRoute
   '/encomiendas': typeof AppEncomiendasRoute
   '/pasajes': typeof AppPasajesRoute
-  '/soporte': typeof AppSoporteRoute
   '/encomiendas/rastreo': typeof EncomiendasRastreoRoute
+  '/': typeof AppIndexRoute
   '/boletos': typeof BoletosIndexRoute
   '/programacion/bus-conductor': typeof AppProgramacionBusConductorRoute
   '/programacion/comprobantes': typeof AppProgramacionComprobantesRoute
@@ -168,18 +152,16 @@ export interface FileRoutesByTo {
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
   '/_app': typeof AppRouteWithChildren
   '/contacto': typeof ContactoRoute
   '/login': typeof LoginRoute
   '/registro': typeof RegistroRoute
   '/_app/administracion': typeof AppAdministracionRoute
   '/_app/contable': typeof AppContableRoute
-  '/_app/dashboard': typeof AppDashboardRoute
   '/_app/encomiendas': typeof AppEncomiendasRoute
   '/_app/pasajes': typeof AppPasajesRoute
-  '/_app/soporte': typeof AppSoporteRoute
   '/encomiendas/rastreo': typeof EncomiendasRastreoRoute
+  '/_app/': typeof AppIndexRoute
   '/boletos/': typeof BoletosIndexRoute
   '/_app/programacion/bus-conductor': typeof AppProgramacionBusConductorRoute
   '/_app/programacion/comprobantes': typeof AppProgramacionComprobantesRoute
@@ -197,10 +179,8 @@ export interface FileRouteTypes {
     | '/registro'
     | '/administracion'
     | '/contable'
-    | '/dashboard'
     | '/encomiendas'
     | '/pasajes'
-    | '/soporte'
     | '/encomiendas/rastreo'
     | '/boletos/'
     | '/programacion/bus-conductor'
@@ -211,17 +191,15 @@ export interface FileRouteTypes {
     | '/boletos/viaje/$viajeId'
   fileRoutesByTo: FileRoutesByTo
   to:
-    | '/'
     | '/contacto'
     | '/login'
     | '/registro'
     | '/administracion'
     | '/contable'
-    | '/dashboard'
     | '/encomiendas'
     | '/pasajes'
-    | '/soporte'
     | '/encomiendas/rastreo'
+    | '/'
     | '/boletos'
     | '/programacion/bus-conductor'
     | '/programacion/comprobantes'
@@ -231,18 +209,16 @@ export interface FileRouteTypes {
     | '/boletos/viaje/$viajeId'
   id:
     | '__root__'
-    | '/'
     | '/_app'
     | '/contacto'
     | '/login'
     | '/registro'
     | '/_app/administracion'
     | '/_app/contable'
-    | '/_app/dashboard'
     | '/_app/encomiendas'
     | '/_app/pasajes'
-    | '/_app/soporte'
     | '/encomiendas/rastreo'
+    | '/_app/'
     | '/boletos/'
     | '/_app/programacion/bus-conductor'
     | '/_app/programacion/comprobantes'
@@ -253,7 +229,6 @@ export interface FileRouteTypes {
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
   AppRoute: typeof AppRouteWithChildren
   ContactoRoute: typeof ContactoRoute
   LoginRoute: typeof LoginRoute
@@ -294,13 +269,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/boletos/': {
       id: '/boletos/'
       path: '/boletos'
@@ -308,19 +276,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BoletosIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_app/': {
+      id: '/_app/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof AppIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/encomiendas/rastreo': {
       id: '/encomiendas/rastreo'
       path: '/encomiendas/rastreo'
       fullPath: '/encomiendas/rastreo'
       preLoaderRoute: typeof EncomiendasRastreoRouteImport
       parentRoute: typeof rootRouteImport
-    }
-    '/_app/soporte': {
-      id: '/_app/soporte'
-      path: '/soporte'
-      fullPath: '/soporte'
-      preLoaderRoute: typeof AppSoporteRouteImport
-      parentRoute: typeof AppRoute
     }
     '/_app/pasajes': {
       id: '/_app/pasajes'
@@ -334,13 +302,6 @@ declare module '@tanstack/react-router' {
       path: '/encomiendas'
       fullPath: '/encomiendas'
       preLoaderRoute: typeof AppEncomiendasRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/dashboard': {
-      id: '/_app/dashboard'
-      path: '/dashboard'
-      fullPath: '/dashboard'
-      preLoaderRoute: typeof AppDashboardRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/contable': {
@@ -405,10 +366,9 @@ declare module '@tanstack/react-router' {
 interface AppRouteChildren {
   AppAdministracionRoute: typeof AppAdministracionRoute
   AppContableRoute: typeof AppContableRoute
-  AppDashboardRoute: typeof AppDashboardRoute
   AppEncomiendasRoute: typeof AppEncomiendasRoute
   AppPasajesRoute: typeof AppPasajesRoute
-  AppSoporteRoute: typeof AppSoporteRoute
+  AppIndexRoute: typeof AppIndexRoute
   AppProgramacionBusConductorRoute: typeof AppProgramacionBusConductorRoute
   AppProgramacionComprobantesRoute: typeof AppProgramacionComprobantesRoute
   AppProgramacionViajesRoute: typeof AppProgramacionViajesRoute
@@ -418,10 +378,9 @@ interface AppRouteChildren {
 const AppRouteChildren: AppRouteChildren = {
   AppAdministracionRoute: AppAdministracionRoute,
   AppContableRoute: AppContableRoute,
-  AppDashboardRoute: AppDashboardRoute,
   AppEncomiendasRoute: AppEncomiendasRoute,
   AppPasajesRoute: AppPasajesRoute,
-  AppSoporteRoute: AppSoporteRoute,
+  AppIndexRoute: AppIndexRoute,
   AppProgramacionBusConductorRoute: AppProgramacionBusConductorRoute,
   AppProgramacionComprobantesRoute: AppProgramacionComprobantesRoute,
   AppProgramacionViajesRoute: AppProgramacionViajesRoute,
@@ -431,7 +390,6 @@ const AppRouteChildren: AppRouteChildren = {
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
   AppRoute: AppRouteWithChildren,
   ContactoRoute: ContactoRoute,
   LoginRoute: LoginRoute,
