@@ -54,7 +54,7 @@ The following resources remain in their original locations as they are shared ac
 
 - **Schemas**: `src/schemas/index.ts`
 - **Auth**: `src/shared/auth/`
-- **Contexts**: `src/contexts/`
+- **State (Zustand)**: `src/stores/`
 - **Hooks**: `src/hooks/`
 - **Utils**: `src/utils/`
 - **Common Components**: `src/components/common/`

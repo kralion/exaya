@@ -106,7 +106,7 @@ Use this as a checklist when creating file routes. Adjust file naming to your Ta
 
 - [x] Rewrite `package.json` — TanStack Start + Vite + Nitro; Bun.
 - [x] `vite.config.ts`, `src/router.tsx`, `src/routes/__root.tsx`, `src/routes/index.tsx`.
-- [x] `src/contexts/` — `MenuContext`, `MessageContext`, `notification`.
+- [x] UI state in `src/contexts/` — later replaced by the Zustand stores in `src/stores/`.
 - [x] Delete legacy Next app files (`src/pages/**`, `next.config.mjs`, etc.) per prior migration commit.
 
 ### Phase 1b — Client integration (2026-04) ✅
@@ -196,7 +196,7 @@ Prisma is **not** tied to Next.js. On TanStack Start, keep **`PrismaClient` serv
 4. **Tailwind:** v3 (existing config).
 5. **Repo layout:** Single package.
 6. **tRPC client:** `@trpc/react-query` + **`@tanstack/react-query` v4** (peer of tRPC v10).
-7. **Context paths:** Implementations in **`src/contexts/`**; compatibility barrels in **`src/context/`**.
+7. **State:** Zustand stores in **`src/stores/`**, replacing the React Context providers.
 8. **Auth:** **Supabase Auth** (not NextAuth / Auth.js on the server).
 
 ---
