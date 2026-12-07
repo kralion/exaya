@@ -87,7 +87,10 @@ export default function LandingLayout({ children }: { children: ReactNode }) {
           <div className={styles.navActions}>
             <ThemeButton />
 
-            <Link to={access} className={`${styles.navLink} ${styles.navLogin}`}>
+            <Link
+              to={access}
+              className={`${styles.navLink} ${styles.navLogin}`}
+            >
               {session ? "Panel" : "Ingresar"}
             </Link>
 

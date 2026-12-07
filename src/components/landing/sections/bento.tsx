@@ -75,8 +75,8 @@ export default function Bento() {
               <span className={styles.cardKicker}>Contabilidad</span>
               <h3 className={styles.cardTitle}>Cierre de caja sin cuadrar</h3>
               <p className={styles.cardText}>
-                Manifiestos, comprobantes y el resumen del día en el mismo
-                lugar donde se vendió.
+                Manifiestos, comprobantes y el resumen del día en el mismo lugar
+                donde se vendió.
               </p>
             </article>
           </div>

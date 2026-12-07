@@ -189,9 +189,7 @@
   background: transparent;
   color: var(--ink-soft);
   cursor: pointer;
-  transition:
-    border-color 200ms var(--ease),
-    color 200ms var(--ease);
+  transition: border-color 200ms var(--ease), color 200ms var(--ease);
 }
 
 .iconButton:hover {
@@ -378,11 +376,8 @@
   text-decoration: none;
   cursor: pointer;
   touch-action: manipulation;
-  transition:
-    background-color 220ms var(--ease),
-    border-color 220ms var(--ease),
-    color 220ms var(--ease),
-    transform 220ms var(--ease);
+  transition: background-color 220ms var(--ease), border-color 220ms var(--ease),
+    color 220ms var(--ease), transform 220ms var(--ease);
 }
 
 .btn:active {
@@ -542,11 +537,7 @@
 .heroLines {
   position: absolute;
   inset: 0;
-  background-image: linear-gradient(
-    to right,
-    var(--line) 1px,
-    transparent 1px
-  );
+  background-image: linear-gradient(to right, var(--line) 1px, transparent 1px);
   background-size: 25% 100%;
   opacity: 0.6;
   pointer-events: none;
@@ -810,9 +801,7 @@
   border: 1px solid var(--line);
   border-radius: 10px;
   background: var(--surface);
-  transition:
-    box-shadow 240ms var(--ease),
-    transform 240ms var(--ease);
+  transition: box-shadow 240ms var(--ease), transform 240ms var(--ease);
 }
 
 .card:hover {
@@ -978,9 +967,7 @@
   font-family: var(--mono);
   font-size: 13px;
   letter-spacing: 0.02em;
-  transition:
-    border-color 200ms var(--ease),
-    box-shadow 200ms var(--ease);
+  transition: border-color 200ms var(--ease), box-shadow 200ms var(--ease);
 }
 
 .input::placeholder {
@@ -1156,9 +1143,7 @@
   content: "";
   position: absolute;
   background: currentColor;
-  transition:
-    transform 240ms var(--ease),
-    opacity 240ms var(--ease);
+  transition: transform 240ms var(--ease), opacity 240ms var(--ease);
 }
 
 .marker::before {
@@ -1290,9 +1275,7 @@
 .reveal {
   opacity: 0;
   transform: translateY(14px);
-  transition:
-    opacity 700ms var(--ease),
-    transform 700ms var(--ease);
+  transition: opacity 700ms var(--ease), transform 700ms var(--ease);
   will-change: transform;
 }
 
