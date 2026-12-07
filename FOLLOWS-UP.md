@@ -135,6 +135,10 @@ Set the same variables as `.env` in the site's environment variables, then run
 - **Feature isolation:** `eslint.config.js` blocks a feature importing another
   feature and blocks deep imports into a feature's `components/` or `api/`. Import
   a feature through its `index.tsx` only. See `src/features/README.md`.
+- **Zustand:** global UI state lives in `src/stores/` (`menu`, `theme`, `message`,
+  `notification`, `supabase`), so no React Context remains in app code.
+  `src/contexts/` and `src/context/` are gone; `theme-store` owns `localStorage`
+  and the `dark` class.
 - **Shared table:** every feature table uses `src/components/common/data-table.tsx`
   for loading and empty states.
 - **Assistant:** the voice input lives in `src/features/asistente`, opened by a
