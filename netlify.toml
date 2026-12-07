@@ -1,6 +1,6 @@
 [build]
   command = "bun run build"
-  publish = "/opt/build/repo/dist/client"
+  publish = "dist/client"
 
 [build.environment]
   # Server-only secrets that legitimately exist in server bundles.
