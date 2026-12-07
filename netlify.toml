@@ -7,4 +7,6 @@
   # VITE_* vars are client-exposed and expected in the client bundle.
   # VITE_CLOUDINARY_CLOUD_NAME also appears in placeholder image URLs inside
   # prisma/schema.prisma and its migration SQL (public placeholder, not a secret).
-  SECRETS_SCAN_OMIT_KEYS = "CLOUDINARY_API_SECRET,API_RENIEC_TOKEN,API_RENIEC_URL,SUPABASE_SERVICE_ROLE_KEY,DATABASE_URL,SIGNUP_INVITE_CODE,VITE_CLOUDINARY_CLOUD_NAME"
+  # VITE_APP_URL and VITE_AUTH_URL = https://exaya.vercel.app; the latter's value
+  # appears hardcoded as og:url in src/routes/__root.tsx (public site URL, not a secret).
+  SECRETS_SCAN_OMIT_KEYS = "CLOUDINARY_API_SECRET,API_RENIEC_TOKEN,API_RENIEC_URL,SUPABASE_SERVICE_ROLE_KEY,DATABASE_URL,SIGNUP_INVITE_CODE,VITE_CLOUDINARY_CLOUD_NAME,VITE_APP_URL,VITE_AUTH_URL"
