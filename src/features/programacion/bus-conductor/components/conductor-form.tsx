@@ -1,7 +1,7 @@
 import type { z } from "zod";
 // eslint-disable-next-line @typescript-eslint/consistent-type-imports
 import { conductorSchema } from "@/schemas";
-import { useMessageContext } from "@/context/MessageContext";
+import { useMessageStore } from "@/stores/message-store";
 import { api, type AppTRPCClientError, type RouterOutputs } from "@/utils/api";
 import {
   Button,
@@ -34,7 +34,7 @@ export function ConductorForm({
 }: Props) {
   const [source, setSource] = useState<string>();
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
-  const { openMessage } = useMessageContext();
+  const openMessage = useMessageStore((state) => state.openMessage);
   const utils = api.useUtils();
   const handleCancel = () => {
     form.resetFields();

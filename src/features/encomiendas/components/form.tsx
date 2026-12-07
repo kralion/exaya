@@ -8,7 +8,7 @@ import {
   Switch,
   Typography,
 } from "antd";
-import { useMessageContext } from "@/context/MessageContext";
+import { useMessageStore } from "@/stores/message-store";
 // eslint-disable-next-line @typescript-eslint/consistent-type-imports
 import { encomiendaSchema } from "@/schemas";
 import dayjs, { type Dayjs } from "dayjs";
@@ -50,7 +50,7 @@ export function EncomiendasForm({
   } = api.shared.getViajesByDateFull.useQuery({
     date: dateQuery.format("YYYY-MM-DD"),
   });
-  const { openMessage } = useMessageContext();
+  const openMessage = useMessageStore((state) => state.openMessage);
   const [facturaUI, setFacturaUI] = useState(false);
 
   const {

@@ -1,4 +1,4 @@
-import { useMessageContext } from "@/context/MessageContext";
+import { useMessageStore } from "@/stores/message-store";
 import { api } from "@/utils/api";
 import { Trash2 } from "lucide-react";
 
@@ -31,7 +31,7 @@ export default function UsuariosTable({
     refetch,
   } = api.usuarios.getAllUsuarios.useQuery();
   const usuarioDeleteMutation = api.usuarios.deleteUser.useMutation();
-  const { openMessage } = useMessageContext();
+  const openMessage = useMessageStore((state) => state.openMessage);
   function capitalizeFirstLetter(string: string | undefined) {
     if (string === undefined) {
       return "";

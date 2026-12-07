@@ -17,7 +17,7 @@ This document describes migrating **Exaya** from the **T3 Stack** (Next.js 14 **
 | Auth            | **Supabase Auth** + **`@supabase/ssr`** (browser + server clients). Session for tRPC from **`getAppSession`** (`src/server/auth.ts`) via cookies + `getUser()`.                      |
 | tRPC browser    | **`@trpc/react-query`** + **`@tanstack/react-query` v4** (tRPC v10 peer) + `TrpcProvider` in `src/utils/trpc-provider.tsx` (`credentials: "include"`)                                |
 | tRPC server     | **`fetchRequestHandler`** on route **`/api/trpc`** (`src/routes/api/trpc.tsx`); context from **`Request` + `Headers`** (`src/server/api/trpc.ts`)                                    |
-| UI globals      | `src/routes/__root.tsx`: `SupabaseAuthProvider`, `ConfigProvider`, **`TrpcProvider`**, `MenuProvider`, `MessageProvider`, `Notification`, `ThemeToggle`                              |
+| UI globals      | `src/routes/__root.tsx`: `ConfigProvider`, **`TrpcProvider`**, `ThemeSync`, `MessageHolder`, `NotificationHolder`; state in Zustand stores (`src/stores/`), theme picker in the sidebar footer (`src/components/common/theme-toggle.tsx`) |
 | Styles          | Tailwind v3 + PostCSS                                                                                                                                                                |
 | Package manager | Bun                                                                                                                                                                                  |
 | Cloudinary      | Client upload via **`src/utils/cloudinary.ts`** (unsigned REST upload) + Ant Design **`Upload`**; preset **`ml_default`**, folder **`exaya`**; env **`VITE_CLOUDINARY_CLOUD_NAME`**. |
@@ -115,7 +115,7 @@ Follow-up work so **`tsc --noEmit`** passes and the app matches TanStack Router 
 
 | Item                            | Notes                                                                                                                                                                                          |
 | ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Context import path**         | Canonical implementations live in **`src/contexts/`**. Thin barrels **`src/context/MenuContext.tsx`** and **`src/context/MessageContext.tsx`** re-export for existing `@/context/...` imports. |
+| State (Zustand)                 | Global stores live in **`src/stores/`**: `menu-store`, `theme-store`, `message-store`, `notification-store`, `supabase-store`. No React Context remains in app code.                        |
 | **tRPC React client**           | **`src/utils/api.ts`**: `createTRPCReact<AppRouter>()`, exports `RouterInputs` / `RouterOutputs`, **`AppTRPCClientError`** (`TRPCClientErrorLike<AppRouter>`).                                 |
 | **React Query + tRPC provider** | **`src/utils/trpc-provider.tsx`**: `QueryClient`, `api.Provider`, `httpBatchLink` → **`/api/trpc`**, `superjson`, **`credentials: "include"`**. Wired in **`src/routes/__root.tsx`**.          |
 | **Root document head**          | TanStack Router **`HeadContent`** does not accept children. Meta and links moved to **`createRootRoute({ head: () => ({ meta, links }) })`**; `<HeadContent />` is self-closing.               |
@@ -130,7 +130,7 @@ Follow-up work so **`tsc --noEmit`** passes and the app matches TanStack Router 
 
 ### Phase 2 — Auth ✅
 
-- [x] **Supabase Auth** + `@supabase/ssr`; **`SupabaseAuthProvider`** in **`src/routes/__root.tsx`**.
+- [x] **Supabase Auth** + `@supabase/ssr`; browser client in **`src/stores/supabase-store.ts`** (`useSupabaseBrowser`).
 - [x] Replace **`useSession` / sign-out** with **`src/hooks/use-session.ts`** (tRPC **`auth.session`** + Supabase `signOut`).
 - [x] **Exit:** Login at **`/login`**; `protectedProcedure` receives **`id`, `rol`, `sedeId`, `nombres`, `apellidos`, `foto`** via **`AppSession`**.
 
@@ -212,14 +212,14 @@ Prisma is **not** tied to Next.js. On TanStack Start, keep **`PrismaClient` serv
 | Routes directory                   | `src/routes/`                                                       |
 | Login; app shell (dashboard, etc.) | `src/routes/login.tsx`, `src/routes/_app.tsx`, `src/routes/_app/**` |
 | tRPC HTTP route                    | `src/routes/api/trpc.tsx`                                           |
-| Supabase browser provider          | `src/contexts/SupabaseAuthContext.tsx`                              |
+| Supabase browser client            | `src/stores/supabase-store.ts`                                      |
 | Session hooks (replaces next-auth) | `src/hooks/use-session.ts`                                          |
 | Auth email helpers                 | `src/shared/auth/auth-email.ts`                                     |
 | Session types                      | `src/shared/auth/session.ts`                                        |
 | Server auth + `Usuario` resolution | `src/server/auth.ts`                                                |
 | Supabase server / admin clients    | `src/server/supabase/server-client.ts`, `admin-client.ts`           |
-| Contexts (source)                  | `src/contexts/`                                                     |
-| Context barrels (`@/context/*`)    | `src/context/`                                                      |
+| Zustand stores                     | `src/stores/`                                                       |
+| antd message / notification holder | `src/components/common/message-holder.tsx`, `notification-holder.tsx` |
 | tRPC React client                  | `src/utils/api.ts`                                                  |
 | tRPC + React Query provider        | `src/utils/trpc-provider.tsx`                                       |
 | Auth state → tRPC invalidation     | `src/utils/auth-state-sync.tsx`                                     |

@@ -107,6 +107,23 @@ export const signUpSchema = z.object({
   sedeId: z.string().min(1, "Selecciona una sede"),
 });
 
+// Perfil Schema (self-service profile update)
+export const perfilSchema = z.object({
+  nombres: z.string().trim().min(1, "Ingresa tus nombres"),
+  apellidos: z.string().trim().min(1, "Ingresa tus apellidos"),
+  telefono: z.string().regex(/^\d{9}$/, "El teléfono debe tener 9 dígitos"),
+  foto: z.string().optional(),
+});
+
+// Cambio de contraseña Schema
+export const cambiarPasswordSchema = z.object({
+  currentPassword: z.string().min(1, "Ingresa tu contraseña actual"),
+  newPassword: z
+    .string()
+    .min(8, "Mínimo 8 caracteres")
+    .max(72, "Máximo 72 caracteres"),
+});
+
 // Viaje Schema
 export const viajeSchema = z.object({
   estado: z.enum(["DISPONIBLE", "CANCELADO", "LLENO"]),

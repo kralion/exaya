@@ -1,5 +1,5 @@
 import TravelTicketPrint from "./travel-ticket";
-import { useMessageContext } from "@/context/MessageContext";
+import { useMessageStore } from "@/stores/message-store";
 import { api } from "@/utils/api";
 import {
   Button,
@@ -28,7 +28,7 @@ type BoletoEstado = "DISPONIBLE" | "RESERVADO" | "PAGADO";
 export const RegistrarPasajeModal = ({ viajeId }: { viajeId: string }) => {
   const [open, setOpen] = useState(false);
   const [print, setPrint] = useState(false);
-  const { openMessage } = useMessageContext();
+  const openMessage = useMessageStore((state) => state.openMessage);
   const [pasajeroDNI, setPasajeroDNI] = useState("");
   const [openRegister, setOpenRegister] = useState(false);
   const [form] = Form.useForm();

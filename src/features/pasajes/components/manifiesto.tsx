@@ -1,4 +1,4 @@
-import { useMessageContext } from "@/context/MessageContext";
+import { useMessageStore } from "@/stores/message-store";
 import { api } from "@/utils/api";
 import {
   Avatar,
@@ -41,7 +41,7 @@ type TPasajero = {
 };
 export function Manifiesto({ viajeId }: { viajeId: string }) {
   const [open, setOpen] = useState(false);
-  const { openMessage } = useMessageContext();
+  const openMessage = useMessageStore((state) => state.openMessage);
   const { data: conductores, isLoading } =
     api.pasajes.getConductoresByViajeId.useQuery(
       {

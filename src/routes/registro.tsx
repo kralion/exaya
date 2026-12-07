@@ -7,7 +7,7 @@ import {
 import { Button, Form, Input, message, Select, Typography } from "antd";
 import { useState } from "react";
 
-import { useSupabaseBrowser } from "@/contexts/SupabaseAuthContext";
+import { useSupabaseBrowser } from "@/stores/supabase-store";
 import { useSession } from "@/hooks/use-session";
 import { usernameToAuthEmail } from "@/shared/auth/auth-email";
 import { api } from "@/utils/api";

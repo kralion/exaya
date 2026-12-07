@@ -1,4 +1,4 @@
-import { useMessageContext } from "@/context/MessageContext";
+import { useMessageStore } from "@/stores/message-store";
 import { api, type AppTRPCClientError, type RouterOutputs } from "@/utils/api";
 import {
   Button,
@@ -69,7 +69,7 @@ export function UsuarioForm({
   setIsModalOpen,
   isModalOpen,
 }: Props) {
-  const { openMessage } = useMessageContext();
+  const openMessage = useMessageStore((state) => state.openMessage);
   const [usuarioDni, setUsuarioDni] = useState("");
   const [source, setSource] = useState<string>();
   const [uploadingPhoto, setUploadingPhoto] = useState(false);

@@ -1,4 +1,4 @@
-import { useMessageContext } from "@/context/MessageContext";
+import { useMessageStore } from "@/stores/message-store";
 // eslint-disable-next-line @typescript-eslint/consistent-type-imports
 import { viajeSchema } from "@/schemas";
 import { api } from "@/utils/api";
@@ -43,7 +43,7 @@ export function ViajesForm({
     },
     { enabled: !!idToEdit }
   );
-  const { openMessage } = useMessageContext();
+  const openMessage = useMessageStore((state) => state.openMessage);
   const updateViajeMutation = api.viajes.updateViajeById.useMutation();
 
   function handleEditViaje(values: z.infer<typeof viajeSchema>) {

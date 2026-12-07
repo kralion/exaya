@@ -1,4 +1,4 @@
-import { useMessageContext } from "@/context/MessageContext";
+import { useMessageStore } from "@/stores/message-store";
 import { api, type AppTRPCClientError, type RouterOutputs } from "@/utils/api";
 import { Button, Form, Input, Modal, Space, Typography, Upload } from "antd";
 import type { UploadProps } from "antd";
@@ -17,7 +17,7 @@ const { Title } = Typography;
 export function BusForm({ activator }: Props) {
   const [form] = Form.useForm();
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const { openMessage } = useMessageContext();
+  const openMessage = useMessageStore((state) => state.openMessage);
   const utils = api.useUtils();
   const [source, setSource] = useState<string>();
   const [uploadingPhoto, setUploadingPhoto] = useState(false);

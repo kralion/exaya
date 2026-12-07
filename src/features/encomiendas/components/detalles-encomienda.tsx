@@ -1,5 +1,5 @@
 import ParcelTicketPrint from "./parcel-ticket";
-import { useMessageContext } from "@/context/MessageContext";
+import { useMessageStore } from "@/stores/message-store";
 import { api } from "@/utils/api";
 import { Button, Modal, Popconfirm, Tag } from "antd";
 import { useRef, useState } from "react";
@@ -13,7 +13,7 @@ type Props = {
 
 export default function EncomiendaDetails({ id, modalActivator }: Props) {
   const [open, setOpen] = useState(false);
-  const { openMessage } = useMessageContext();
+  const openMessage = useMessageStore((state) => state.openMessage);
   const { mutate: statusMutation } =
     api.encomiendas.updateEncomiendaStatus.useMutation();
   const { data: encomienda } = api.encomiendas.getEncomiendaById.useQuery(

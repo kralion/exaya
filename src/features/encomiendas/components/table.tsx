@@ -4,7 +4,7 @@ import { DataTable } from "@/components/common/data-table";
 import { api } from "@/utils/api";
 import EncomiendaDetails from "./detalles-encomienda";
 import type { ColumnsType } from "antd/es/table";
-import { useMessageContext } from "@/context/MessageContext";
+import { useMessageStore } from "@/stores/message-store";
 import { Trash2, Edit } from "lucide-react";
 import { useSession } from "@/hooks/use-session";
 import type { AnyObject } from "antd/es/_util/type";
@@ -21,7 +21,7 @@ export function EncomiendasTable({
     refetch,
     isLoading,
   } = api.encomiendas.getAllEncomiendas.useQuery();
-  const { openMessage } = useMessageContext();
+  const openMessage = useMessageStore((state) => state.openMessage);
   const { data: session } = useSession();
   const { mutateAsync: decreaseBoletoCounter } =
     api.sedes.decreaseContadorBoletosBySedeId.useMutation();

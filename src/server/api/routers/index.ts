@@ -9,4 +9,5 @@ export { usuariosRouter } from "@/features/administracion/api/usuarios";
 export { encomiendasRouter } from "@/features/encomiendas/api/encomiendas";
 export { pasajesRouter } from "@/features/pasajes/api/pasajes";
 export { sedesRouter } from "./sedes";
+export { perfilRouter } from "@/features/perfil/api/perfil";
 export { sharedRouter } from "./shared";

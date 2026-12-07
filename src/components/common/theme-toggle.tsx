@@ -1,42 +1,28 @@
-import { FloatButton } from "antd";
-import { useEffect } from "react";
-import { Palette, Moon, Sun } from "lucide-react";
+import { useThemeStore, type AppTheme } from "@/stores/theme-store";
+import { Segmented } from "antd";
+import { Moon, Sun } from "lucide-react";
 
-export default function ThemeToggle({
-  setTheme,
-}: {
-  setTheme: (theme: string) => void;
-}) {
-  useEffect(() => {
-    const savedTheme = localStorage.getItem("theme");
-    if (savedTheme) {
-      setTheme(savedTheme);
-      document.documentElement.classList.toggle(savedTheme);
-    }
-  }, []);
+/** Theme picker shown in the sidebar footer. */
+export default function ThemeToggle() {
+  const theme = useThemeStore((state) => state.theme);
+  const setTheme = useThemeStore((state) => state.setTheme);
+
   return (
-    <FloatButton.Group
-      trigger="hover"
-      className="hidden w-fit lg:block"
-      style={{ left: 7, bottom: 7 }}
-      icon={<Palette />}
-    >
-      <FloatButton
-        onClick={() => {
-          setTheme("dark");
-          localStorage.setItem("theme", "dark");
-          document.documentElement.classList.toggle("dark");
-        }}
-        icon={<Moon aria-label="Modo Oscuro" />}
-      />
-      <FloatButton
-        onClick={() => {
-          setTheme("defaultAlgorithm");
-          localStorage.setItem("theme", "defaultAlgorithm");
-          document.documentElement.classList.remove("dark");
-        }}
-        icon={<Sun />}
-      />
-    </FloatButton.Group>
+    <Segmented
+      block
+      size="small"
+      value={theme}
+      onChange={(value) => setTheme(value as AppTheme)}
+      options={[
+        {
+          value: "defaultAlgorithm",
+          label: <Sun size={16} aria-label="Modo claro" />,
+        },
+        {
+          value: "dark",
+          label: <Moon size={16} aria-label="Modo oscuro" />,
+        },
+      ]}
+    />
   );
 }

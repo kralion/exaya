@@ -1,4 +1,4 @@
-import { useMessageContext } from "@/context/MessageContext";
+import { useMessageStore } from "@/stores/message-store";
 import { api } from "@/utils/api";
 import { Button, Popconfirm, Space, Tag, Tooltip } from "antd";
 import { DataTable } from "@/components/common/data-table";
@@ -16,7 +16,7 @@ export function ProgramacionTable({
   } = api.viajes.getAllViajes.useQuery();
   const { mutate: deleteViajeMutation } =
     api.viajes.deleteViajeById.useMutation();
-  const { openMessage } = useMessageContext();
+  const openMessage = useMessageStore((state) => state.openMessage);
 
   const handleDeleteViaje = (id: string) => {
     deleteViajeMutation(

@@ -1,8 +1,7 @@
-import { SupabaseAuthProvider } from "@/contexts/SupabaseAuthContext";
-import { MenuProvider } from "@/contexts/MenuContext";
-import { MessageProvider } from "@/contexts/MessageContext";
-import Notification from "@/contexts/notification";
-import ThemeToggle from "@/components/common/theme-toggle";
+import { MessageHolder } from "@/components/common/message-holder";
+import { NotificationHolder } from "@/components/common/notification-holder";
+import { useThemeStore } from "@/stores/theme-store";
+import { ThemeSync } from "@/utils/theme-sync";
 import EmptyCustomized from "@/components/common/empty";
 import { TrpcProvider } from "@/utils/trpc-provider";
 import "../styles/globals.css";
@@ -16,7 +15,7 @@ import { ConfigProvider, theme } from "antd";
 import locale from "antd/locale/es_ES";
 import dayjs from "dayjs";
 import "dayjs/locale/es";
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 dayjs.locale("es");
 
 function RootDocument({ children }: { children: ReactNode }) {
@@ -36,41 +35,36 @@ function RootDocument({ children }: { children: ReactNode }) {
 }
 
 function RootLayout({ children }: { children: ReactNode }) {
+  return <ThemedRoot>{children}</ThemedRoot>;
+}
+
+function ThemedRoot({ children }: { children: ReactNode }) {
   const { defaultAlgorithm, darkAlgorithm } = theme;
-  const [theming, setTheming] = useState("defaultAlgorithm");
+  const theming = useThemeStore((state) => state.theme);
 
   return (
-    <>
-      <ConfigProvider
-        locale={locale}
-        renderEmpty={() => <EmptyCustomized />}
-        theme={{
-          components: {
-            Slider: {
-              handleColor: "#d9d9d9",
-              handleActiveColor: "#8c8c8c",
-              handleSizeHover: 10,
-            },
+    <ConfigProvider
+      locale={locale}
+      renderEmpty={() => <EmptyCustomized />}
+      theme={{
+        components: {
+          Slider: {
+            handleColor: "#d9d9d9",
+            handleActiveColor: "#8c8c8c",
+            handleSizeHover: 10,
           },
-          token: {
-            colorPrimary: "#FAAD14",
-          },
-          algorithm: theming === "dark" ? darkAlgorithm : defaultAlgorithm,
-        }}
-      >
-        <SupabaseAuthProvider>
-          <TrpcProvider>
-            <MenuProvider>
-              <MessageProvider>
-                <Notification />
-                <ThemeToggle setTheme={setTheming} />
-                {children}
-              </MessageProvider>
-            </MenuProvider>
-          </TrpcProvider>
-        </SupabaseAuthProvider>
-      </ConfigProvider>
-    </>
+        },
+        token: {
+          colorPrimary: "#FAAD14",
+        },
+        algorithm: theming === "dark" ? darkAlgorithm : defaultAlgorithm,
+      }}
+    >
+      <ThemeSync />
+      <MessageHolder />
+      <NotificationHolder />
+      <TrpcProvider>{children}</TrpcProvider>
+    </ConfigProvider>
   );
 }
 

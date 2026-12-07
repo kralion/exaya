@@ -9,7 +9,7 @@ import { Lock, User } from "lucide-react";
 import { useState } from "react";
 
 import loginBus from "@/assets/images/login-bus.jpg";
-import { useSupabaseBrowser } from "@/contexts/SupabaseAuthContext";
+import { useSupabaseBrowser } from "@/stores/supabase-store";
 import { useSession } from "@/hooks/use-session";
 import { usernameToAuthEmail } from "@/shared/auth/auth-email";
 import { api } from "@/utils/api";

@@ -18,7 +18,7 @@ import type { z } from "zod";
 // eslint-disable-next-line @typescript-eslint/consistent-type-imports
 import { boletoSchema } from "@/schemas";
 import { createWhatsappMessage } from "@/utils/whatsapp";
-import { useMessageContext } from "@/context/MessageContext";
+import { useMessageStore } from "@/stores/message-store";
 const { Title, Text } = Typography;
 
 export const ComprarPasajeModal = ({ viajeId }: { viajeId: string }) => {
@@ -26,7 +26,7 @@ export const ComprarPasajeModal = ({ viajeId }: { viajeId: string }) => {
   const [messageApi, contextHolder] = message.useMessage();
   const [pasajeroDNI, setPasajeroDNI] = useState("");
   const [openRegister, setOpenRegister] = useState(false);
-  const { openMessage } = useMessageContext();
+  const openMessage = useMessageStore((state) => state.openMessage);
   const [form] = Form.useForm();
   const [selectedSeat, setSelectedSeat] = useState(1);
   const { data: viaje } = api.shared.getViajeById.useQuery(

@@ -1,4 +1,4 @@
-import { useSupabaseBrowser } from "@/contexts/SupabaseAuthContext";
+import { useSupabaseBrowser } from "@/stores/supabase-store";
 import { api } from "@/utils/api";
 
 /** Replaces `next-auth/react` `useSession` for Supabase-backed sessions. */

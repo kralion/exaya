@@ -1,12 +1,14 @@
 import AppHeader from "@/components/common/appheader";
-import { SelectedContext } from "@/context/MenuContext";
+import ThemeToggle from "@/components/common/theme-toggle";
+import { useMenuStore } from "@/stores/menu-store";
 import { api } from "@/utils/api";
 import type { MenuProps } from "antd";
 import { Button, FloatButton, Layout, Menu, theme, Typography } from "antd";
 import { useSignOut, useSession } from "@/hooks/use-session";
 import { useNavigate, useRouterState } from "@tanstack/react-router";
-import React, { useContext, useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { AsistenteFab, AsistenteSheet } from "@/features/asistente";
+import { PerfilDrawer } from "@/features/perfil";
 import { AccountingIcon } from "../ui/icons/accounting-icons";
 import { ChartIcon } from "../ui/icons/chart-icon";
 import { HomeIcon } from "../ui/icons/home-icon";
@@ -15,7 +17,7 @@ import { LuggageIcon } from "../ui/icons/luggage-icon";
 import { PlannerIcon } from "../ui/icons/planner-icon";
 import { SupportIcon } from "../ui/icons/support-icon";
 import { TicketIcon } from "../ui/icons/ticker-icon";
-import { ArrowUp } from "lucide-react";
+import { ArrowUp, User } from "lucide-react";
 const { Header, Footer, Sider, Content } = Layout;
 const { Text } = Typography;
 
@@ -54,11 +56,13 @@ const items: MenuItem[] = [
 ];
 
 export default function AppLayout({ children }: LayoutProps) {
-  const { selectedKey, setSelectedKey } = useContext(SelectedContext);
+  const selectedKey = useMenuStore((state) => state.selectedKey);
+  const setSelectedKey = useMenuStore((state) => state.setSelectedKey);
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const { data: session } = useSession();
   const [asistenteOpen, setAsistenteOpen] = useState(false);
+  const [perfilOpen, setPerfilOpen] = useState(false);
 
   useEffect(() => {
     if (pathname.startsWith("/viaje/")) {
@@ -91,7 +95,7 @@ export default function AppLayout({ children }: LayoutProps) {
         }}
         collapsedWidth="0"
       >
-        <AppHeader />
+        <AppHeader onOpenPerfil={() => setPerfilOpen(true)} />
         <Menu
           mode="inline"
           selectable={true}
@@ -109,7 +113,16 @@ export default function AppLayout({ children }: LayoutProps) {
             void navigate({ to: `/${String(item.key)}` });
           }}
         />
-        <div className=" px-2 pb-2">
+        <div className="space-y-1 px-2 pb-2">
+          <ThemeToggle />
+          <Button
+            type="text"
+            className="flex h-10 w-full items-center justify-start gap-2 rounded-lg pl-5 text-left"
+            onClick={() => setPerfilOpen(true)}
+          >
+            <User size={16} />
+            Mi perfil
+          </Button>
           <Button
             type="text"
             className=" flex h-10 w-full items-center justify-start gap-2 rounded-b-xl rounded-t-lg pl-5   text-left"
@@ -153,6 +166,10 @@ export default function AppLayout({ children }: LayoutProps) {
         <AsistenteSheet
           open={asistenteOpen}
           onClose={() => setAsistenteOpen(false)}
+        />
+        <PerfilDrawer
+          open={perfilOpen}
+          onClose={() => setPerfilOpen(false)}
         />
 
         <Footer className="my-2 bg-transparent text-center text-sm text-zinc-400">
