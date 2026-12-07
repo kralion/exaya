@@ -1,8 +1,9 @@
 import {
   createFileRoute,
   Link,
-  Navigate,
+  redirect,
   useNavigate,
+  useRouter,
 } from "@tanstack/react-router";
 import {
   Button,
@@ -19,31 +20,26 @@ import { Lock, User } from "lucide-react";
 import { useState } from "react";
 
 import { useSupabaseBrowser } from "@/stores/supabase-store";
-import { useSession } from "@/hooks/use-session";
 import { usernameToAuthEmail } from "@/shared/auth/auth-email";
-import { api } from "@/utils/api";
 
 /** Foto de Pexels (licencia libre). */
 const loginImage =
   "https://images.pexels.com/photos/1426516/pexels-photo-1426516.jpeg?auto=compress&cs=tinysrgb&w=1200";
 
 export const Route = createFileRoute("/login")({
+  beforeLoad: ({ context }) => {
+    if (context.session) {
+      throw redirect({ to: "/" });
+    }
+  },
   component: LoginPage,
 });
 
 function LoginPage() {
   const navigate = useNavigate();
+  const router = useRouter();
   const supabase = useSupabaseBrowser();
-  const utils = api.useUtils();
-  const { status } = useSession();
   const [loading, setLoading] = useState(false);
-
-  if (status === "loading") {
-    return null;
-  }
-  if (status === "authenticated") {
-    return <Navigate to="/dashboard" />;
-  }
 
   const onFinish = async (values: { username: string; password: string }) => {
     setLoading(true);
@@ -51,13 +47,14 @@ function LoginPage() {
       email: usernameToAuthEmail(values.username),
       password: values.password,
     });
-    setLoading(false);
     if (error) {
+      setLoading(false);
       void message.error(error.message);
       return;
     }
-    await utils.auth.session.invalidate();
-    await navigate({ to: "/dashboard" });
+    // Re-resolve the server session in the route context, then land on "/".
+    await router.invalidate();
+    await navigate({ to: "/" });
   };
 
   return (

@@ -4,6 +4,7 @@ import { useThemeStore } from "@/stores/theme-store";
 import { ThemeSync } from "@/utils/theme-sync";
 import EmptyCustomized from "@/components/common/empty";
 import { TrpcProvider } from "@/utils/trpc-provider";
+import { fetchSession } from "@/server/fns/auth";
 import "../styles/globals.css";
 import {
   Outlet,
@@ -85,6 +86,9 @@ function NotFound() {
 }
 
 export const Route = createRootRoute({
+  // Session is resolved on the server for the first render and reused by client
+  // navigations, so guards never flash an empty shell.
+  beforeLoad: async () => ({ session: await fetchSession() }),
   head: () => ({
     meta: [
       {

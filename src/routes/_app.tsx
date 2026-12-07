@@ -1,17 +1,21 @@
 import AppLayout from "@/components/common/layout";
-import { RequireAuth } from "@/shared/auth/require-auth";
-import { createFileRoute, Outlet } from "@tanstack/react-router";
+import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/_app")({
+  beforeLoad: ({ context }) => {
+    if (!context.session) {
+      throw redirect({ to: "/login" });
+    }
+
+    return { session: context.session };
+  },
   component: AppShellLayout,
 });
 
 function AppShellLayout() {
   return (
-    <RequireAuth>
-      <AppLayout>
-        <Outlet />
-      </AppLayout>
-    </RequireAuth>
+    <AppLayout>
+      <Outlet />
+    </AppLayout>
   );
 }

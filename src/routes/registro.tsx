@@ -1,18 +1,23 @@
 import {
   createFileRoute,
   Link,
-  Navigate,
+  redirect,
   useNavigate,
+  useRouter,
 } from "@tanstack/react-router";
 import { Button, Form, Input, message, Select, Typography } from "antd";
 import { useState } from "react";
 
 import { useSupabaseBrowser } from "@/stores/supabase-store";
-import { useSession } from "@/hooks/use-session";
 import { usernameToAuthEmail } from "@/shared/auth/auth-email";
 import { api } from "@/utils/api";
 
 export const Route = createFileRoute("/registro")({
+  beforeLoad: ({ context }) => {
+    if (context.session) {
+      throw redirect({ to: "/" });
+    }
+  },
   component: RegisterPage,
 });
 
@@ -30,19 +35,11 @@ type RegisterValues = {
 
 function RegisterPage() {
   const navigate = useNavigate();
+  const router = useRouter();
   const supabase = useSupabaseBrowser();
-  const utils = api.useUtils();
-  const { status } = useSession();
   const sedes = api.sedes.getAllSedes.useQuery();
   const signUp = api.auth.signUp.useMutation();
   const [loading, setLoading] = useState(false);
-
-  if (status === "loading") {
-    return null;
-  }
-  if (status === "authenticated") {
-    return <Navigate to="/dashboard" />;
-  }
 
   const onFinish = async (values: RegisterValues) => {
     setLoading(true);
@@ -67,7 +64,7 @@ function RegisterPage() {
         return;
       }
 
-      await utils.auth.session.invalidate();
+      await router.invalidate();
       await navigate({ to: "/dashboard" });
     } catch (error) {
       void message.error(

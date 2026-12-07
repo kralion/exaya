@@ -19,7 +19,7 @@ import { PlannerIcon } from "../ui/icons/planner-icon";
 import { SupportIcon } from "../ui/icons/support-icon";
 import { TicketIcon } from "../ui/icons/ticker-icon";
 import { ArrowUp, User } from "lucide-react";
-const { Header, Footer, Sider, Content } = Layout;
+const { Header, Sider, Content } = Layout;
 const { Text } = Typography;
 
 interface LayoutProps {
@@ -115,7 +115,6 @@ export default function AppLayout({ children }: LayoutProps) {
           }}
         />
         <div className="space-y-1 px-2 pb-2">
-          <ThemeToggle />
           <Button
             type="text"
             className="flex h-10 w-full items-center justify-start gap-2 rounded-lg pl-5 text-left"
@@ -142,11 +141,14 @@ export default function AppLayout({ children }: LayoutProps) {
             background: colorBgContainer,
           }}
         >
-          <div className="flex w-full items-center  justify-between">
+          <div className="flex w-full items-center justify-between">
             <h3 className="text-xl font-bold text-primary">Expreso Ayacucho</h3>
-            <Text type="secondary" className="text-sm">
-              Agencia, {data?.response?.agencia}
-            </Text>
+            <div className="flex items-center gap-2">
+              <Text type="secondary" className="text-sm">
+                Agencia, {data?.response?.agencia}
+              </Text>
+              <ThemeToggle />
+            </div>
           </div>
         </Header>
 
@@ -168,10 +170,6 @@ export default function AppLayout({ children }: LayoutProps) {
           onClose={() => setAsistenteOpen(false)}
         />
         <PerfilDrawer open={perfilOpen} onClose={() => setPerfilOpen(false)} />
-
-        <Footer className="my-2 bg-transparent text-center text-sm text-zinc-400">
-          © 2024 Exaya Inc. Todos los derechos reservados.
-        </Footer>
       </Layout>
     </Layout>
   );

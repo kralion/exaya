@@ -1,5 +1,11 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { httpBatchLink, loggerLink } from "@trpc/client";
+import {
+  MutationCache,
+  QueryCache,
+  QueryClient,
+  QueryClientProvider,
+} from "@tanstack/react-query";
+import { TRPCClientError, httpBatchLink, loggerLink } from "@trpc/client";
+import { useRouter } from "@tanstack/react-router";
 import superjson from "superjson";
 import { useState, type ReactNode } from "react";
 
@@ -17,13 +23,37 @@ const getBaseUrl = () => {
 };
 
 export function TrpcProvider({ children }: { children: ReactNode }) {
+  const router = useRouter();
+
   const [queryClient] = useState(
-    () =>
-      new QueryClient({
+    () => {
+      // An expired or revoked session surfaces as UNAUTHORIZED on any call. Let
+      // the router re-resolve the session so the route guards bounce to /login
+      // instead of leaving a broken screen behind.
+      const onAuthError = (error: unknown) => {
+        const code =
+          error instanceof TRPCClientError
+            ? (error.data as { code?: string } | null | undefined)?.code
+            : undefined;
+
+        if (code === "UNAUTHORIZED") {
+          void router.invalidate();
+        }
+      };
+
+      return new QueryClient({
+        queryCache: new QueryCache({ onError: onAuthError }),
+        mutationCache: new MutationCache({ onError: onAuthError }),
         defaultOptions: {
-          queries: { staleTime: 60 * 1000 },
+          queries: {
+            staleTime: 60 * 1000,
+            // Session freshness comes from AuthStateSync; refetching every
+            // query on tab focus made returning to the tab feel like a reload.
+            refetchOnWindowFocus: false,
+          },
         },
-      })
+      });
+    }
   );
   const [trpcClient] = useState(() =>
     api.createClient({

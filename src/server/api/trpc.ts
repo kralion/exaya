@@ -61,3 +61,20 @@ const enforceUserIsAuthed = t.middleware(({ ctx, next }) => {
 });
 
 export const protectedProcedure = t.procedure.use(enforceUserIsAuthed);
+
+const enforceUserIsAdmin = t.middleware(({ ctx, next }) => {
+  if (!ctx.session?.user || ctx.session.user.rol !== "ADMIN") {
+    throw new TRPCError({
+      code: "FORBIDDEN",
+      message: "Requiere rol de administrador",
+    });
+  }
+  return next({
+    ctx: {
+      session: { ...ctx.session, user: ctx.session.user },
+    },
+  });
+});
+
+/** Authed + role check, for the procedures only the admin screens consume. */
+export const adminProcedure = protectedProcedure.use(enforceUserIsAdmin);

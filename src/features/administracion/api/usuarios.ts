@@ -1,6 +1,6 @@
 import { usuarioSchema } from "@/schemas";
 import { createSupabaseAdminClient } from "@/server/supabase/admin-client";
-import { createTRPCRouter, protectedProcedure } from "@/server/api/trpc";
+import { adminProcedure, createTRPCRouter } from "@/server/api/trpc";
 import { usernameToAuthEmail } from "@/shared/auth/auth-email";
 import { hashSync } from "bcrypt";
 import { z } from "zod";
@@ -10,14 +10,14 @@ import { TRPCError } from "@trpc/server";
 const PLACEHOLDER_PASSWORD_HASH = hashSync("supabase-auth-only", 10);
 
 export const usuariosRouter = createTRPCRouter({
-  getAllUsuarios: protectedProcedure.query(({ ctx }) => {
+  getAllUsuarios: adminProcedure.query(({ ctx }) => {
     const usuarios = ctx.prisma.usuario.findMany({
       include: { sede: true },
       omit: { password: true },
     });
     return usuarios;
   }),
-  getUsuarioById: protectedProcedure
+  getUsuarioById: adminProcedure
     .input(z.object({ id: z.string() }))
     .query(async ({ input, ctx }) => {
       try {
@@ -38,7 +38,7 @@ export const usuariosRouter = createTRPCRouter({
       }
     }),
 
-  createUser: protectedProcedure
+  createUser: adminProcedure
     .input(usuarioSchema)
     .mutation(async ({ input, ctx }) => {
       const admin = createSupabaseAdminClient();
@@ -87,7 +87,7 @@ export const usuariosRouter = createTRPCRouter({
       }
     }),
 
-  disableUser: protectedProcedure
+  disableUser: adminProcedure
     .input(z.object({ id: z.string() }))
     .mutation(async ({ input, ctx }) => {
       const admin = createSupabaseAdminClient();
@@ -151,7 +151,7 @@ export const usuariosRouter = createTRPCRouter({
       };
     }),
 
-  deleteUser: protectedProcedure
+  deleteUser: adminProcedure
     .input(
       z.object({
         id: z.string(),
@@ -228,7 +228,7 @@ export const usuariosRouter = createTRPCRouter({
       };
     }),
 
-  updateUser: protectedProcedure
+  updateUser: adminProcedure
     .input(usuarioSchema.extend({ id: z.string() }))
     .mutation(async ({ input, ctx }) => {
       const admin = createSupabaseAdminClient();
