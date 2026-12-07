@@ -31,11 +31,11 @@ jobs:
         continue-on-error: true
         run: bun run typecheck
 
-      - name: Format and lint
+      - name: Lint fixes, then format
         continue-on-error: true
         run: |
-          bun run format
           bun run lint:fix
+          bun run format
 
       - name: Commit and push
         run: |

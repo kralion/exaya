@@ -128,7 +128,6 @@ export default function AppLayout({ children }: LayoutProps) {
             type="text"
             className=" flex h-10 w-full items-center justify-start gap-2 rounded-b-xl rounded-t-lg pl-5   text-left"
             danger
-             
             onClick={handleSignOut}
           >
             <LogoutIcon />
