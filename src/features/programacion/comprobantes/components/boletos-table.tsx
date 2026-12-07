@@ -85,11 +85,7 @@ export default function BoletosTable() {
           />
         </Tooltip> */}
       </div>
-      <DataTable
-        columns={columns}
-        loading={isLoading}
-        dataSource={boletos}
-      />
+      <DataTable columns={columns} loading={isLoading} dataSource={boletos} />
     </div>
   );
 }

@@ -102,11 +102,7 @@ export default function FacturasTable() {
         <Title level={5}>Facturas Recientes</Title>
       </div>
 
-      <DataTable
-        columns={columns}
-        loading={isLoading}
-        dataSource={facturas}
-      />
+      <DataTable columns={columns} loading={isLoading} dataSource={facturas} />
     </div>
   );
 }

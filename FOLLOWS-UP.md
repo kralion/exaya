@@ -47,17 +47,17 @@ cp .env.example .env
 
 Fill in `.env` (it is gitignored):
 
-| Variable                    | Notes                                                             |
-| --------------------------- | ----------------------------------------------------------------- |
-| `DATABASE_URL`              | Postgres URL. Used by the runtime client **and** by migrations.    |
-| `DIRECT_URL`                | Session pooler (port 5432). Needed for migrations through a pooler. |
-| `VITE_SUPABASE_URL`         | Supabase project URL.                                             |
-| `VITE_SUPABASE_ANON_KEY`     | Supabase anon key.                                                |
-| `SUPABASE_SERVICE_ROLE_KEY`  | Supabase service role key. Server only.                            |
-| `API_RENIEC_URL`             | DNI lookup endpoint.                                              |
-| `API_RENIEC_TOKEN`           | DNI lookup token.                                                 |
-| `VITE_CLOUDINARY_CLOUD_NAME` | Cloudinary cloud name.                                            |
-| `SIGNUP_INVITE_CODE`         | Code required by the registration form.                            |
+| Variable                     | Notes                                                               |
+| ---------------------------- | ------------------------------------------------------------------- |
+| `DATABASE_URL`               | Postgres URL. Used by the runtime client **and** by migrations.     |
+| `DIRECT_URL`                 | Session pooler (port 5432). Needed for migrations through a pooler. |
+| `VITE_SUPABASE_URL`          | Supabase project URL.                                               |
+| `VITE_SUPABASE_ANON_KEY`     | Supabase anon key.                                                  |
+| `SUPABASE_SERVICE_ROLE_KEY`  | Supabase service role key. Server only.                             |
+| `API_RENIEC_URL`             | DNI lookup endpoint.                                                |
+| `API_RENIEC_TOKEN`           | DNI lookup token.                                                   |
+| `VITE_CLOUDINARY_CLOUD_NAME` | Cloudinary cloud name.                                              |
+| `SIGNUP_INVITE_CODE`         | Code required by the registration form.                             |
 
 Both connection strings come from Supabase > Project Settings > Database:
 
