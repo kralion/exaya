@@ -1,35 +1,41 @@
 import { useMessageStore } from "@/stores/message-store";
 import { api } from "@/utils/api";
-import { Trash2 } from "lucide-react";
+import { Trash2, PlusCircle, Edit } from "lucide-react";
 
-import {
-  Alert,
-  Avatar,
-  Button,
-  Popconfirm,
-  Space,
-  Tag,
-  Typography,
-} from "antd";
+import { Alert, Avatar, Button, Space, Tag, Typography } from "antd";
 import { Link } from "@tanstack/react-router";
 import { DataTable } from "@/components/common/data-table";
+import { TableToolbar } from "@/components/common/table-toolbar";
+import { confirmDelete } from "@/components/common/confirm-delete";
+import { useState } from "react";
+import { UsuarioForm } from "./usuario-form";
 
 import type { ColumnsType } from "antd/es/table";
-import { Edit } from "lucide-react";
 const { Text } = Typography;
 export default function UsuariosTable({
+  usuarioIdToEdit,
+  isModalOpen,
   setUsuarioIdToEdit,
   setIsModalOpen,
 }: {
+  usuarioIdToEdit: string;
+  isModalOpen: boolean;
   setUsuarioIdToEdit: (id: string) => void;
   setIsModalOpen: (value: boolean) => void;
 }) {
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+  const [search, setSearch] = useState("");
   const {
-    data: usuarios,
+    data: usuariosPage,
     isLoading,
     isError,
     refetch,
-  } = api.usuarios.getAllUsuarios.useQuery();
+  } = api.usuarios.getAllUsuarios.useQuery({
+    page,
+    pageSize,
+    search: search || undefined,
+  });
   const usuarioDeleteMutation = api.usuarios.deleteUser.useMutation();
   const openMessage = useMessageStore((state) => state.openMessage);
   function capitalizeFirstLetter(string: string | undefined) {
@@ -148,22 +154,18 @@ export default function UsuariosTable({
               title="Editar"
               icon={<Edit />}
             />
-            <Popconfirm
-              okButtonProps={{
-                danger: true,
-              }}
-              title="Estás segur@ de eliminar este usuario?"
-              okText="Sí"
-              cancelText="No"
-              onConfirm={() => handleDeleteUser(record.id)}
-            >
-              <Button
-                type="primary"
-                danger
-                title="Eliminar"
-                icon={<Trash2 />}
-              />
-            </Popconfirm>
+            <Button
+              type="primary"
+              danger
+              title="Eliminar"
+              icon={<Trash2 />}
+              onClick={() =>
+                confirmDelete({
+                  title: "Estás segur@ de eliminar este usuario?",
+                  onOk: () => handleDeleteUser(record.id),
+                })
+              }
+            />
           </Space>
         );
       },
@@ -190,7 +192,45 @@ export default function UsuariosTable({
           showIcon
         />
       )}
-      <DataTable columns={columns} dataSource={usuarios} loading={isLoading} />
+      <TableToolbar
+        searchPlaceholder="Buscar por nombres, apellidos o DNI"
+        onSearch={(value) => {
+          setSearch(value);
+          setPage(1);
+        }}
+        actions={
+          <Button
+            type="primary"
+            icon={<PlusCircle size={15} />}
+            onClick={() => {
+              setUsuarioIdToEdit("");
+              setIsModalOpen(true);
+            }}
+          >
+            Agregar usuario
+          </Button>
+        }
+      />
+      <UsuarioForm
+        usuarioIdToEdit={usuarioIdToEdit}
+        isModalOpen={isModalOpen}
+        setIsModalOpen={setIsModalOpen}
+      />
+
+      <DataTable
+        columns={columns}
+        dataSource={usuariosPage?.response}
+        loading={isLoading}
+        pagination={{
+          current: page,
+          pageSize,
+          total: usuariosPage?.total ?? 0,
+          onChange: (nextPage, nextPageSize) => {
+            setPage(nextPage);
+            setPageSize(nextPageSize);
+          },
+        }}
+      />
     </>
   );
 }

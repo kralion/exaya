@@ -8,13 +8,13 @@ import {
   Image,
   Input,
   Modal,
-  Popconfirm,
   Radio,
   Select,
   Space,
   Steps,
   Typography,
 } from "antd";
+import { confirmDelete } from "@/components/common/confirm-delete";
 import { useSession } from "@/hooks/use-session";
 import type React from "react";
 import { useEffect, useRef, useState } from "react";
@@ -466,30 +466,27 @@ export const RegistrarPasajeModal = ({ viajeId }: { viajeId: string }) => {
                   <Button type="primary" onClick={handlePrint}>
                     Imprimir
                   </Button>
-                  <Popconfirm
-                    okButtonProps={{
-                      danger: true,
-                    }}
-                    title="Estás segur@ de eliminar este Boleto?"
-                    okText="Sí"
-                    cancelText="No"
-                    onConfirm={
-                      selectedBoleto
-                        ? async () => {
-                            await deleteBoleto(selectedBoleto?.id);
+                  <Button
+                    loading={isLoadingDeleteBoleto}
+                    danger
+                    type="primary"
+                    onClick={() =>
+                      confirmDelete({
+                        title: "Estás segur@ de eliminar este Boleto?",
+                        onOk: () => {
+                          if (selectedBoleto) {
+                            void deleteBoleto(selectedBoleto.id).then(() =>
+                              setOpenRegister(false)
+                            );
+                          } else {
                             setOpenRegister(false);
                           }
-                        : () => setOpenRegister(false)
+                        },
+                      })
                     }
                   >
-                    <Button
-                      loading={isLoadingDeleteBoleto}
-                      danger
-                      type="primary"
-                    >
-                      Eliminar
-                    </Button>
-                  </Popconfirm>
+                    Eliminar
+                  </Button>
                 </Space>
               ) : null}
             </div>

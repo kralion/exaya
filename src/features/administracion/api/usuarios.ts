@@ -1,4 +1,4 @@
-import { usuarioSchema } from "@/schemas";
+import { paginationSchema, usuarioSchema } from "@/schemas";
 import { createSupabaseAdminClient } from "@/server/supabase/admin-client";
 import { createTRPCRouter, protectedProcedure } from "@/server/api/trpc";
 import { usernameToAuthEmail } from "@/shared/auth/auth-email";
@@ -10,13 +10,41 @@ import { TRPCError } from "@trpc/server";
 const PLACEHOLDER_PASSWORD_HASH = hashSync("supabase-auth-only", 10);
 
 export const usuariosRouter = createTRPCRouter({
-  getAllUsuarios: protectedProcedure.query(({ ctx }) => {
-    const usuarios = ctx.prisma.usuario.findMany({
-      include: { sede: true },
-      omit: { password: true },
-    });
-    return usuarios;
-  }),
+  getAllUsuarios: protectedProcedure
+    .input(paginationSchema)
+    .query(async ({ input, ctx }) => {
+      const search = input.search
+        ? {
+            OR: [
+              {
+                nombres: {
+                  contains: input.search,
+                  mode: "insensitive" as const,
+                },
+              },
+              {
+                apellidos: {
+                  contains: input.search,
+                  mode: "insensitive" as const,
+                },
+              },
+              { usuarioDni: { contains: input.search } },
+            ],
+          }
+        : {};
+      const [usuarios, total] = await ctx.prisma.$transaction([
+        ctx.prisma.usuario.findMany({
+          where: search,
+          include: { sede: true },
+          omit: { password: true },
+          orderBy: { nombres: "asc" },
+          skip: (input.page - 1) * input.pageSize,
+          take: input.pageSize,
+        }),
+        ctx.prisma.usuario.count({ where: search }),
+      ]);
+      return { status: "success", response: usuarios, total };
+    }),
   getUsuarioById: protectedProcedure
     .input(z.object({ id: z.string() }))
     .query(async ({ input, ctx }) => {

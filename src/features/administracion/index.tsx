@@ -1,6 +1,5 @@
 import AdministracionSteps from "./components/steps";
 import KpiGraphs from "./components/kpi-graphs";
-import { UsuarioForm } from "./components/usuario-form";
 import UsuariosTable from "./components/usuarios-table";
 import { api } from "@/utils/api";
 import { Space, Typography } from "antd";
@@ -26,13 +25,9 @@ export function Administracion() {
   return (
     <Space direction="vertical" size="large" className="w-full">
       <Typography.Title level={3}>Administración</Typography.Title>
-      <UsuarioForm
-        activator="Agregar usuario"
+      <UsuariosTable
         usuarioIdToEdit={usuarioIdToEdit}
         isModalOpen={isModalOpen}
-        setIsModalOpen={setIsModalOpen}
-      />
-      <UsuariosTable
         setUsuarioIdToEdit={setUsuarioIdToEdit}
         setIsModalOpen={setIsModalOpen}
       />

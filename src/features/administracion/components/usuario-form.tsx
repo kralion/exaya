@@ -15,14 +15,13 @@ import type { CascaderProps } from "antd/lib/cascader";
 import type { UploadProps } from "antd";
 import { useEffect, useState } from "react";
 import { uploadFileToCloudinary } from "@/utils/cloudinary";
-import { PlusCircle, Phone, FileText } from "lucide-react";
+import { Phone, FileText } from "lucide-react";
 import type { z } from "zod";
 
 // eslint-disable-next-line @typescript-eslint/consistent-type-imports
 import { usuarioSchema } from "@/schemas";
 
 type Props = {
-  activator: string;
   usuarioIdToEdit: string;
   isModalOpen: boolean;
   setIsModalOpen: (value: boolean) => void;
@@ -64,7 +63,6 @@ const formItemLayout = {
 };
 
 export function UsuarioForm({
-  activator,
   usuarioIdToEdit,
   setIsModalOpen,
   isModalOpen,
@@ -251,29 +249,23 @@ export function UsuarioForm({
   };
 
   return (
-    <>
-      <Button
-        type="primary"
-        icon={<PlusCircle size={15} />}
-        onClick={() => setIsModalOpen(true)}
-      >
-        {activator}
-      </Button>
-      <Modal
-        centered
-        title={
-          <p className="mb-7">
-            <Title level={3}>Agregar Usuario</Title>
-            <Text className=" font-light ">
-              Formulario con la informacion del Usuario
-            </Text>
-          </p>
-        }
-        open={isModalOpen}
-        onOk={handleCancel}
-        onCancel={handleCancel}
-        footer={null}
-      >
+    <Modal
+      centered
+      title={
+        <p className="mb-7">
+          <Title level={3}>
+            {usuarioIdToEdit ? "Editar Usuario" : "Agregar Usuario"}
+          </Title>
+          <Text className=" font-light ">
+            Formulario con la informacion del Usuario
+          </Text>
+        </p>
+      }
+      open={isModalOpen}
+      onOk={handleCancel}
+      onCancel={handleCancel}
+      footer={null}
+    >
         <Form
           {...formItemLayout}
           form={form}
@@ -468,6 +460,5 @@ export function UsuarioForm({
           </Space>
         </Form>
       </Modal>
-    </>
   );
 }

@@ -1,25 +1,36 @@
-import React from "react";
-import { Tag, Typography, Button, Popconfirm, Space } from "antd";
+import React, { useState } from "react";
+import { Tag, Typography, Button, Space } from "antd";
 import { DataTable } from "@/components/common/data-table";
+import { TableToolbar } from "@/components/common/table-toolbar";
+import { confirmDelete } from "@/components/common/confirm-delete";
 import { api } from "@/utils/api";
 import EncomiendaDetails from "./detalles-encomienda";
 import type { ColumnsType } from "antd/es/table";
 import { useMessageStore } from "@/stores/message-store";
-import { Trash2, Edit } from "lucide-react";
+import { Trash2, Edit, PlusCircle } from "lucide-react";
 import { useSession } from "@/hooks/use-session";
 import type { AnyObject } from "antd/es/_util/type";
 
 const { Title } = Typography;
 export function EncomiendasTable({
   setEncomiendaIdToEdit,
+  setIsModalOpen,
 }: {
   setEncomiendaIdToEdit: (id: string) => void;
+  setIsModalOpen: (value: boolean) => void;
 }) {
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+  const [search, setSearch] = useState("");
   const {
-    data: encomiendas,
+    data: encomiendasPage,
     refetch,
     isLoading,
-  } = api.encomiendas.getAllEncomiendas.useQuery();
+  } = api.encomiendas.getAllEncomiendas.useQuery({
+    page,
+    pageSize,
+    search: search || undefined,
+  });
   const openMessage = useMessageStore((state) => state.openMessage);
   const { data: session } = useSession();
   const { mutateAsync: decreaseBoletoCounter } =
@@ -77,26 +88,25 @@ export function EncomiendasTable({
           <Space className="items-baseline gap-2">
             <EncomiendaDetails id={id} modalActivator="Ver Detalles" />
             <Button
-              onClick={() => setEncomiendaIdToEdit(id)}
+              onClick={() => {
+                setEncomiendaIdToEdit(id);
+                setIsModalOpen(true);
+              }}
               title="Editar"
               icon={<Edit />}
             />
-            <Popconfirm
-              okButtonProps={{
-                danger: true,
-              }}
-              title="Estás segur@ de eliminar esta encomienda?"
-              okText="Sí"
-              cancelText="No"
-              onConfirm={() => void handleDeleteEncomienda(id)}
-            >
-              <Button
-                title="Eliminar"
-                icon={<Trash2 />}
-                type="primary"
-                danger
-              />
-            </Popconfirm>
+            <Button
+              title="Eliminar"
+              icon={<Trash2 />}
+              type="primary"
+              danger
+              onClick={() =>
+                confirmDelete({
+                  title: "Estás segur@ de eliminar esta encomienda?",
+                  onOk: () => void handleDeleteEncomienda(id),
+                })
+              }
+            />
           </Space>
         );
       },
@@ -129,10 +139,38 @@ export function EncomiendasTable({
   return (
     <div className="space-y-3.5">
       <Title level={5}>Historial de Encomiendas</Title>
+      <TableToolbar
+        searchPlaceholder="Buscar por DNI o código de rastreo"
+        onSearch={(value) => {
+          setSearch(value);
+          setPage(1);
+        }}
+        actions={
+          <Button
+            type="primary"
+            icon={<PlusCircle size={15} />}
+            onClick={() => {
+              setEncomiendaIdToEdit("");
+              setIsModalOpen(true);
+            }}
+          >
+            Agregar encomienda
+          </Button>
+        }
+      />
       <DataTable
-        dataSource={encomiendas as AnyObject[]}
+        dataSource={encomiendasPage?.response as AnyObject[]}
         columns={columns}
         loading={isLoading}
+        pagination={{
+          current: page,
+          pageSize,
+          total: encomiendasPage?.total ?? 0,
+          onChange: (nextPage, nextPageSize) => {
+            setPage(nextPage);
+            setPageSize(nextPageSize);
+          },
+        }}
       />
     </div>
   );

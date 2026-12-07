@@ -17,17 +17,15 @@ import {
 import type { UploadProps } from "antd";
 import { useEffect, useState } from "react";
 import { uploadFileToCloudinary } from "@/utils/cloudinary";
-import { PlusCircle, Phone } from "lucide-react";
+import { Phone } from "lucide-react";
 
 const { Title } = Typography;
 type Props = {
-  activator: string;
   conductorIdToEdit: string;
   isModalOpen: boolean;
   setIsModalOpen: (value: boolean) => void;
 };
 export function ConductorForm({
-  activator,
   conductorIdToEdit,
   setIsModalOpen,
   isModalOpen,
@@ -46,9 +44,12 @@ export function ConductorForm({
   const [conductorDNI, setConductorDNI] = useState("");
   const createConductorMutation = api.conductores.createConductor.useMutation();
   const updateConductorMutation = api.conductores.updateConductor.useMutation();
-  const { data: conductorSingle } = api.conductores.getConductorById.useQuery({
-    id: conductorIdToEdit,
-  });
+  const { data: conductorSingle } = api.conductores.getConductorById.useQuery(
+    {
+      id: conductorIdToEdit,
+    },
+    { enabled: isModalOpen && !!conductorIdToEdit }
+  );
   const { data: reniecResponse, error: errorValidacionDNI } =
     api.clientes.validateDni.useQuery(
       {
@@ -189,28 +190,22 @@ export function ConductorForm({
   };
 
   return (
-    <>
-      <Button
-        icon={<PlusCircle size={15} />}
-        type="primary"
-        onClick={() => setIsModalOpen(true)}
-      >
-        {activator}
-      </Button>
-      <Modal
-        centered
-        title={
-          <p className="mb-7">
-            <Title level={3}>Agregar Conductor</Title>
-            <Typography.Text className=" font-light ">
-              Rellene los campos para registrar un nuevo conductor
-            </Typography.Text>
-          </p>
-        }
-        open={isModalOpen}
-        onCancel={handleCancel}
-        footer={null}
-      >
+    <Modal
+      centered
+      title={
+        <p className="mb-7">
+          <Title level={3}>
+            {conductorIdToEdit ? "Editar Conductor" : "Agregar Conductor"}
+          </Title>
+          <Typography.Text className=" font-light ">
+            Rellene los campos para registrar un conductor
+          </Typography.Text>
+        </p>
+      }
+      open={isModalOpen}
+      onCancel={handleCancel}
+      footer={null}
+    >
         <Form
           form={form}
           layout="vertical"
@@ -355,6 +350,5 @@ export function ConductorForm({
           </Space>
         </Form>
       </Modal>
-    </>
   );
 }

@@ -5,27 +5,45 @@ import {
 } from "@/server/api/trpc";
 import { z } from "zod";
 
-import { encomiendaSchema } from "@/schemas";
+import { encomiendaSchema, paginationSchema } from "@/schemas";
 import { TRPCError } from "@trpc/server";
 
 export const encomiendasRouter = createTRPCRouter({
-  getAllEncomiendas: protectedProcedure.query(({ ctx }) => {
-    return ctx.prisma.encomienda.findMany({
-      include: {
-        viaje: {
+  getAllEncomiendas: protectedProcedure
+    .input(paginationSchema)
+    .query(async ({ input, ctx }) => {
+      const search = input.search
+        ? {
+            OR: [
+              { remitenteDni: { contains: input.search } },
+              { destinatarioDni: { contains: input.search } },
+              { codigoRastreo: { contains: input.search } },
+            ],
+          }
+        : {};
+      const [encomiendas, total] = await ctx.prisma.$transaction([
+        ctx.prisma.encomienda.findMany({
+          where: search,
           include: {
-            ruta: true,
-            usuario: {
+            viaje: {
               include: {
-                sede: true,
+                ruta: true,
+                usuario: {
+                  include: {
+                    sede: true,
+                  },
+                },
               },
             },
           },
-        },
-      },
-      orderBy: { fechaEnvio: "desc" },
-    });
-  }),
+          orderBy: { fechaEnvio: "desc" },
+          skip: (input.page - 1) * input.pageSize,
+          take: input.pageSize,
+        }),
+        ctx.prisma.encomienda.count({ where: search }),
+      ]);
+      return { status: "success", response: encomiendas, total };
+    }),
   getAllBoletosEncomiendas: protectedProcedure.query(({ ctx }) => {
     return ctx.prisma.encomienda.findMany({
       where: { factura: false },

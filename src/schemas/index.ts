@@ -136,6 +136,13 @@ export const viajeSchema = z.object({
   tarifas: z.array(z.number().int().nonnegative()),
 });
 
+// Paginación y búsqueda server-side para las tablas
+export const paginationSchema = z.object({
+  page: z.number().int().min(1).default(1),
+  pageSize: z.number().int().min(1).max(100).default(10),
+  search: z.string().optional(),
+});
+
 // Types derivados de los schemas
 export type Boleto = z.infer<typeof boletoSchema>;
 export type Bus = z.infer<typeof busSchema>;

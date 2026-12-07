@@ -1,19 +1,32 @@
 import { useMessageStore } from "@/stores/message-store";
 import { api } from "@/utils/api";
-import { Button, Popconfirm, Space, Tag, Tooltip } from "antd";
+import { Button, Space, Tag, Tooltip } from "antd";
 import { DataTable } from "@/components/common/data-table";
+import { TableToolbar } from "@/components/common/table-toolbar";
+import { confirmDelete } from "@/components/common/confirm-delete";
 import type { ColumnsType } from "antd/es/table";
-import { Trash2, Edit, Bus } from "lucide-react";
+import { Trash2, Edit, Bus, PlusCircle } from "lucide-react";
+import { useState } from "react";
+
 export function ProgramacionTable({
   setIdToEdit,
+  setIsModalOpen,
 }: {
   setIdToEdit: (id: string) => void;
+  setIsModalOpen: (value: boolean) => void;
 }) {
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+  const [search, setSearch] = useState("");
   const {
-    data: viajes,
+    data: viajesPage,
     refetch,
     isLoading,
-  } = api.viajes.getAllViajes.useQuery();
+  } = api.viajes.getAllViajes.useQuery({
+    page,
+    pageSize,
+    search: search || undefined,
+  });
   const { mutate: deleteViajeMutation } =
     api.viajes.deleteViajeById.useMutation();
   const openMessage = useMessageStore((state) => state.openMessage);
@@ -123,31 +136,65 @@ export function ProgramacionTable({
         <Space className="items-baseline gap-2">
           <Button
             title="Editar"
-            onClick={() => setIdToEdit(id)}
+            onClick={() => {
+              setIdToEdit(id);
+              setIsModalOpen(true);
+            }}
             icon={<Edit />}
           />
-          <Popconfirm
-            okButtonProps={{
-              danger: true,
-            }}
-            title="Estás segur@ de eliminar este viaje ?"
-            okText="Sí"
-            cancelText="No"
-            onConfirm={() => handleDeleteViaje(id)}
-          >
-            <Button title="Eliminar" icon={<Trash2 />} type="text" danger />
-          </Popconfirm>
+          <Button
+            title="Eliminar"
+            icon={<Trash2 />}
+            type="text"
+            danger
+            onClick={() =>
+              confirmDelete({
+                title: "Estás segur@ de eliminar este viaje ?",
+                onOk: () => handleDeleteViaje(id),
+              })
+            }
+          />
         </Space>
       ),
     },
   ];
 
   return (
-    <DataTable
-      dataSource={viajes?.response}
-      columns={columns}
-      loading={isLoading}
-      rowClassName="editable-row"
-    />
+    <>
+      <TableToolbar
+        searchPlaceholder="Buscar por ruta o bus"
+        onSearch={(value) => {
+          setSearch(value);
+          setPage(1);
+        }}
+        actions={
+          <Button
+            type="primary"
+            icon={<PlusCircle size={15} />}
+            onClick={() => {
+              setIdToEdit("");
+              setIsModalOpen(true);
+            }}
+          >
+            Crear viaje
+          </Button>
+        }
+      />
+      <DataTable
+        dataSource={viajesPage?.response}
+        columns={columns}
+        loading={isLoading}
+        rowClassName="editable-row"
+        pagination={{
+          current: page,
+          pageSize,
+          total: viajesPage?.total ?? 0,
+          onChange: (nextPage, nextPageSize) => {
+            setPage(nextPage);
+            setPageSize(nextPageSize);
+          },
+        }}
+      />
+    </>
   );
 }

@@ -98,11 +98,10 @@ export default function FacturasTable() {
     api.encomiendas.getAllFacturasEncomiendas.useQuery();
   return (
     <div className="my-7 space-y-3.5">
-      <div className="flex justify-between">
-        <Title level={5}>Facturas Recientes</Title>
-      </div>
+      <Title level={5}>Facturas Recientes</Title>
 
       <DataTable columns={columns} loading={isLoading} dataSource={facturas} />
     </div>
   );
 }
+

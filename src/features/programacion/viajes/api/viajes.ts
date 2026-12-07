@@ -1,25 +1,61 @@
 import { z } from "zod";
 import { createTRPCRouter, protectedProcedure } from "@/server/api/trpc";
-import { viajeSchema } from "@/schemas";
+import { paginationSchema, viajeSchema } from "@/schemas";
 import moment from "moment-timezone";
 import { TRPCError } from "@trpc/server";
 
 export const viajesRouter = createTRPCRouter({
-  getAllViajes: protectedProcedure.query(async ({ ctx }) => {
-    const viajes = await ctx.prisma.viaje.findMany({
-      include: {
-        ruta: true,
-        bus: true,
-        boletos: true,
-        encomiendas: true,
-      },
-      orderBy: { salida: "desc" },
-    });
-    return {
-      status: "success",
-      response: viajes,
-    };
-  }),
+  getAllViajes: protectedProcedure
+    .input(paginationSchema.optional())
+    .query(async ({ input, ctx }) => {
+      const page = input?.page ?? 1;
+      const pageSize = input?.pageSize ?? 1000;
+      const search = input?.search
+        ? {
+            OR: [
+              {
+                ruta: {
+                  OR: [
+                    {
+                      ciudadOrigen: {
+                        contains: input.search,
+                        mode: "insensitive" as const,
+                      },
+                    },
+                    {
+                      ciudadDestino: {
+                        contains: input.search,
+                        mode: "insensitive" as const,
+                      },
+                    },
+                  ],
+                },
+              },
+              { bus: { placa: { contains: input.search } } },
+            ],
+          }
+        : {};
+      const [viajes, total] = await ctx.prisma.$transaction([
+        ctx.prisma.viaje.findMany({
+          where: search,
+          include: {
+            ruta: true,
+            bus: true,
+            boletos: true,
+            encomiendas: true,
+          },
+          orderBy: { salida: "desc" },
+          skip: (page - 1) * pageSize,
+          take: pageSize,
+        }),
+        ctx.prisma.viaje.count({ where: search }),
+      ]);
+      return {
+        status: "success",
+        response: viajes,
+        total,
+      };
+    }),
 
   getViajesForToday: protectedProcedure.query(async ({ ctx }) => {
     const today = moment.tz("America/Lima").startOf("day");

@@ -1,9 +1,8 @@
 import { api } from "@/utils/api";
 import { Button, Divider, Modal, Space, Tag, Typography } from "antd";
 import { useState } from "react";
-import { AlertTriangle } from "lucide-react";
+import { confirmDelete } from "@/components/common/confirm-delete";
 
-const { confirm } = Modal;
 const { Title, Text } = Typography;
 
 type TProps = {
@@ -28,16 +27,10 @@ export default function ConductorModal({
     { enabled: open }
   );
   const showDeleteConfirm = (id: string) => {
-    confirm({
+    confirmDelete({
       title: "Estas segur@ de eliminar a este conductor ?",
-      icon: <AlertTriangle size={30} className="mr-4" color="red" />,
       content: "Todos los datos serán eliminados",
-      okText: "Sí",
-      okType: "danger",
-      cancelText: "No",
-      onOk() {
-        handleDeleteConductor(id);
-      },
+      onOk: () => handleDeleteConductor(id),
     });
     setOpen(false);
   };

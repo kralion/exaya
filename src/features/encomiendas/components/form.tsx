@@ -3,8 +3,8 @@ import {
   DatePicker,
   Form,
   Input,
+  Modal,
   Select,
-  Space,
   Switch,
   Typography,
 } from "antd";
@@ -23,9 +23,13 @@ const { Title } = Typography;
 export function EncomiendasForm({
   encomiendaIdToEdit,
   setEncomiendaIdToEdit,
+  isModalOpen,
+  setIsModalOpen,
 }: {
   encomiendaIdToEdit: string;
   setEncomiendaIdToEdit: (id: string) => void;
+  isModalOpen: boolean;
+  setIsModalOpen: (value: boolean) => void;
 }) {
   const [form] = Form.useForm();
   const { data: session } = useSession();
@@ -232,11 +236,18 @@ export function EncomiendasForm({
     setDestinatarioDNI("");
     form.resetFields();
     setEncomiendaIdToEdit("");
+    setIsModalOpen(false);
   }
 
   return (
-    <div className="space-y-7">
-      <Title level={5}>Registrar Encomienda</Title>
+    <Modal
+      centered
+      width={900}
+      footer={null}
+      open={isModalOpen}
+      onCancel={handleCancel}
+      title={<Title level={5}>Registrar Encomienda</Title>}
+    >
       <Form
         form={form}
         layout="vertical"
@@ -506,6 +517,6 @@ export function EncomiendasForm({
           </Button>
         </div>
       </Form>
-    </div>
+    </Modal>
   );
 }
