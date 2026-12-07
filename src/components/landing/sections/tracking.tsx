@@ -9,7 +9,11 @@ export default function Tracking() {
   return (
     <Section>
       <Card data-aos="fade-up" data-aos-duration="500">
-        <Row gutter={[{ xs: 0, md: 24 }, 20]} align="middle" justify="space-between">
+        <Row
+          gutter={[{ xs: 0, md: 24 }, 20]}
+          align="middle"
+          justify="space-between"
+        >
           <Col xs={24} md={16}>
             <Flex gap={16} align="flex-start">
               <span

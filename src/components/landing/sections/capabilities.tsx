@@ -1,16 +1,7 @@
 import Section from "./section";
 import SectionHeader from "./section-header";
 import { Link } from "@tanstack/react-router";
-import {
-  Button,
-  Card,
-  Col,
-  Flex,
-  Row,
-  Space,
-  theme,
-  Typography,
-} from "antd";
+import { Button, Card, Col, Flex, Row, Space, theme, Typography } from "antd";
 import { ArrowRight, CheckCircle, Package, Users } from "lucide-react";
 
 const bloques = [

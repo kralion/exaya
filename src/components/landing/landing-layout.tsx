@@ -56,7 +56,7 @@ export default function LandingLayout({
           />
         </div>
 
-        <div className="top-0 z-10 flex w-full items-center justify-between bg-transparent px-4 pt-7 lg:fixed lg:mb-20 lg:bg-white/80 lg:px-10 lg:pt-5 lg:pb-5 lg:backdrop-blur-md lg:dark:bg-zinc-900/80">
+        <div className="top-0 z-10 flex w-full items-center justify-between bg-transparent px-4 pt-7 lg:fixed lg:mb-20 lg:bg-white/80 lg:px-10 lg:pb-5 lg:pt-5 lg:backdrop-blur-md lg:dark:bg-zinc-900/80">
           <Link to="/">
             <div className=" flex items-center justify-between duration-300  hover:opacity-70 ">
               <img

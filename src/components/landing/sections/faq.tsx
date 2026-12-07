@@ -8,8 +8,9 @@ const preguntas = [
     label: "¿Tengo que instalar algún programa?",
     children: (
       <Typography.Paragraph className="!mb-0">
-        No. Exaya funciona en el navegador: entras con tu usuario y tu contraseña
-        desde la computadora de la agencia, de la taquilla o de tu casa.
+        No. Exaya funciona en el navegador: entras con tu usuario y tu
+        contraseña desde la computadora de la agencia, de la taquilla o de tu
+        casa.
       </Typography.Paragraph>
     ),
   },
@@ -18,9 +19,10 @@ const preguntas = [
     label: "¿Puedo darle acceso a mi equipo?",
     children: (
       <Typography.Paragraph className="!mb-0">
-        Sí. Cada persona entra con su propia cuenta y su rol, así que el que vende
-        en mostrador no ve la contabilidad y el administrador sí. Cuando alguien
-        deja la empresa, le quitas el acceso sin cambiar las claves de los demás.
+        Sí. Cada persona entra con su propia cuenta y su rol, así que el que
+        vende en mostrador no ve la contabilidad y el administrador sí. Cuando
+        alguien deja la empresa, le quitas el acceso sin cambiar las claves de
+        los demás.
       </Typography.Paragraph>
     ),
   },
