@@ -16,7 +16,6 @@ export function EncomiendasTable({
   setEncomiendaIdToEdit: (id: string) => void;
 }) {
   const {
-     
     data: encomiendas,
     refetch,
     isLoading,

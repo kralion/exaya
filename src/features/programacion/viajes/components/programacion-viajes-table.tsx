@@ -144,7 +144,6 @@ export function ProgramacionTable({
 
   return (
     <DataTable
-       
       dataSource={viajes?.response}
       columns={columns}
       loading={isLoading}

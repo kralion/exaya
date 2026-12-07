@@ -29,9 +29,9 @@ export function EncomiendasForm({
 }) {
   const [form] = Form.useForm();
   const { data: session } = useSession();
-   
+
   const nanoid = customAlphabet("0123456789abcdef", 6);
-   
+
   const [trackingCode, setTrackingCode] = useState(nanoid());
   const utils = api.useUtils();
   const { data: singleEncomienda } = api.encomiendas.getEncomiendaById.useQuery(

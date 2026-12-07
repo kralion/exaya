@@ -249,9 +249,7 @@ export function PasajesTable({ dayQuery }: { dayQuery: Dayjs }) {
       pagination={false}
       className=" rounded-xl border shadow duration-300  dark:border-zinc-800 lg:min-w-[55vw]"
       loading={isLoading}
-       
       columns={columns as any}
-       
       dataSource={viajes?.response}
     />
   );

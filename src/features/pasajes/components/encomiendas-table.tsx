@@ -43,7 +43,6 @@ export function EncomiendasManifiestoTable({ viajeId }: { viajeId: string }) {
     <DataTable
       columns={columns}
       loading={isLoading}
-       
       dataSource={encomiendas?.response as any}
     />
   );

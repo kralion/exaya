@@ -42,7 +42,6 @@ export function MisBoletosVendidosTable({
     },
   ];
 
-   
   const totalPrice: number = (data as any)?.reduce(
     (acc: number, current: { precio: number }) => acc + current.precio,
     0
