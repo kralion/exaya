@@ -4,14 +4,11 @@ Steps to run Exaya on a fresh machine. The repository is on Prisma 7 with a driv
 adapter, so the generated client is not committed and must be built before the app,
 the typecheck or the seed will work.
 
-## 0. One-time fixes still pending
+## 0. Still pending
 
 - **`bun.lock` is out of date.** `package.json` asks for Prisma 7, but the lockfile
   still pins Prisma 6, so `bun install --frozen-lockfile` (what CI runs) fails.
   Run `bun install` and commit the updated `bun.lock`.
-- **The seed script needs `tsx`.** `prisma.config.ts` runs the seed as
-  `tsx prisma/seed.ts`, but `tsx` is not in `devDependencies`. Either add it with
-  `bun add -d tsx`, or change the seed command to `bun prisma/seed.ts`.
 - **The database password was shared in a chat.** Reset it in Supabase
   (Project Settings > Database > Reset database password) before using the
   connection strings anywhere.
@@ -87,11 +84,11 @@ bunx prisma migrate deploy
 bunx prisma migrate dev
 ```
 
-`prisma.config.ts` reads the datasource URL from `DATABASE_URL`, which points at
-the transaction pooler (port 6543). Migrations behind PgBouncer in transaction
-mode can fail, so point the config at `DIRECT_URL` if `migrate` errors out.
+`prisma.config.ts` reads the datasource URL from `DIRECT_URL` (session pooler,
+port 5432), falling back to `DATABASE_URL` when only one URL is set. Migrations
+behind PgBouncer in transaction mode can fail on DDL, so keep both URLs in `.env`.
 
-Optional seed (reads user `id = 1`, only needs `tsx` present, see step 0):
+Optional seed (reads user `id = 1`, run with Bun so it needs no extra runner):
 
 ```bash
 bun run db-seed
@@ -133,7 +130,8 @@ Set the same variables as `.env` in the site's environment variables, then run
 
 - **Prisma 7:** `prisma-client` generator with output in `src/server/generated/prisma`,
   no `url` in the `datasource` block, connection through `@prisma/adapter-pg`
-  (`src/server/db.ts`), and `tsconfig.json` target `ES2023`.
+  (`src/server/db.ts`), `tsconfig.json` target `ES2023`, migrations reading
+  `DIRECT_URL`, and the seed run with `bun prisma/seed.ts`.
 - **Feature isolation:** `eslint.config.js` blocks a feature importing another
   feature and blocks deep imports into a feature's `components/` or `api/`. Import
   a feature through its `index.tsx` only. See `src/features/README.md`.
