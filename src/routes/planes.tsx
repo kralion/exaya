@@ -1,36 +1,12 @@
 import LandingLayout from "@/components/landing/landing-layout";
 import PlanesCard from "@/components/ui/planes/card";
+import { planes } from "@/shared/landing/planes";
 import { createFileRoute } from "@tanstack/react-router";
 import { Typography } from "antd";
 
 export const Route = createFileRoute("/planes")({
   component: PlanesPage,
 });
-
-const planes = [
-  {
-    planTitle: "Básico",
-    planPrice: "S/. 0",
-    planTimeCharger: "por mes",
-    planDescription: "Ideal para comenzar con funciones esenciales.",
-    planFeatures: [
-      "Ventas de pasajes",
-      "Reportes básicos",
-      "Soporte por email",
-    ],
-  },
-  {
-    planTitle: "Profesional",
-    planPrice: "S/. 49",
-    planTimeCharger: "por mes",
-    planDescription: "Para operaciones que requieren más control.",
-    planFeatures: [
-      "Todo lo del plan Básico",
-      "Encomiendas",
-      "Programación avanzada",
-    ],
-  },
-];
 
 function PlanesPage() {
   return (
