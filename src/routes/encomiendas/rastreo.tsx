@@ -5,11 +5,16 @@ import { Button, Form, Input, Typography } from "antd";
 import { useState } from "react";
 
 export const Route = createFileRoute("/encomiendas/rastreo")({
+  validateSearch: (search: Record<string, unknown>): { codigo?: string } =>
+    typeof search.codigo === "string" && search.codigo
+      ? { codigo: search.codigo }
+      : {},
   component: RastreoPage,
 });
 
 function RastreoPage() {
-  const [codigo, setCodigo] = useState<string | null>(null);
+  const { codigo: codigoParam } = Route.useSearch();
+  const [codigo, setCodigo] = useState<string | null>(codigoParam ?? null);
 
   const { data, isFetching, isError } =
     api.encomiendas.getEncomiendaByTrackingCode.useQuery(
@@ -25,8 +30,15 @@ function RastreoPage() {
 
   return (
     <LandingLayout>
-      <Typography.Title level={2}>Rastreo de encomienda</Typography.Title>
-      <Form layout="inline" onFinish={onFinish} className="mb-8">
+      <Typography.Title level={2} id="rastreo-title">
+        Rastreo de encomienda
+      </Typography.Title>
+      <Form
+        layout="inline"
+        onFinish={onFinish}
+        initialValues={{ codigo: codigoParam }}
+        className="mb-8"
+      >
         <Form.Item
           name="codigo"
           rules={[{ required: true, message: "Ingresa el código" }]}

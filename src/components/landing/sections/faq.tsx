@@ -1,95 +1,66 @@
-import Section from "./section";
-import SectionHeader from "./section-header";
-import { Col, Collapse, Row, Typography } from "antd";
+import Reveal from "../reveal";
+import styles from "../landing.module.css";
 
 const preguntas = [
   {
-    key: "instalacion",
-    label: "¿Tengo que instalar algún programa?",
-    children: (
-      <Typography.Paragraph className="!mb-0">
-        No. Exaya funciona en el navegador: entras con tu usuario y tu
-        contraseña desde la computadora de la agencia, de la taquilla o de tu
-        casa.
-      </Typography.Paragraph>
-    ),
+    q: "¿Hay que instalar algo?",
+    a: "No. Exaya funciona en el navegador: se entra con usuario y contraseña desde la computadora de la agencia, de la taquilla o de la casa.",
   },
   {
-    key: "equipo",
-    label: "¿Puedo darle acceso a mi equipo?",
-    children: (
-      <Typography.Paragraph className="!mb-0">
-        Sí. Cada persona entra con su propia cuenta y su rol, así que el que
-        vende en mostrador no ve la contabilidad y el administrador sí. Cuando
-        alguien deja la empresa, le quitas el acceso sin cambiar las claves de
-        los demás.
-      </Typography.Paragraph>
-    ),
+    q: "¿Puedo darle acceso a mi equipo?",
+    a: "Sí. Cada persona entra con su propia cuenta y su rol, así que quien vende en mostrador no ve la contabilidad y el administrador sí. Cuando alguien deja la empresa se le quita el acceso sin cambiar las claves de los demás.",
   },
   {
-    key: "sedes",
-    label: "¿Sirve si tengo varias agencias o sedes?",
-    children: (
-      <Typography.Paragraph className="!mb-0">
-        Sí. Puedes administrar tus sedes, tus rutas y tu flota desde un mismo
-        panel, y cada agencia trabaja con la información que le corresponde.
-      </Typography.Paragraph>
-    ),
+    q: "¿Sirve si tengo varias agencias o sedes?",
+    a: "Sí. Se administran las sedes, las rutas y la flota desde un mismo panel, y cada agencia trabaja con la información que le corresponde.",
   },
   {
-    key: "rastreo",
-    label: "¿Mis clientes pueden rastrear su encomienda?",
-    children: (
-      <Typography.Paragraph className="!mb-0">
-        Sí. Cada encomienda se registra con un código de rastreo y tu cliente
-        consulta el estado del envío desde la página de rastreo, cuando quiera.
-      </Typography.Paragraph>
-    ),
+    q: "¿Mis clientes pueden rastrear su encomienda?",
+    a: "Sí. Cada encomienda se registra con un código de rastreo y el cliente consulta el estado del envío desde la página de rastreo, cuando quiera.",
   },
   {
-    key: "comprobantes",
-    label: "¿Qué documentos puedo emitir?",
-    children: (
-      <Typography.Paragraph className="!mb-0">
-        Boletos de pasajero, comprobantes de encomienda y el resumen de caja del
-        día, además de los manifiestos de cada viaje con sus pasajeros.
-      </Typography.Paragraph>
-    ),
+    q: "¿Qué documentos se emiten?",
+    a: "Boletos de pasajero, comprobantes de encomienda y el resumen de caja del día, además de los manifiestos de cada viaje con sus pasajeros.",
   },
   {
-    key: "empezar",
-    label: "¿Cómo empiezo?",
-    children: (
-      <Typography.Paragraph className="!mb-0">
-        Crea tu cuenta y prueba la plataforma, o escríbenos para coordinar una
-        demostración con tus rutas. Te acompañamos en la carga inicial de tus
-        datos.
-      </Typography.Paragraph>
-    ),
+    q: "¿Cómo se empieza?",
+    a: "Crea la cuenta y prueba la plataforma, o escribe para coordinar una demostración con tus rutas. La carga inicial de los datos se hace contigo.",
   },
 ];
 
 export default function Faq() {
   return (
-    <Section>
-      <Row gutter={[{ xs: 0, lg: 48 }, 24]}>
-        <Col xs={24} lg={10}>
-          <SectionHeader
-            eyebrow="Preguntas frecuentes"
-            title="Lo que suelen preguntarnos"
-            description="Si tu caso no está acá, escríbenos y lo revisamos contigo antes de que decidas."
-          />
-        </Col>
+    <section className={styles.section} aria-labelledby="faq-title">
+      <div className={`${styles.shell} ${styles.split}`}>
+        <Reveal>
+          <div className={styles.head}>
+            <span className={styles.kicker}>Preguntas</span>
+            <h2 id="faq-title" className={styles.h2}>
+              Lo que suelen preguntar antes de decidir.
+            </h2>
+            <p className={styles.lead}>
+              Si el caso no está acá, escribe y se revisa antes de cualquier
+              compromiso.
+            </p>
+          </div>
+        </Reveal>
 
-        <Col xs={24} lg={14}>
-          <Collapse
-            ghost
-            expandIconPosition="end"
-            defaultActiveKey={["instalacion"]}
-            items={preguntas}
-          />
-        </Col>
-      </Row>
-    </Section>
+        <Reveal delay={90}>
+          <div>
+            {preguntas.map((item) => (
+              <details key={item.q} className={styles.details}>
+                <summary className={styles.summary}>
+                  {item.q}
+                  <span className={styles.marker} aria-hidden="true" />
+                </summary>
+                <div className={styles.answer}>
+                  <p>{item.a}</p>
+                </div>
+              </details>
+            ))}
+          </div>
+        </Reveal>
+      </div>
+    </section>
   );
 }

@@ -1,48 +1,54 @@
-import Section from "./section";
 import { Link } from "@tanstack/react-router";
-import { Button, Card, Flex, Space, Typography } from "antd";
+import Reveal from "../reveal";
+import styles from "../landing.module.css";
 
 export default function FinalCta() {
   return (
-    <Section>
-      <Card className="text-center" data-aos="fade-up" data-aos-duration="500">
-        <Space direction="vertical" size={16} className="w-full">
-          <Typography.Title level={2} className="!mb-0 !text-3xl lg:!text-4xl">
-            Ordena tu operación esta misma semana
-          </Typography.Title>
-
-          <Typography.Paragraph
-            type="secondary"
-            className="!mx-auto !mb-0 max-w-xl !text-base lg:!text-lg"
-          >
-            Cuéntanos cómo operas hoy y preparamos una demostración con tus
-            rutas, tus sedes y tus tarifas. Sin compromiso y sin cambiar tus
-            procesos de un día para otro.
-          </Typography.Paragraph>
-
-          <Flex wrap gap={12} justify="center" className="pt-2">
-            <Link to="/contacto">
-              <Button type="primary" size="large">
-                Solicitar una demo
-              </Button>
-            </Link>
-            <Link to="/registro">
-              <Button size="large">Crear una cuenta</Button>
-            </Link>
-          </Flex>
-
-          <Typography.Text type="secondary" className="text-xs">
-            ¿Prefieres escribirnos directo?{" "}
-            <Typography.Link
-              href="https://wa.me/+51914019629"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Habla con nosotros por WhatsApp
-            </Typography.Link>
-          </Typography.Text>
-        </Space>
-      </Card>
-    </Section>
+    <section className={styles.cta} aria-labelledby="cta-title">
+      <div className={styles.shell}>
+        <Reveal>
+          <div className={styles.ctaInner}>
+            <span className={styles.kicker}>Para empezar</span>
+            <h2 id="cta-title" className={styles.h2}>
+              Ordena la operación esta semana.
+            </h2>
+            <p className={styles.lead}>
+              Cuéntanos cuántas sedes y rutas tienes. La demostración se arma
+              con tus tarifas y tus propios códigos de comprobante.
+            </p>
+            <div className={styles.ctaActions}>
+              <Link
+                to="/contacto"
+                className={`${styles.btn} ${styles.btnPrimary}`}
+              >
+                Solicitar una demostración
+                <span className={styles.btnIcon} aria-hidden="true">
+                  <svg
+                    viewBox="0 0 12 12"
+                    width="10"
+                    height="10"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.4"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M2.6 9.4 9.4 2.6M4.2 2.6h5.2v5.2" />
+                  </svg>
+                </span>
+              </Link>
+              <a
+                href="https://wa.me/+51914019629"
+                className={`${styles.btn} ${styles.btnGhost}`}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Escribir por WhatsApp
+              </a>
+            </div>
+          </div>
+        </Reveal>
+      </div>
+    </section>
   );
 }

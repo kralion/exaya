@@ -1,43 +1,54 @@
-import Section from "./section";
-import SectionHeader from "./section-header";
-import { Steps } from "antd";
+import Reveal from "../reveal";
+import styles from "../landing.module.css";
 
 const pasos = [
   {
-    title: "Configura tu operación",
-    description:
-      "Registra tus sedes, rutas, buses y tarifas. Cada agencia queda con su propia información.",
+    index: "01",
+    title: "Configura la operación",
+    text: "Sedes, rutas, buses y tarifas. Cada agencia queda con la información que le toca.",
   },
   {
+    index: "02",
     title: "Programa los viajes",
-    description:
-      "Define la hora de salida, el bus y el conductor de cada viaje del día.",
+    text: "Hora de salida, bus y conductor para cada viaje del día.",
   },
   {
+    index: "03",
     title: "Vende y despacha",
-    description:
-      "Tu equipo emite boletos y registra encomiendas desde cualquier sede.",
+    text: "Boletos con asiento y encomiendas con guía desde cualquier sede.",
   },
   {
+    index: "04",
     title: "Cierra el día",
-    description:
-      "Revisa manifiestos, comprobantes y el resumen contable en un solo lugar.",
+    text: "Manifiestos, comprobantes y el resumen de caja en un mismo lugar.",
   },
 ];
 
 export default function Workflow() {
   return (
-    <Section>
-      <SectionHeader
-        align="center"
-        eyebrow="Así funciona"
-        title="De la programación del día al cierre de caja"
-        description="Cuatro pasos. El mismo recorrido que ya haces hoy, pero con los datos entrando una sola vez."
-      />
+    <section className={styles.section} aria-labelledby="workflow-title">
+      <div className={styles.shell}>
+        <Reveal>
+          <div className={`${styles.head} ${styles.headWide}`}>
+            <span className={styles.kicker}>Cómo se arranca</span>
+            <h2 id="workflow-title" className={styles.h2}>
+              Cuatro pasos, del primer viaje a la primera caja cerrada.
+            </h2>
+          </div>
+        </Reveal>
 
-      <div className="pt-12" data-aos="fade-up" data-aos-duration="500">
-        <Steps labelPlacement="vertical" items={pasos} />
+        <Reveal delay={70}>
+          <div className={styles.steps}>
+            {pasos.map((paso) => (
+              <article key={paso.index} className={styles.step}>
+                <span className={styles.stepIndex}>{paso.index}</span>
+                <h3 className={styles.stepTitle}>{paso.title}</h3>
+                <p className={styles.stepText}>{paso.text}</p>
+              </article>
+            ))}
+          </div>
+        </Reveal>
       </div>
-    </Section>
+    </section>
   );
 }
