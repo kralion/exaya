@@ -14,7 +14,7 @@ function netlifyFunctionsDev(): Plugin {
   return {
     name: "netlify-functions-dev",
     apply: "serve",
-    async configureServer(server) {
+    configureServer(server) {
       const mode = server.config.mode;
       // Las variables del `.env` viven en `import.meta.env`; la función lee
       // `process.env`, así que en dev se copian al proceso.
@@ -25,7 +25,9 @@ function netlifyFunctionsDev(): Plugin {
 
         void (async () => {
           try {
-            const { default: handler } = await server.ssrLoadModule(API_HANDLER);
+            const { default: handler } = (await server.ssrLoadModule(
+              API_HANDLER
+            )) as { default: (request: Request) => Promise<Response> };
 
             const chunks: Buffer[] = [];
             for await (const chunk of req) chunks.push(chunk as Buffer);
@@ -41,7 +43,7 @@ function netlifyFunctionsDev(): Plugin {
               }
             );
 
-            const response: Response = await handler(request);
+            const response = await handler(request);
 
             res.statusCode = response.status;
             response.headers.forEach((value, key) => res.setHeader(key, value));
