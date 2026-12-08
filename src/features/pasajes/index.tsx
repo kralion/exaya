@@ -3,7 +3,7 @@ import { PasajesTable } from "./components/pasajes-table";
 export { Manifiesto } from "./components/manifiesto";
 export { PasajesTable };
 export { ComprarPasajeModal } from "./components/comprar-pasaje-modal";
-import { DatePicker, Space, Typography } from "antd";
+import { DatePicker, Flex } from "antd";
 import dayjs from "dayjs";
 import { useState } from "react";
 
@@ -12,16 +12,13 @@ export function Pasajes() {
 
   return (
     <div className="space-y-4">
-      <Space className="flex flex-wrap items-center justify-between">
-        <Typography.Title level={3} className="!mb-0">
-          Venta de pasajes
-        </Typography.Title>
+      <Flex justify="flex-end">
         <DatePicker
           value={dayQuery}
           onChange={(d) => d && setDayQuery(d)}
           format="DD/MM/YYYY"
         />
-      </Space>
+      </Flex>
       <PasajesTable dayQuery={dayQuery} />
     </div>
   );

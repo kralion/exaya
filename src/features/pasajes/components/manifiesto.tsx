@@ -1,5 +1,7 @@
+import { useConductoresPorViaje } from "@/shared/api/bus-conductor/queries";
+import { useViajeCompleto } from "@/shared/api/viajes/queries";
+
 import { useMessageStore } from "@/stores/message-store";
-import { api } from "@/utils/api";
 import {
   Avatar,
   Button,
@@ -29,7 +31,7 @@ type TEncomienda = {
   remitenteDni: string;
   destinatarioDni: string;
   descripcion: string;
-  fechaEnvio: Date;
+  fechaEnvio: string;
 };
 type TPasajero = {
   id: string;
@@ -42,19 +44,8 @@ type TPasajero = {
 export function Manifiesto({ viajeId }: { viajeId: string }) {
   const [open, setOpen] = useState(false);
   const openMessage = useMessageStore((state) => state.openMessage);
-  const { data: conductores, isLoading } =
-    api.pasajes.getConductoresByViajeId.useQuery(
-      {
-        id: viajeId,
-      },
-      { enabled: open }
-    );
-  const { data: viajeCurrent } = api.shared.getViajeByIdFull.useQuery(
-    {
-      id: viajeId,
-    },
-    { enabled: open }
-  );
+  const { data: conductores, isLoading } = useConductoresPorViaje(viajeId);
+  const { data: viajeCurrent } = useViajeCompleto(viajeId, { enabled: open });
 
   const [print, setPrint] = useState(false);
 
@@ -101,7 +92,7 @@ export function Manifiesto({ viajeId }: { viajeId: string }) {
                 {viajeCurrent?.response?.ruta?.ciudadDestino}
               </Text>
               <Text type="secondary">
-                {viajeCurrent?.response?.salida.toLocaleTimeString([], {
+                {new Date(viajeCurrent?.response?.salida ?? 0).toLocaleTimeString([], {
                   hour: "2-digit",
                   minute: "2-digit",
                 })}
@@ -190,7 +181,7 @@ const TablesToPrint = ({ viajeId }: { viajeId: string }) => {
   (jsPDF as any).autoTableSetDefaults({
     headStyles: { fillColor: [250, 173, 20] },
   });
-  const { data: viaje } = api.shared.getViajeByIdFull.useQuery({ id: viajeId });
+  const { data: viaje } = useViajeCompleto(viajeId);
   const viajeInfo = `Origen: ${
     viaje?.response?.ruta?.ciudadOrigen ?? ""
   }\nDestino: ${viaje?.response?.ruta?.ciudadDestino ?? ""}

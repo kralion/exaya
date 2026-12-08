@@ -1,62 +1,74 @@
 import {
   createFileRoute,
   Link,
-  redirect,
+  Navigate,
   useNavigate,
-  useRouter,
 } from "@tanstack/react-router";
 import { Button, Form, Input, message, Select, Typography } from "antd";
 import { useState } from "react";
 
 import { useSupabaseBrowser } from "@/stores/supabase-store";
-import { usernameToAuthEmail } from "@/shared/auth/auth-email";
-import { api } from "@/utils/api";
+import { refreshAuth } from "@/auth/auth-lifecycle";
+import { useAuth } from "@/hooks/use-auth";
+import { useSignUp } from "@/shared/api/auth/queries";
 
 export const Route = createFileRoute("/registro")({
-  beforeLoad: ({ context }) => {
-    if (context.session) {
-      throw redirect({ to: "/" });
-    }
-  },
   component: RegisterPage,
 });
 
 type RegisterValues = {
-  inviteCode: string;
-  username: string;
+  empresaNombre: string;
+  empresaSlug: string;
+  sedeAgencia: string;
+  sedeUbicacion: string;
+  serieBoleto: string;
+  serieFactura: string;
+  email: string;
   password: string;
   confirmPassword: string;
   nombres: string;
   apellidos: string;
   usuarioDni: string;
   telefono: string;
-  sedeId: string;
 };
+
+const SERIES_BOLETO = ["B001", "B002", "B003", "B004"].map((serie) => ({
+  value: serie,
+  label: serie,
+}));
+
+const SERIES_FACTURA = ["F001", "F002", "F003", "F004"].map((serie) => ({
+  value: serie,
+  label: serie,
+}));
 
 function RegisterPage() {
   const navigate = useNavigate();
-  const router = useRouter();
   const supabase = useSupabaseBrowser();
-  const sedes = api.sedes.getAllSedes.useQuery();
-  const signUp = api.auth.signUp.useMutation();
+  const { status } = useAuth();
+  const signUp = useSignUp();
   const [loading, setLoading] = useState(false);
 
   const onFinish = async (values: RegisterValues) => {
     setLoading(true);
     try {
       await signUp.mutateAsync({
-        inviteCode: values.inviteCode,
-        username: values.username,
+        empresaNombre: values.empresaNombre,
+        empresaSlug: values.empresaSlug,
+        sedeAgencia: values.sedeAgencia,
+        sedeUbicacion: values.sedeUbicacion,
+        serieBoleto: values.serieBoleto as "B001",
+        serieFactura: values.serieFactura as "F001",
+        email: values.email,
         password: values.password,
         nombres: values.nombres,
         apellidos: values.apellidos,
         usuarioDni: values.usuarioDni,
         telefono: values.telefono,
-        sedeId: values.sedeId,
       });
 
       const { error } = await supabase.auth.signInWithPassword({
-        email: usernameToAuthEmail(values.username),
+        email: values.email.trim(),
         password: values.password,
       });
       if (error) {
@@ -64,8 +76,8 @@ function RegisterPage() {
         return;
       }
 
-      await router.invalidate();
-      await navigate({ to: "/dashboard" });
+      await refreshAuth();
+      await navigate({ to: "/" });
     } catch (error) {
       void message.error(
         error instanceof Error ? error.message : "No se pudo crear la cuenta"
@@ -75,37 +87,78 @@ function RegisterPage() {
     }
   };
 
+  if (status === "authenticated") {
+    return <Navigate to="/" replace />;
+  }
+
   return (
     <div className="flex min-h-screen flex-col items-center justify-center p-6">
-      <Typography.Title level={3}>Crear cuenta</Typography.Title>
+      <Typography.Title level={3}>Crear empresa</Typography.Title>
+      <Typography.Paragraph type="secondary">
+        Crea tu empresa y tu usuario administrador. Podrás agregar más sedes y
+        usuarios después.
+      </Typography.Paragraph>
       <Form<RegisterValues>
         className="w-full max-w-sm"
         layout="vertical"
         onFinish={onFinish}
         requiredMark={false}
+        initialValues={{
+          serieBoleto: "B001",
+          serieFactura: "F001",
+        }}
       >
         <Form.Item
-          label="Código de invitación"
-          name="inviteCode"
+          label="Empresa"
+          name="empresaNombre"
+          rules={[{ required: true, message: "Ingresa el nombre de tu empresa" }]}
+        >
+          <Input autoComplete="organization" />
+        </Form.Item>
+        <Form.Item
+          label="Identificador"
+          name="empresaSlug"
+          extra="Minúsculas, números y guiones. Es la identidad pública de tu empresa."
+          normalize={(value: string) => value?.toLowerCase().trim()}
           rules={[
-            { required: true, message: "Ingresa el código de invitación" },
+            { required: true, message: "Ingresa un identificador" },
+            {
+              pattern: /^[a-z0-9][a-z0-9-]{1,30}[a-z0-9]$/,
+              message: "Solo minúsculas, números y guiones (3 a 32)",
+            },
           ]}
         >
           <Input autoComplete="off" />
         </Form.Item>
         <Form.Item
-          label="Usuario"
-          name="username"
+          label="Sede"
+          name="sedeAgencia"
+          rules={[{ required: true, message: "Ingresa el nombre de tu sede" }]}
+        >
+          <Input />
+        </Form.Item>
+        <Form.Item
+          label="Ubicación de la sede"
+          name="sedeUbicacion"
+          rules={[{ required: true, message: "Ingresa la ubicación" }]}
+        >
+          <Input />
+        </Form.Item>
+        <Form.Item label="Serie de boleto" name="serieBoleto">
+          <Select options={SERIES_BOLETO} />
+        </Form.Item>
+        <Form.Item label="Serie de factura" name="serieFactura">
+          <Select options={SERIES_FACTURA} />
+        </Form.Item>
+        <Form.Item
+          label="Correo"
+          name="email"
           rules={[
-            { required: true, message: "Ingresa un usuario" },
-            { min: 3, message: "Mínimo 3 caracteres" },
-            {
-              pattern: /^[a-zA-Z0-9._-]+$/,
-              message: "Solo letras, números, punto, guion y guion bajo",
-            },
+            { required: true, message: "Ingresa tu correo" },
+            { type: "email", message: "Correo inválido" },
           ]}
         >
-          <Input autoComplete="username" />
+          <Input type="email" autoComplete="email" />
         </Form.Item>
         <Form.Item
           label="Nombres"
@@ -145,19 +198,6 @@ function RegisterPage() {
           <Input inputMode="numeric" maxLength={9} />
         </Form.Item>
         <Form.Item
-          label="Sede"
-          name="sedeId"
-          rules={[{ required: true, message: "Selecciona una sede" }]}
-        >
-          <Select
-            loading={sedes.isLoading}
-            options={(sedes.data ?? []).map((sede) => ({
-              value: sede.id,
-              label: `${sede.agencia} - ${sede.agenciaUbicacion}`,
-            }))}
-          />
-        </Form.Item>
-        <Form.Item
           label="Contraseña"
           name="password"
           rules={[
@@ -189,7 +229,7 @@ function RegisterPage() {
         </Form.Item>
         <Form.Item>
           <Button type="primary" htmlType="submit" loading={loading} block>
-            Crear cuenta
+            Crear empresa
           </Button>
         </Form.Item>
         <div className="text-center">

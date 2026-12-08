@@ -1,14 +1,13 @@
+import { useViajesPorFechaCompleto } from "@/shared/api/viajes/queries";
+
 import ControlPaneGraph from "./components/graph";
 
 import { ProgressesCard } from "./components/progresses-card";
-import { api } from "@/utils/api";
 import dayjs from "dayjs";
 import { Col, Row } from "antd";
 
 export function Dashboard() {
-  const { data, isLoading } = api.shared.getViajesByDateFull.useQuery({
-    date: dayjs().format("YYYY-MM-DD"),
-  });
+  const { data, isLoading } = useViajesPorFechaCompleto(dayjs().format("YYYY-MM-DD"));
   const viajesDiarios = data?.response;
 
   return (

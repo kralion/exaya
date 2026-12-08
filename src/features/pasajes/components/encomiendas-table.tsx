@@ -1,13 +1,11 @@
-import { api } from "@/utils/api";
+import { useEncomiendasPorViaje } from "@/shared/api/encomiendas/queries";
+
 import { Tag } from "antd";
 import { DataTable } from "@/components/common/data-table";
 import type { ColumnsType } from "antd/es/table";
 // FIXME: Correct the columns rendered in the table
 export function EncomiendasManifiestoTable({ viajeId }: { viajeId: string }) {
-  const { data: encomiendas, isLoading } =
-    api.pasajes.getEncomiendasByViajeId.useQuery({
-      viajeId,
-    });
+  const { data: encomiendas, isLoading } = useEncomiendasPorViaje(viajeId);
 
   const columns: ColumnsType = [
     {

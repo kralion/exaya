@@ -1,10 +1,11 @@
-import { api } from "@/utils/api";
+import { useBoleto } from "@/shared/api/boletos/queries";
+
 import { Divider } from "antd";
 import { forwardRef, useEffect } from "react";
 
 const TravelTicketPrint = forwardRef<HTMLDivElement, { id: string }>(
   function TravelTicketPrint({ id }, ref) {
-    const { data, refetch } = api.boletos.getBoletosById.useQuery({ id });
+    const { data, refetch } = useBoleto(id);
     useEffect(() => {
       const fetchData = async () => {
         await refetch();
@@ -72,7 +73,7 @@ const TravelTicketPrint = forwardRef<HTMLDivElement, { id: string }>(
             <p>
               Fecha Salida:{" "}
               <span className="font-mono   font-bold">
-                {data?.response?.viaje.salida.toLocaleDateString("es-PE", {
+                {new Date(data?.response?.viaje.salida ?? 0).toLocaleDateString("es-PE", {
                   day: "2-digit",
                   month: "2-digit",
                   year: "numeric",
@@ -82,7 +83,7 @@ const TravelTicketPrint = forwardRef<HTMLDivElement, { id: string }>(
             <p>
               Hora Salida :{" "}
               <span className="font-mono font-bold uppercase">
-                {data?.response?.viaje.salida.toLocaleTimeString("es-PE", {
+                {new Date(data?.response?.viaje.salida ?? 0).toLocaleTimeString("es-PE", {
                   hour: "2-digit",
                   minute: "2-digit",
                   hour12: true,
@@ -132,7 +133,7 @@ const TravelTicketPrint = forwardRef<HTMLDivElement, { id: string }>(
           <div className="flex flex-col gap-0.5 text-xs">
             <span>
               Fecha y Hora Emisión:{" "}
-              {data?.response?.fechaRegistro.toLocaleString("es-PE", {
+              {new Date(data?.response?.fechaRegistro ?? 0).toLocaleString("es-PE", {
                 day: "2-digit",
                 month: "2-digit",
                 year: "numeric",
@@ -180,7 +181,7 @@ const TravelTicketPrint = forwardRef<HTMLDivElement, { id: string }>(
               <div>
                 <p className="font-medium ">Fecha de Embarque</p>
                 <h1 className="font-mono text-4xl font-bold">
-                  {data?.response?.viaje.salida.toLocaleDateString("es-PE", {
+                  {new Date(data?.response?.viaje.salida ?? 0).toLocaleDateString("es-PE", {
                     day: "2-digit",
                     month: "2-digit",
                     year: "numeric",

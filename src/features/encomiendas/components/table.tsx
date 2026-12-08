@@ -1,10 +1,16 @@
+import { asAppError } from "@/lib/supabase/errors";
+import {
+  useDeleteEncomienda,
+  useEncomiendas,
+} from "@/shared/api/encomiendas/queries";
+
 import React, { useState } from "react";
 import { Tag, Typography, Button } from "antd";
 import { DataTable } from "@/components/common/data-table";
 import { TableToolbar } from "@/components/common/table-toolbar";
 import { TableActions } from "@/components/common/table-actions";
 import { confirmDelete } from "@/components/common/confirm-delete";
-import { api } from "@/utils/api";
+import { useAjustarContadorSede } from "@/shared/api/sedes/queries";
 import EncomiendaDetails from "./detalles-encomienda";
 import type { ColumnsType } from "antd/es/table";
 import { useMessageStore } from "@/stores/message-store";
@@ -28,17 +34,16 @@ export function EncomiendasTable({
     data: encomiendasPage,
     refetch,
     isLoading,
-  } = api.encomiendas.getAllEncomiendas.useQuery({
+  } = useEncomiendas({
     page,
     pageSize,
     search: search || undefined,
   });
   const openMessage = useMessageStore((state) => state.openMessage);
   const { data: session } = useSession();
-  const { mutateAsync: decreaseBoletoCounter } =
-    api.sedes.decreaseContadorBoletosBySedeId.useMutation();
+  const { mutateAsync: decreaseBoletoCounter } = useAjustarContadorSede();
   const deleteEncomiendaMutation =
-    api.encomiendas.deleteEncomiendaById.useMutation();
+    useDeleteEncomienda();
   //TODO: Agregar columna para ver quien lo registro
   const columns: ColumnsType = [
     {
@@ -133,16 +138,20 @@ export function EncomiendasTable({
           });
           void refetch();
         },
-        onError: (error) => {
+        onError: (error: unknown) => {
           openMessage({
-            content: error.message,
+            content: asAppError(error).message,
             type: "error",
             duration: 3,
           });
         },
       }
     );
-    await decreaseBoletoCounter({ id: session?.user.sedeId ?? "" });
+    await decreaseBoletoCounter({
+      sedeId: session?.user.sedeId ?? "",
+      campo: "contadorBoletos",
+      delta: -1,
+    });
   }
 
   return (

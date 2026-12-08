@@ -28,11 +28,11 @@ This document describes migrating **Exaya** from the **T3 Stack** (Next.js 14 **
 
 | Area                    | Change                                                                                                                                                                                            |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Identity**            | **Supabase `auth.users`** is the credential store. **`Usuario.supabaseUserId`** links Prisma to Supabase (migration `20260404140000_add_supabase_user_id`).                                       |
-| **Login identifier**    | UI still uses **username**; it maps to a synthetic email **`username@auth.exaya.app`** for Supabase (`src/shared/auth/auth-email.ts`).                                                            |
-| **Passwords in Prisma** | **`Usuario.password`** is **not** used for login anymore; mutations keep a **placeholder hash** for schema compatibility. Real passwords are updated via **Supabase Admin** in `usuarios` router. |
+| **Identity**            | **Supabase `auth.users`** is the credential store. **`Usuario.id_auth`** (uuid, unique, FK to `auth.users.id`) links Prisma to Supabase; see `sql/01_link_auth_users.sql`.                        |
+| **Login identifier**    | **Email + password** against Supabase Auth. No `username` and no synthetic `@auth.exaya.app` addresses anymore.                                                                                  |
+| **Passwords in Prisma** | **No password column exists.** Passwords are only written through the **Supabase Admin** API (`usuarios`, `perfil` routers); `bcrypt` is gone. `Usuario.email` mirrors `auth.users.email`.      |
 | **Client session**      | **`useSession` / `useSignOut`** in `src/hooks/use-session.ts` replace `next-auth/react`. Session data comes from **`auth.session`** (tRPC) + Supabase cookie refresh (`AuthStateSync`).           |
-| **Server session**      | **`getAppSession`** uses **`createServerClient`** (`src/server/supabase/server-client.ts`), then loads **`Usuario`** (by `supabaseUserId` or linked email).                                       |
+| **Server session**      | **`getAppSession`** uses **`createServerClient`** (`src/server/supabase/server-client.ts`), then loads **`Usuario`** by `idAuth`; an auth account with no linked row gets no session.              |
 | **Env**                 | **`VITE_SUPABASE_URL`**, **`VITE_SUPABASE_ANON_KEY`**, **`SUPABASE_SERVICE_ROLE_KEY`** (server only, admin API). **`NEXTAUTH_SECRET`** removed.                                                   |
 
 ---
@@ -214,7 +214,6 @@ Prisma is **not** tied to Next.js. On TanStack Start, keep **`PrismaClient` serv
 | tRPC HTTP route                    | `src/routes/api/trpc.tsx`                                             |
 | Supabase browser client            | `src/stores/supabase-store.ts`                                        |
 | Session hooks (replaces next-auth) | `src/hooks/use-session.ts`                                            |
-| Auth email helpers                 | `src/shared/auth/auth-email.ts`                                       |
 | Session types                      | `src/shared/auth/session.ts`                                          |
 | Server auth + `Usuario` resolution | `src/server/auth.ts`                                                  |
 | Supabase server / admin clients    | `src/server/supabase/server-client.ts`, `admin-client.ts`             |

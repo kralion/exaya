@@ -1,6 +1,16 @@
 [build]
   command = "bun run build"
-  publish = "dist/client"
+  publish = "dist"
+
+# SPA fallback: every route is client-side, so unknown paths must serve the shell.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
 
 [build.environment]
   # Server-only secrets that legitimately exist in server bundles.
@@ -8,5 +18,5 @@
   # VITE_CLOUDINARY_CLOUD_NAME also appears in placeholder image URLs inside
   # prisma/schema.prisma and its migration SQL (public placeholder, not a secret).
   # VITE_APP_URL and VITE_AUTH_URL = https://exaya.vercel.app; the latter's value
-  # appears hardcoded as og:url in src/routes/__root.tsx (public site URL, not a secret).
-  SECRETS_SCAN_OMIT_KEYS = "CLOUDINARY_API_SECRET,API_RENIEC_TOKEN,API_RENIEC_URL,SUPABASE_SERVICE_ROLE_KEY,DATABASE_URL,SIGNUP_INVITE_CODE,VITE_CLOUDINARY_CLOUD_NAME,VITE_APP_URL,VITE_AUTH_URL"
+  # appears hardcoded as og:url in index.html (public site URL, not a secret).
+  SECRETS_SCAN_OMIT_KEYS = "CLOUDINARY_API_SECRET,API_RENIEC_TOKEN,API_RENIEC_URL,SUPABASE_SERVICE_ROLE_KEY,DATABASE_URL,VITE_CLOUDINARY_CLOUD_NAME,VITE_APP_URL,VITE_AUTH_URL"

@@ -1,0 +1,115 @@
+import {
+  Button,
+  Divider,
+  Drawer,
+  Form,
+  Grid,
+  Input,
+  message,
+  Space,
+  Typography,
+} from "antd";
+import { Headset } from "lucide-react";
+import type React from "react";
+
+const WHATSAPP_PHONE = "+51914019629";
+
+const { Text } = Typography;
+
+export function SoporteDrawer({
+  open,
+  onClose,
+}: {
+  open: boolean;
+  onClose: () => void;
+}) {
+  const screens = Grid.useBreakpoint();
+  const [form] = Form.useForm();
+
+  const handleFinish = (values: Record<string, string>) => {
+    const text = [
+      `Hola, necesito soporte técnico.`,
+      ``,
+      `Nombre: ${values.nombre}`,
+      `Email: ${values.email ?? "No indicado"}`,
+      `Asunto: ${values.asunto}`,
+      ``,
+      `Mensaje:`,
+      `${values.mensaje}`,
+    ]
+      .join("\n")
+      .trim();
+
+    const url = `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(
+      text
+    )}`;
+    window.open(url, "_blank");
+    form.resetFields();
+    onClose();
+    message.success("Mensaje listo para enviar por WhatsApp", 3);
+  };
+
+  return (
+    <Drawer
+      placement="right"
+      open={open}
+      onClose={onClose}
+      title={
+        <Space align="center" size={8}>
+          <Headset size={18} />
+          <Text strong>Soporte</Text>
+        </Space>
+      }
+      width={screens.md ? 460 : "100%"}
+    >
+      <Form
+        form={form}
+        layout="vertical"
+        onFinish={handleFinish}
+        className="w-full p-4"
+      >
+        <Form.Item
+          name="nombre"
+          label="Nombre completo"
+          rules={[{ required: true, message: "Ingresa tu nombre" }]}
+        >
+          <Input placeholder="Juan Pérez" />
+        </Form.Item>
+        <Form.Item
+          name="email"
+          label="Correo electrónico"
+          rules={[
+            { type: "email", message: "Correo inválido" },
+            { required: false },
+          ]}
+        >
+          <Input placeholder="juan@correo.com" />
+        </Form.Item>
+        <Form.Item
+          name="asunto"
+          label="Asunto"
+          rules={[{ required: true, message: "Ingresa un asunto" }]}
+        >
+          <Input placeholder="Problema con mi boleto" />
+        </Form.Item>
+        <Form.Item
+          name="mensaje"
+          label="Descripción"
+          rules={[{ required: true, message: "Describe tu consulta" }]}
+        >
+          <Input.TextArea
+            rows={4}
+            placeholder="¿En qué te podemos ayudar?"
+          />
+        </Form.Item>
+        <Divider />
+        <Space>
+          <Button onClick={onClose}>Cancelar</Button>
+          <Button type="primary" htmlType="submit">
+            Enviar por WhatsApp
+          </Button>
+        </Space>
+      </Form>
+    </Drawer>
+  );
+}

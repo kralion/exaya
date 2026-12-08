@@ -6,5 +6,5 @@ build
 coverage
 bun.lock
 src/routeTree.gen.ts
-prisma/migrations
 src/server/generated
+src/types/public.types.ts

@@ -2,8 +2,8 @@
 
 ## 0. Project Stack
 
-- **Frontend:** Vite, React, Tanstack Start,
-- **Backend/DB:** Supabase
+- **Frontend:** Vite, React, Tanstack Router, Tanstack Query (SPA, no SSR)
+- **Backend/DB:** Supabase (PostgREST + RLS), Netlify Functions, Supabase Edge Functions
 - **Auth:** Supabase Auth
 - **Hosting:** Netlify
 - **UI:** Ant Design

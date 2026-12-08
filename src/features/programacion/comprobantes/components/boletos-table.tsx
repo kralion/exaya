@@ -1,4 +1,5 @@
-import { api } from "@/utils/api";
+import { useBoletos } from "@/shared/api/boletos/queries";
+
 import { Tag, Typography } from "antd";
 import { DataTable } from "@/components/common/data-table";
 import type { ColumnsType } from "antd/es/table";
@@ -71,7 +72,7 @@ const columns: ColumnsType = [
 ];
 
 export default function BoletosTable() {
-  const { data: boletos, isLoading } = api.boletos.getAllBoletos.useQuery();
+  const { data: boletos, isLoading } = useBoletos();
   return (
     <div className="space-y-3.5">
       <div className="flex justify-between">

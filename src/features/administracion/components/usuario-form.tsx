@@ -1,5 +1,18 @@
+import { asAppError } from "@/lib/supabase/errors";
+import { useQueryClient } from "@tanstack/react-query";
+import { qk } from "@/lib/supabase/keys";
+import { useUsuario } from "@/shared/api/usuarios/queries";
+import {
+  useCreateUsuario,
+  useDisableUsuario,
+  useUpdateUsuario,
+  type UsuarioMutationResult,
+} from "@/shared/api/usuarios/queries";
+import { useValidarDni } from "@/shared/api/clientes/queries";
+
 import { useMessageStore } from "@/stores/message-store";
-import { api, type AppTRPCClientError, type RouterOutputs } from "@/utils/api";
+import { useSedes } from "@/shared/api/sedes/queries";
+import type { Sede } from "@/shared/api/sedes/types";
 import {
   Button,
   Form,
@@ -49,7 +62,7 @@ const rolesSistema: CascaderProps["options"] = [
   },
 ];
 
-type SedeRow = RouterOutputs["sedes"]["getAllSedes"][number];
+type SedeRow = Sede;
 
 const formItemLayout = {
   labelCol: {
@@ -72,28 +85,21 @@ export function UsuarioForm({
   const [source, setSource] = useState<string>();
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const [form] = Form.useForm();
-  const { data: reniecResponse, error: errorValidacionDNI } =
-    api.clientes.validateDni.useQuery(
-      {
-        dni: form.getFieldValue("usuarioDni") as string,
-      },
-      {
-        enabled: usuarioDni?.length === 8,
-      }
-    );
-  const utils = api.useUtils();
-  const createUsuarioMutation = api.usuarios.createUser.useMutation();
-  const usuarioDisableMutation = api.usuarios.disableUser.useMutation();
-
-  const updateUserMutation = api.usuarios.updateUser.useMutation();
-  const { data: sedes, isLoading: isLoadingSedes } =
-    api.sedes.getAllSedes.useQuery(undefined, { enabled: isModalOpen });
-  const { data: usuarioSingle, refetch } = api.usuarios.getUsuarioById.useQuery(
-    {
-      id: usuarioIdToEdit,
-    },
-    { enabled: isModalOpen && !!usuarioIdToEdit }
+  const { data: reniecResponse, error: errorValidacionDNI } = useValidarDni(
+    (form.getFieldValue("usuarioDni") as string) ?? "",
+    { enabled: usuarioDni?.length === 8 }
   );
+  const queryClient = useQueryClient();
+  const createUsuarioMutation = useCreateUsuario();
+  const usuarioDisableMutation = useDisableUsuario();
+
+  const updateUserMutation = useUpdateUsuario();
+  const { data: sedes, isLoading: isLoadingSedes } = useSedes({
+    enabled: isModalOpen,
+  });
+  const { data: usuarioSingle, refetch } = useUsuario(usuarioIdToEdit, {
+    enabled: isModalOpen && !!usuarioIdToEdit,
+  });
 
   const handleCancel = () => {
     setIsModalOpen(false);
@@ -107,16 +113,16 @@ export function UsuarioForm({
       { id },
 
       {
-        onSuccess: (response: RouterOutputs["usuarios"]["disableUser"]) => {
+        onSuccess: (response: UsuarioMutationResult) => {
           openMessage({
             content: response.message,
             type: "success",
             duration: 3,
           });
         },
-        onError: (error: AppTRPCClientError) => {
+        onError: (error: unknown) => {
           openMessage({
-            content: error.message,
+            content: asAppError(error).message,
             type: "error",
             duration: 3,
           });
@@ -142,7 +148,7 @@ export function UsuarioForm({
       {
         // eslint-disable-next-line @typescript-eslint/no-misused-promises
         onSuccess: async (
-          response: RouterOutputs["usuarios"]["updateUser"]
+          response: UsuarioMutationResult
         ) => {
           openMessage({
             content: response.message,
@@ -150,11 +156,11 @@ export function UsuarioForm({
             type: "success",
           });
           handleCancel();
-          await utils.usuarios.getAllUsuarios.invalidate();
+          await queryClient.invalidateQueries({ queryKey: qk.usuarios.all });
         },
-        onError: (error: AppTRPCClientError) => {
+        onError: (error: unknown) => {
           openMessage({
-            content: error.message,
+            content: asAppError(error).message,
             duration: 3,
             type: "error",
           });
@@ -171,10 +177,20 @@ export function UsuarioForm({
         type: "error",
       });
     }
+
+    if (!values.password) {
+      return openMessage({
+        content: "La contraseña es obligatoria para crear un usuario",
+        duration: 3,
+        type: "error",
+      });
+    }
+
     const apellidosConductor = `${reniecResponse.data.apellidoPaterno} ${reniecResponse.data.apellidoMaterno}`;
     createUsuarioMutation.mutate(
       {
         ...values,
+        password: values.password,
         foto: source,
         nombres: reniecResponse.data.nombres,
         apellidos: apellidosConductor,
@@ -183,7 +199,7 @@ export function UsuarioForm({
       {
         // eslint-disable-next-line @typescript-eslint/no-misused-promises
         onSuccess: async (
-          response: RouterOutputs["usuarios"]["createUser"]
+          response: UsuarioMutationResult
         ) => {
           openMessage({
             content: response.message,
@@ -191,11 +207,11 @@ export function UsuarioForm({
             type: "success",
           });
           handleCancel();
-          await utils.usuarios.getAllUsuarios.invalidate();
+          await queryClient.invalidateQueries({ queryKey: qk.usuarios.all });
         },
-        onError: (error: AppTRPCClientError) => {
+        onError: (error: unknown) => {
           openMessage({
-            content: error.message,
+            content: asAppError(error).message,
             duration: 3,
             type: "error",
           });
@@ -217,7 +233,7 @@ export function UsuarioForm({
       form.setFieldsValue({
         usuarioDni: usuarioSingle.response.usuarioDni,
         telefono: usuarioSingle.response.telefono,
-        username: usuarioSingle.response.username,
+        email: usuarioSingle.response.email,
         isDeleted: usuarioSingle.response.isDeleted,
         rol: usuarioSingle.response.rol,
         sedeId: usuarioSingle.response.sedeId,
@@ -337,18 +353,23 @@ export function UsuarioForm({
             />
           </Form.Item>
           <Form.Item
-            name="username"
-            label="Usuario"
-            tooltip="Usuario para acceso al sistema"
+            name="email"
+            label="Correo"
+            tooltip="Correo con el que el usuario inicia sesión"
             rules={[
               {
                 required: true,
                 message: "Requerido",
                 whitespace: true,
               },
+              { type: "email", message: "Correo inválido" },
             ]}
           >
-            <Input placeholder="exaya-user" type="text" />
+            <Input
+              placeholder="usuario@exaya.app"
+              type="email"
+              autoComplete="email"
+            />
           </Form.Item>
           <Form.Item
             name="password"
@@ -358,6 +379,8 @@ export function UsuarioForm({
                 required: !usuarioIdToEdit,
                 message: "Requerido",
               },
+              { min: 8, message: "Mínimo 8 caracteres" },
+              { max: 72, message: "Máximo 72 caracteres" },
             ]}
           >
             <Input.Password

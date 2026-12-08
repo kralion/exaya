@@ -71,31 +71,54 @@ export const rutaSchema = z.object({
 });
 
 // Usuario Schema
+// Auth (email + password) lives in Supabase; `password` is only an input for the
+// Supabase admin API and is never persisted in Prisma.
 export const usuarioSchema = z.object({
-  username: z.string(),
+  email: z.string().trim().email("Correo inválido"),
   isDeleted: z.boolean().optional(),
   nombres: z.string(),
   sedeId: z.string(),
   apellidos: z.string(),
-  password: z.string(),
+  // Optional on edition: the admin form sends an empty string when the password
+  // is left untouched, which must not fail the 8-char rule.
+  password: z.preprocess(
+    (value) => (value === "" ? undefined : value),
+    z
+      .string()
+      .min(8, "Mínimo 8 caracteres")
+      .max(72, "Máximo 72 caracteres")
+      .optional()
+  ),
   usuarioDni: z.string().min(8).max(8),
   rol: z.enum(["USER", "ADMIN", "GUEST"]),
   foto: z.string().optional(),
   telefono: z.string().min(9).max(9),
 });
 
+/** Creation always needs a password, edition does not. */
+export const createUsuarioSchema = usuarioSchema.extend({
+  password: z.string().min(8, "Mínimo 8 caracteres").max(72, "Máximo 72 caracteres"),
+});
+
 // Sign up Schema (invite-only self-registration)
 export const signUpSchema = z.object({
-  inviteCode: z.string().trim().min(1, "Ingresa el código de invitación"),
-  username: z
+  // Datos de la empresa (tenant). El slug es la identidad pública: en minúsculas, sin
+  // acentos y sin espacios. La misma regla que el CHECK de la tabla.
+  empresaNombre: z.string().trim().min(1, "Ingresa el nombre de tu empresa"),
+  empresaSlug: z
     .string()
     .trim()
-    .min(3, "Mínimo 3 caracteres")
-    .max(30, "Máximo 30 caracteres")
+    .toLowerCase()
     .regex(
-      /^[a-zA-Z0-9._-]+$/,
-      "Solo letras, números, punto, guion y guion bajo"
+      /^[a-z0-9][a-z0-9-]{1,30}[a-z0-9]$/,
+      "Solo minúsculas, números y guiones (3 a 32)"
     ),
+  // Primera sede de la empresa. Sus series son obligatorias y no cambian después.
+  sedeAgencia: z.string().trim().min(1, "Ingresa el nombre de la sede"),
+  sedeUbicacion: z.string().trim().min(1, "Ingresa la ubicación de la sede"),
+  serieBoleto: z.enum(["B001", "B002", "B003", "B004"]),
+  serieFactura: z.enum(["F001", "F002", "F003", "F004"]),
+  email: z.string().trim().email("Correo inválido").max(255),
   password: z
     .string()
     .min(8, "Mínimo 8 caracteres")
@@ -104,7 +127,6 @@ export const signUpSchema = z.object({
   apellidos: z.string().trim().min(1, "Ingresa tus apellidos"),
   usuarioDni: z.string().regex(/^\d{8}$/, "El DNI debe tener 8 dígitos"),
   telefono: z.string().regex(/^\d{9}$/, "El teléfono debe tener 9 dígitos"),
-  sedeId: z.string().min(1, "Selecciona una sede"),
 });
 
 // Perfil Schema (self-service profile update)
@@ -150,4 +172,5 @@ export type Conductor = z.infer<typeof conductorSchema>;
 export type Encomienda = z.infer<typeof encomiendaSchema>;
 export type Ruta = z.infer<typeof rutaSchema>;
 export type Usuario = z.infer<typeof usuarioSchema>;
+export type CreateUsuario = z.infer<typeof createUsuarioSchema>;
 export type Viaje = z.infer<typeof viajeSchema>;

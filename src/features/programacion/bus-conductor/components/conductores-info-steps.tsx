@@ -1,4 +1,3 @@
-import { api, type RouterOutputs } from "@/utils/api";
 import { Button } from "antd";
 import { DataTable } from "@/components/common/data-table";
 import { TableToolbar } from "@/components/common/table-toolbar";
@@ -8,8 +7,8 @@ import type { ColumnsType } from "antd/es/table";
 import { CheckCircle, XCircle, Edit, PlusCircle, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { ConductorForm } from "./conductor-form";
-
-type ConductorRow = RouterOutputs["conductores"]["getAllConductores"][number];
+import { useConductores, useDeleteConductor } from "@/shared/api/bus-conductor/queries";
+import type { ConductorRow } from "@/shared/api/bus-conductor/types";
 
 function capitalizeFirstLetter(string: string | undefined) {
   if (string === undefined) {
@@ -23,14 +22,10 @@ function capitalizeFirstLetter(string: string | undefined) {
 }
 
 export function ConductoresInformacion() {
-  const { data: conductoresRegistrados, isLoading } =
-    api.conductores.getAllConductores.useQuery();
+  const { data: conductoresRegistrados, isLoading } = useConductores();
   const [conductorIdToEdit, setConductorIdToEdit] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const utils = api.useUtils();
-  const deleteConductorMutation = api.conductores.deleteConductor.useMutation({
-    onSuccess: () => utils.conductores.getAllConductores.invalidate(),
-  });
+  const deleteConductorMutation = useDeleteConductor();
 
   const columns: ColumnsType<ConductorRow> = [
     {

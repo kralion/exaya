@@ -1,6 +1,11 @@
+import { asAppError } from "@/lib/supabase/errors";
+import {
+  useEncomienda,
+  useUpdateEstadoEncomienda,
+} from "@/shared/api/encomiendas/queries";
+
 import ParcelTicketPrint from "./parcel-ticket";
 import { useMessageStore } from "@/stores/message-store";
-import { api } from "@/utils/api";
 import { Button, Modal, Popconfirm, Tag } from "antd";
 import { useRef } from "react";
 import { useReactToPrint } from "react-to-print";
@@ -13,12 +18,8 @@ type Props = {
 
 export default function EncomiendaDetails({ id, open, onClose }: Props) {
   const openMessage = useMessageStore((state) => state.openMessage);
-  const { mutate: statusMutation } =
-    api.encomiendas.updateEncomiendaStatus.useMutation();
-  const { data: encomienda } = api.encomiendas.getEncomiendaById.useQuery(
-    { id },
-    { enabled: open }
-  );
+  const { mutate: statusMutation } = useUpdateEstadoEncomienda();
+  const { data: encomienda } = useEncomienda(id, { enabled: open });
   const ref = useRef(null);
 
   const handlePrint = useReactToPrint({
@@ -40,9 +41,9 @@ export default function EncomiendaDetails({ id, open, onClose }: Props) {
             duration: 3,
           });
         },
-        onError: (error) => {
+        onError: (error: unknown) => {
           openMessage({
-            content: error.message,
+            content: asAppError(error).message,
             type: "error",
             duration: 3,
           });

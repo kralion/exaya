@@ -2,7 +2,13 @@ import type { z } from "zod";
 // eslint-disable-next-line @typescript-eslint/consistent-type-imports
 import { conductorSchema } from "@/schemas";
 import { useMessageStore } from "@/stores/message-store";
-import { api, type AppTRPCClientError, type RouterOutputs } from "@/utils/api";
+import { useValidarDni } from "@/shared/api/clientes/queries";
+import { asAppError } from "@/lib/supabase/errors";
+import {
+  useConductor,
+  useCreateConductor,
+  useUpdateConductor,
+} from "@/shared/api/bus-conductor/queries";
 import {
   Button,
   Form,
@@ -33,7 +39,6 @@ export function ConductorForm({
   const [source, setSource] = useState<string>();
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const openMessage = useMessageStore((state) => state.openMessage);
-  const utils = api.useUtils();
   const handleCancel = () => {
     form.resetFields();
     setIsModalOpen(false);
@@ -42,23 +47,15 @@ export function ConductorForm({
   };
   const [form] = Form.useForm();
   const [conductorDNI, setConductorDNI] = useState("");
-  const createConductorMutation = api.conductores.createConductor.useMutation();
-  const updateConductorMutation = api.conductores.updateConductor.useMutation();
-  const { data: conductorSingle } = api.conductores.getConductorById.useQuery(
-    {
-      id: conductorIdToEdit,
-    },
-    { enabled: isModalOpen && !!conductorIdToEdit }
+  const createConductorMutation = useCreateConductor();
+  const updateConductorMutation = useUpdateConductor();
+  const { data: conductorSingle } = useConductor(conductorIdToEdit, {
+    enabled: isModalOpen && !!conductorIdToEdit,
+  });
+  const { data: reniecResponse, error: errorValidacionDNI } = useValidarDni(
+    conductorDNI ?? "",
+    { enabled: conductorDNI?.length === 8 }
   );
-  const { data: reniecResponse, error: errorValidacionDNI } =
-    api.clientes.validateDni.useQuery(
-      {
-        dni: conductorDNI,
-      },
-      {
-        enabled: conductorDNI?.length === 8,
-      }
-    );
   function handleUpdateConductor(values: z.infer<typeof conductorSchema>) {
     if (!reniecResponse?.data) {
       return openMessage({
@@ -78,24 +75,20 @@ export function ConductorForm({
         apellidos: apellidosConductor,
       },
       {
-        // eslint-disable-next-line @typescript-eslint/no-misused-promises
-        onSuccess: async (
-          response: RouterOutputs["conductores"]["updateConductor"]
-        ) => {
+        onSuccess: (response: { message: string }) => {
           openMessage({
             content: response.message,
             duration: 3,
             type: "success",
           });
-          await utils.conductores.getAllConductores.invalidate();
           form.resetFields();
           setConductorDNI("");
           setSource(undefined);
           setIsModalOpen(false);
         },
-        onError: (error: AppTRPCClientError) => {
+        onError: (error: unknown) => {
           openMessage({
-            content: error.message,
+            content: asAppError(error).message,
             duration: 3,
             type: "error",
           });
@@ -122,24 +115,20 @@ export function ConductorForm({
         apellidos: apellidosConductor,
       },
       {
-        // eslint-disable-next-line @typescript-eslint/no-misused-promises
-        onSuccess: async (
-          response: RouterOutputs["conductores"]["createConductor"]
-        ) => {
+        onSuccess: (response: { message: string }) => {
           openMessage({
             content: response.message,
             duration: 3,
             type: "success",
           });
 
-          await utils.conductores.getAllConductores.invalidate();
           form.resetFields();
           setConductorDNI("");
           setSource(undefined);
         },
-        onError: (error: AppTRPCClientError) => {
+        onError: (error: unknown) => {
           openMessage({
-            content: error.message,
+            content: asAppError(error).message,
             duration: 3,
             type: "error",
           });

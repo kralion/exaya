@@ -1,4 +1,5 @@
-import { api } from "@/utils/api";
+import { useFacturasEncomiendas } from "@/shared/api/encomiendas/queries";
+
 import { Tag, Tooltip, Typography } from "antd";
 import { DataTable } from "@/components/common/data-table";
 import type { ColumnsType } from "antd/es/table";
@@ -95,7 +96,7 @@ const columns: ColumnsType = [
 
 export default function FacturasTable() {
   const { data: facturas, isLoading } =
-    api.encomiendas.getAllFacturasEncomiendas.useQuery();
+    useFacturasEncomiendas();
   return (
     <div className="my-7 space-y-3.5">
       <Title level={5}>Facturas Recientes</Title>

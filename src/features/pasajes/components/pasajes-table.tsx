@@ -1,4 +1,4 @@
-import { api } from "@/utils/api";
+import { useViajesPorFechaCompleto } from "@/shared/api/viajes/queries";
 import { Button, Space, Tag, Tooltip, Typography } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import { type Dayjs } from "dayjs";
@@ -20,9 +20,9 @@ type Viaje = {
 };
 
 export function PasajesTable({ dayQuery }: { dayQuery: Dayjs }) {
-  const { data: viajes, isLoading } = api.shared.getViajesByDate.useQuery({
-    date: dayQuery.format("YYYY-MM-DD"),
-  });
+  const { data: viajes, isLoading } = useViajesPorFechaCompleto(
+    dayQuery.format("YYYY-MM-DD")
+  );
   const navigate = useNavigate();
   const { data: session } = useSession();
   const origenFilterItems = ((viajes?.response as Viaje[]) || [])
@@ -210,7 +210,7 @@ export function PasajesTable({ dayQuery }: { dayQuery: Dayjs }) {
     <DataTable
       expandable={{
         expandedRowRender: (record: {
-          salida: Date;
+          salida: string;
           bus: { asientos: number };
           boletos: any[];
         }) => (

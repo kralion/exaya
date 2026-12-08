@@ -1,5 +1,7 @@
+import { asAppError } from "@/lib/supabase/errors";
+import { useDeleteUsuario, useUsuarios } from "@/shared/api/usuarios/queries";
+
 import { useMessageStore } from "@/stores/message-store";
-import { api } from "@/utils/api";
 import { Trash2, PlusCircle, Edit } from "lucide-react";
 
 import { Alert, Avatar, Button, Tag, Typography } from "antd";
@@ -32,12 +34,12 @@ export default function UsuariosTable({
     isLoading,
     isError,
     refetch,
-  } = api.usuarios.getAllUsuarios.useQuery({
+  } = useUsuarios({
     page,
     pageSize,
     search: search || undefined,
   });
-  const usuarioDeleteMutation = api.usuarios.deleteUser.useMutation();
+  const usuarioDeleteMutation = useDeleteUsuario();
   const openMessage = useMessageStore((state) => state.openMessage);
   function capitalizeFirstLetter(string: string | undefined) {
     if (string === undefined) {
@@ -61,9 +63,9 @@ export default function UsuariosTable({
             duration: 3,
           });
         },
-        onError: (error) => {
+        onError: (error: unknown) => {
           openMessage({
-            content: error.message,
+            content: asAppError(error).message,
             type: "error",
             duration: 3,
           });
@@ -184,7 +186,7 @@ export default function UsuariosTable({
               favor{" "}
               <Typography.Link href=".">recargue la página</Typography.Link>. Si
               el error persiste contacte con el área de{" "}
-              <Link to="/soporte">
+              <Link to="/contacto">
                 <Text code>Soporte</Text>
               </Link>
             </Text>
@@ -194,7 +196,7 @@ export default function UsuariosTable({
         />
       )}
       <TableToolbar
-        searchPlaceholder="Buscar por nombres, apellidos o DNI"
+        searchPlaceholder="Buscar por nombres, apellidos, DNI o correo"
         onSearch={(value) => {
           setSearch(value);
           setPage(1);

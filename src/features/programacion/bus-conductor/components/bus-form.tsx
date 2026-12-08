@@ -1,5 +1,10 @@
 import { useMessageStore } from "@/stores/message-store";
-import { api, type AppTRPCClientError, type RouterOutputs } from "@/utils/api";
+import { asAppError } from "@/lib/supabase/errors";
+import {
+  useBus,
+  useCreateBus,
+  useUpdateBus,
+} from "@/shared/api/bus-conductor/queries";
 import { Form, Input, Modal, Space, Typography, Upload, Button } from "antd";
 import type { UploadProps } from "antd";
 import { useEffect, useState } from "react";
@@ -19,17 +24,14 @@ const { Title, Text } = Typography;
 export function BusForm({ busIdToEdit, isModalOpen, setIsModalOpen }: Props) {
   const [form] = Form.useForm();
   const openMessage = useMessageStore((state) => state.openMessage);
-  const utils = api.useUtils();
   const [source, setSource] = useState<string>();
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
-  const { mutate: createBusMutation, isLoading } =
-    api.buses.createBus.useMutation();
+  const { mutate: createBusMutation, isLoading } = useCreateBus();
   const { mutate: updateBusMutation, isLoading: isLoadingUpdate } =
-    api.buses.updateBus.useMutation();
-  const { data: busSingle } = api.buses.getBusById.useQuery(
-    { id: busIdToEdit },
-    { enabled: isModalOpen && !!busIdToEdit }
-  );
+    useUpdateBus();
+  const { data: busSingle } = useBus(busIdToEdit, {
+    enabled: isModalOpen && !!busIdToEdit,
+  });
 
   const handleCancel = () => {
     setIsModalOpen(false);
@@ -55,19 +57,17 @@ export function BusForm({ busIdToEdit, isModalOpen, setIsModalOpen }: Props) {
       foto: source,
     };
     const callbacks = {
-      // eslint-disable-next-line @typescript-eslint/no-misused-promises
-      onSuccess: async (response: { message: string }) => {
+      onSuccess: (response: { message: string }) => {
         openMessage({
           content: response.message,
           type: "success",
           duration: 3,
         });
         handleCancel();
-        await utils.buses.getAllBuses.invalidate();
       },
-      onError: (error: AppTRPCClientError) => {
+      onError: (error: unknown) => {
         openMessage({
-          content: error.message,
+          content: asAppError(error).message,
           type: "error",
           duration: 3,
         });

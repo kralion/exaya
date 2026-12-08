@@ -1,4 +1,7 @@
-import { Drawer, Grid, Tabs } from "antd";
+import { Button, Divider, Drawer, Grid, Space, Tabs } from "antd";
+import { useSignOut } from "@/hooks/use-session";
+import { useThemeStore } from "@/stores/theme-store";
+import { LogOut, Moon, Sun } from "lucide-react";
 
 import { CambiarPasswordForm } from "./cambiar-password-form";
 import { PerfilForm } from "./perfil-form";
@@ -11,6 +14,14 @@ export function PerfilDrawer({
   onClose: () => void;
 }) {
   const screens = Grid.useBreakpoint();
+  const theme = useThemeStore((state) => state.theme);
+  const setTheme = useThemeStore((state) => state.setTheme);
+  const signOut = useSignOut();
+  const isDark = theme === "dark";
+
+  const handleSignOut = () => {
+    void signOut();
+  };
 
   return (
     <Drawer
@@ -20,6 +31,26 @@ export function PerfilDrawer({
       title="Mi perfil"
       width={screens.md ? 460 : "100%"}
     >
+      <Space direction="vertical" className="w-full p-4" size="middle">
+        <Button
+          type="text"
+          className="w-full"
+          onClick={() => setTheme(isDark ? "defaultAlgorithm" : "dark")}
+        >
+          {isDark ? <Sun size={16} /> : <Moon size={16} />}
+          {isDark ? "Tema Claro" : "Tema Oscuro"}
+        </Button>
+        <Divider />
+        <Button
+          type="text"
+          danger
+          className="w-full text-left"
+          onClick={handleSignOut}
+        >
+          <LogOut size={16} />
+          Salir
+        </Button>
+      </Space>
       <Tabs
         items={[
           {

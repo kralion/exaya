@@ -1,5 +1,6 @@
+import { asAppError } from "@/lib/supabase/errors";
 import { useMessageStore } from "@/stores/message-store";
-import { api } from "@/utils/api";
+import { useCambiarPassword } from "@/shared/api/perfil/queries";
 import { Button, Form, Input, Typography } from "antd";
 
 const { Text } = Typography;
@@ -14,13 +15,13 @@ export function CambiarPasswordForm() {
   const [form] = Form.useForm<CambiarPasswordValues>();
   const openMessage = useMessageStore((state) => state.openMessage);
 
-  const cambiarPassword = api.perfil.cambiarPassword.useMutation({
+  const cambiarPassword = useCambiarPassword({
     onSuccess: (response) => {
       openMessage({ content: response.message, type: "success", duration: 3 });
       form.resetFields();
     },
-    onError: (error) => {
-      openMessage({ content: error.message, type: "error", duration: 3 });
+    onError: (error: unknown) => {
+      openMessage({ content: asAppError(error).message, type: "error", duration: 3 });
     },
   });
 

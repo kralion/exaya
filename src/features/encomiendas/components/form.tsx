@@ -1,3 +1,14 @@
+import { toWallClock } from "@/lib/supabase/dates";
+import { qk } from "@/lib/supabase/keys";
+import { useQueryClient } from "@tanstack/react-query";
+import { asAppError } from "@/lib/supabase/errors";
+import {
+  useCreateEncomienda,
+  useEncomienda,
+  useUpdateEncomienda,
+} from "@/shared/api/encomiendas/queries";
+import { useViajesPorFechaCompleto } from "@/shared/api/viajes/queries";
+
 import {
   Button,
   DatePicker,
@@ -14,7 +25,7 @@ import { encomiendaSchema } from "@/schemas";
 import dayjs, { type Dayjs } from "dayjs";
 import { useSession } from "@/hooks/use-session";
 import { Building, Building2 } from "lucide-react";
-import { api } from "@/utils/api";
+import { useValidarDni } from "@/shared/api/clientes/queries";
 import { useEffect, useState } from "react";
 import type { z } from "zod";
 import { customAlphabet } from "nanoid";
@@ -37,13 +48,10 @@ export function EncomiendasForm({
   const nanoid = customAlphabet("0123456789abcdef", 6);
 
   const [trackingCode, setTrackingCode] = useState(nanoid());
-  const utils = api.useUtils();
-  const { data: singleEncomienda } = api.encomiendas.getEncomiendaById.useQuery(
-    {
-      id: encomiendaIdToEdit,
-    },
-    { enabled: !!encomiendaIdToEdit }
-  );
+  const queryClient = useQueryClient();
+  const { data: singleEncomienda } = useEncomienda(encomiendaIdToEdit, {
+    enabled: !!encomiendaIdToEdit,
+  });
   const [remitenteDNI, setRemitenteDNI] = useState("");
 
   const [destinatarioDNI, setDestinatarioDNI] = useState("");
@@ -51,35 +59,26 @@ export function EncomiendasForm({
   const {
     data: viajesDiariosDisponibles,
     isLoading: isLoadingViajesDiariosDisponibles,
-  } = api.shared.getViajesByDateFull.useQuery({
-    date: dateQuery.format("YYYY-MM-DD"),
-  });
+  } = useViajesPorFechaCompleto(dateQuery.format("YYYY-MM-DD"));
   const openMessage = useMessageStore((state) => state.openMessage);
   const [facturaUI, setFacturaUI] = useState(false);
 
   const {
     mutateAsync: createEncomiendaMutation,
     isLoading: isLoadingCreateEncomienda,
-  } = api.encomiendas.createEncomienda.useMutation();
+  } = useCreateEncomienda();
   const {
     mutateAsync: updateEncomiendaMutation,
     isLoading: isLoadingUpdateEncomienda,
-  } = api.encomiendas.updateEncomienda.useMutation();
+  } = useUpdateEncomienda();
 
-  const { data: receptorInformacion } = api.clientes.validateDni.useQuery(
-    {
-      dni: destinatarioDNI,
-    },
-    {
-      enabled:
-        destinatarioDNI.length === 8 &&
-        destinatarioDNI !== singleEncomienda?.response?.destinatarioDni,
-    }
-  );
-  const { data: remitenteInformacion } = api.clientes.validateDni.useQuery(
-    {
-      dni: form.getFieldValue("remitenteDni") as string,
-    },
+  const { data: receptorInformacion } = useValidarDni(destinatarioDNI, {
+    enabled:
+      destinatarioDNI.length === 8 &&
+      destinatarioDNI !== singleEncomienda?.response?.destinatarioDni,
+  });
+  const { data: remitenteInformacion } = useValidarDni(
+    form.getFieldValue("remitenteDni") as string,
     {
       enabled:
         remitenteDNI.length === 8 &&
@@ -100,7 +99,9 @@ export function EncomiendasForm({
         precio: parseFloat(values.precio.toString()),
         id: encomiendaIdToEdit,
         serie,
-        fechaEnvio: new Date(values.fechaEnvio),
+        razonSocial: values.razonSocial ?? null,
+        ruc: values.ruc ?? null,
+        fechaEnvio: toWallClock(values.fechaEnvio),
         remitenteNombres: remitenteInformacion?.data?.nombres
           ? remitenteInformacion?.data?.nombres
           : singleEncomienda?.response?.remitenteNombres || "",
@@ -134,9 +135,9 @@ export function EncomiendasForm({
           setDestinatarioDNI("");
         },
 
-        onError: (error) => {
+        onError: (error: unknown) => {
           openMessage({
-            content: error.message,
+            content: asAppError(error).message,
             type: "error",
             duration: 3,
           });
@@ -170,7 +171,9 @@ export function EncomiendasForm({
         precio: parseFloat(values.precio.toString()),
         codigoRastreo: trackingCode,
         serie,
-        fechaEnvio: new Date(values.fechaEnvio),
+        razonSocial: values.razonSocial ?? null,
+        ruc: values.ruc ?? null,
+        fechaEnvio: toWallClock(values.fechaEnvio),
         remitenteNombres: remitenteInformacion.data.nombres,
         remitenteApellidos: `${remitenteInformacion.data.apellidoPaterno} ${remitenteInformacion.data.apellidoMaterno}`,
         destinatarioNombres: receptorInformacion.data.nombres,
@@ -189,9 +192,9 @@ export function EncomiendasForm({
           });
         },
 
-        onError: (error) => {
+        onError: (error: unknown) => {
           openMessage({
-            content: error.message,
+            content: asAppError(error).message,
             type: "error",
             duration: 3,
           });
@@ -206,7 +209,7 @@ export function EncomiendasForm({
     } else {
       await handleCreateEncomienda(values);
     }
-    await utils.encomiendas.getAllEncomiendas.invalidate();
+    await queryClient.invalidateQueries({ queryKey: qk.encomiendas.all });
   }
 
   useEffect(() => {
@@ -242,7 +245,7 @@ export function EncomiendasForm({
   return (
     <Modal
       centered
-      width={900}
+      width={600}
       footer={null}
       open={isModalOpen}
       onCancel={handleCancel}
@@ -255,7 +258,7 @@ export function EncomiendasForm({
         // eslint-disable-next-line @typescript-eslint/no-misused-promises
         onFinish={onFinish}
         scrollToFirstError
-        className="flex flex-col lg:grid lg:grid-flow-row lg:grid-cols-4 lg:gap-4"
+        className="flex flex-col gap-4"
       >
         <Form.Item
           name="remitenteDni"
@@ -354,125 +357,117 @@ export function EncomiendasForm({
             className="w-full"
           />
         </Form.Item>
-        <div className="lg:col-span-2 lg:flex lg:gap-4">
-          <Form.Item
-            name="fechaEnvio"
-            label="Fecha de Envío"
-            rules={[{ required: true, message: "Selecciona" }]}
-          >
-            <DatePicker
-              onChange={(date) => setDateQuery(date)}
-              placeholder=""
-              className="w-full lg:w-[150px]"
-            />
-          </Form.Item>
-          <Form.Item
-            name="viajeId"
-            tooltip="En qué viaje llevará la encomienda"
-            help="Sé cuidadoso, este valor es importante"
-            label="Viaje"
-            rules={[
-              {
-                required: true,
-                message: "Selecciona",
-              },
-            ]}
-          >
-            <Select
-              status="warning"
-              loading={isLoadingViajesDiariosDisponibles}
-              className="w-full lg:w-[340px]"
-            >
-              {viajesDiariosDisponibles?.response?.map(
-                (viaje: {
-                  ruta: { ciudadOrigen: string; ciudadDestino: string };
-                  id: string;
-                  salida: Date;
-                }) => (
-                  <Select.Option key={viaje.id} value={viaje.id}>
-                    {viaje.ruta.ciudadOrigen} - {viaje.ruta.ciudadDestino} -{" "}
-                    {new Date(viaje.salida).toLocaleTimeString([], {
-                      hour: "2-digit",
-                      minute: "2-digit",
-                      hour12: true,
-                    })}
-                  </Select.Option>
-                )
-              )}
-            </Select>
-          </Form.Item>
-        </div>
-        <div className="flex gap-4">
-          <Form.Item
-            name="precio"
-            label="Precio"
-            rules={[
-              {
-                min: 1,
-                required: true,
-                message: "Requerido",
-              },
-              {
-                pattern: /^[0-9]+(\.[0-9]+)?$/,
-                message: "Solo valores numéricos",
-              },
-            ]}
-          >
-            <Input addonBefore="S/." type="number" />
-          </Form.Item>
-          <Form.Item
-            name="destino"
-            label="Destino"
-            rules={[{ required: true, message: "Requerido" }]}
-          >
-            <Select className="min-w-[140px]">
-              <Select.Option value="Huanta">Huanta</Select.Option>
-              <Select.Option value="Ayacucho">Ayacucho</Select.Option>
-              <Select.Option value="Huancayo">Huancayo</Select.Option>
-            </Select>
-          </Form.Item>
-        </div>
-        <div className="flex justify-between">
-          <Form.Item
-            name="factura"
-            label="Comprobante"
-            rules={[
-              {
-                required: true,
-                message: "Selecciona",
-              },
-            ]}
-          >
-            <Select
-              onChange={(value) => setFacturaUI(value as boolean)}
-              style={{ width: 150 }}
-            >
-              <Select.Option value={false}>Boleto</Select.Option>
-              <Select.Option value={true}>Factura</Select.Option>
-            </Select>
-          </Form.Item>
-          <Form.Item
-            name="pagado"
-            tooltip="¿La encomienda va ir pagada
-            ?"
-            label="Pagado"
-          >
-            <Switch
-              checkedChildren="Sí"
-              unCheckedChildren="No"
-              className=" w-[130px] bg-red-500 shadow-lg lg:w-[80px]"
-            />
-          </Form.Item>
-        </div>
         <Form.Item
-          className="col-span-2"
+          name="fechaEnvio"
+          label="Fecha de Envío"
+          rules={[{ required: true, message: "Selecciona" }]}
+        >
+          <DatePicker
+            onChange={(date) => setDateQuery(date)}
+            placeholder=""
+            className="w-full"
+          />
+        </Form.Item>
+        <Form.Item
+          name="viajeId"
+          tooltip="En qué viaje llevará la encomienda"
+          help="Sé cuidadoso, este valor es importante"
+          label="Viaje"
+          rules={[
+            {
+              required: true,
+              message: "Selecciona",
+            },
+          ]}
+        >
+          <Select
+            status="warning"
+            loading={isLoadingViajesDiariosDisponibles}
+            className="w-full"
+          >
+            {viajesDiariosDisponibles?.response?.map(
+              (viaje: {
+                ruta: { ciudadOrigen: string; ciudadDestino: string };
+                id: string;
+                salida: string;
+              }) => (
+                <Select.Option key={viaje.id} value={viaje.id}>
+                  {viaje.ruta.ciudadOrigen} - {viaje.ruta.ciudadDestino} -{" "}
+                  {new Date(viaje.salida).toLocaleTimeString([], {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                    hour12: true,
+                  })}
+                </Select.Option>
+              )
+            )}
+          </Select>
+        </Form.Item>
+        <Form.Item
+          name="precio"
+          label="Precio"
+          rules={[
+            {
+              min: 1,
+              required: true,
+              message: "Requerido",
+            },
+            {
+              pattern: /^[0-9]+(\.[0-9]+)?$/,
+              message: "Solo valores numéricos",
+            },
+          ]}
+        >
+          <Input addonBefore="S/." type="number" className="w-full" />
+        </Form.Item>
+        <Form.Item
+          name="destino"
+          label="Destino"
+          rules={[{ required: true, message: "Requerido" }]}
+        >
+          <Select className="w-full">
+            <Select.Option value="Huanta">Huanta</Select.Option>
+            <Select.Option value="Ayacucho">Ayacucho</Select.Option>
+            <Select.Option value="Huancayo">Huancayo</Select.Option>
+          </Select>
+        </Form.Item>
+        <Form.Item
+          name="factura"
+          label="Comprobante"
+          rules={[
+            {
+              required: true,
+              message: "Selecciona",
+            },
+          ]}
+        >
+          <Select
+            onChange={(value) => setFacturaUI(value as boolean)}
+          >
+            <Select.Option value={false}>Boleto</Select.Option>
+            <Select.Option value={true}>Factura</Select.Option>
+          </Select>
+        </Form.Item>
+        <Form.Item
+          name="pagado"
+          tooltip="¿La encomienda va ir pagada
+          ?"
+          label="Pagado"
+        >
+          <Switch
+            checkedChildren="Sí"
+            unCheckedChildren="No"
+            className="bg-red-500 shadow-lg"
+          />
+        </Form.Item>
+        <Form.Item
           name="descripcion"
           label="Descripción de la Encomienda"
         >
           <Input.TextArea autoSize={{ minRows: 1, maxRows: 2 }} />
         </Form.Item>
         {facturaUI === true ? (
-          <div className="flex w-full flex-col lg:col-span-2 lg:gap-4">
+          <>
             <Form.Item
               name="razonSocial"
               label="Razón Social"
@@ -484,10 +479,7 @@ export function EncomiendasForm({
                 },
               ]}
             >
-              <Input
-                className="w-full lg:w-[505px]"
-                addonBefore={<Building />}
-              />
+              <Input className="w-full" addonBefore={<Building />} />
             </Form.Item>
             <Form.Item
               name="ruc"
@@ -498,13 +490,13 @@ export function EncomiendasForm({
                 type="number"
                 addonBefore={<Building2 />}
                 maxLength={11}
-                className="w-full lg:w-[505px]"
+                className="w-full"
               />
             </Form.Item>
-          </div>
+          </>
         ) : null}
 
-        <div className="col-span-4 flex items-end justify-end gap-3">
+        <div className="flex items-end justify-end gap-3 w-full">
           <Button
             htmlType="submit"
             type="primary"

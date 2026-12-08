@@ -1,3 +1,6 @@
+import { useConteoBoletos6Meses } from "@/shared/api/boletos/queries";
+import { useConteoEncomiendas6Meses } from "@/shared/api/encomiendas/queries";
+
 import React from "react";
 import {
   AreaChart,
@@ -7,13 +10,12 @@ import {
   Legend,
   ResponsiveContainer,
 } from "recharts";
-import { api } from "@/utils/api";
 
 export default function ControlPaneGraph() {
   const { data: boletos } =
-    api.boletos.getCountOfBoletosInLatest6Months.useQuery();
+    useConteoBoletos6Meses();
   const { data: encomiendas } =
-    api.encomiendas.getCountOfEncomiendasInLatest6Months.useQuery();
+    useConteoEncomiendas6Meses();
 
   const latest6MonthsLabel = [];
   const monthNames = [

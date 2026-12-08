@@ -1,4 +1,5 @@
-import { api } from "@/utils/api";
+import { useEncomiendasSinFactura } from "@/shared/api/encomiendas/queries";
+
 import { Tag, Typography } from "antd";
 import { DataTable } from "@/components/common/data-table";
 import type { ColumnsType } from "antd/es/table";
@@ -82,7 +83,7 @@ const columns: ColumnsType = [
 
 export default function BoletosEncomiendasTable() {
   const { data: boletas, isLoading } =
-    api.encomiendas.getAllBoletosEncomiendas.useQuery();
+    useEncomiendasSinFactura();
   return (
     <div className="my-7 space-y-3.5">
       <div className="flex justify-between">
