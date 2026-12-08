@@ -95,8 +95,7 @@ const columns: ColumnsType = [
 ];
 
 export default function FacturasTable() {
-  const { data: facturas, isLoading } =
-    useFacturasEncomiendas();
+  const { data: facturas, isLoading } = useFacturasEncomiendas();
   return (
     <div className="my-7 space-y-3.5">
       <Title level={5}>Facturas Recientes</Title>

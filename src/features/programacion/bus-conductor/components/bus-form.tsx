@@ -106,9 +106,7 @@ export function BusForm({ busIdToEdit, isModalOpen, setIsModalOpen }: Props) {
       title={
         <Space direction="vertical" size={0} className="mb-7">
           <Title level={3}>{busIdToEdit ? "Editar Bus" : "Agregar Bus"}</Title>
-          <Text type="secondary">
-            Rellene los campos para registrar un bus
-          </Text>
+          <Text type="secondary">Rellene los campos para registrar un bus</Text>
         </Space>
       }
       open={isModalOpen}

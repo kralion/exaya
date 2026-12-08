@@ -9,7 +9,14 @@ import type { AppSessionUser } from "@/shared/auth/session";
  */
 export type InitializeSessionPayload = Pick<
   Database["public"]["Tables"]["Usuario"]["Row"],
-  "id" | "email" | "nombres" | "apellidos" | "foto" | "rol" | "sedeId" | "tenantId"
+  | "id"
+  | "email"
+  | "nombres"
+  | "apellidos"
+  | "foto"
+  | "rol"
+  | "sedeId"
+  | "tenantId"
 >;
 
 export type AuthRefreshResult =

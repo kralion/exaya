@@ -6,11 +6,7 @@ import EmptyCustomized from "@/components/common/empty";
 import { QueryProvider } from "@/utils/query-provider";
 import { AuthProvider } from "@/auth/auth-provider";
 import "../styles/globals.css";
-import {
-  Outlet,
-  Link,
-  createRootRoute,
-} from "@tanstack/react-router";
+import { Outlet, Link, createRootRoute } from "@tanstack/react-router";
 import { ConfigProvider, Result, Button, theme } from "antd";
 import locale from "antd/locale/es_ES";
 import dayjs from "dayjs";

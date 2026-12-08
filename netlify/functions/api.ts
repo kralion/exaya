@@ -227,7 +227,11 @@ export default async (request: Request) => {
     return crearBoleto(input);
   }
 
-  if (segments[0] === "encomiendas" && segments[1] === "rastreo" && segments[2]) {
+  if (
+    segments[0] === "encomiendas" &&
+    segments[1] === "rastreo" &&
+    segments[2]
+  ) {
     return elRastreo(decodeURIComponent(segments[2]));
   }
 

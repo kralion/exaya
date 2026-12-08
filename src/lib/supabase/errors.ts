@@ -37,7 +37,7 @@ const CODE_MAP: Record<string, AppErrorCode> = {
   "23502": "VALIDATION", // not_null_violation
   "23514": "VALIDATION", // check_violation
   "42501": "FORBIDDEN", // insufficient_privilege (RLS / grant)
-  "P0002": "NOT_FOUND", // no_data_found (nuestras RPC)
+  P0002: "NOT_FOUND", // no_data_found (nuestras RPC)
   "22023": "VALIDATION", // invalid_parameter_value (nuestras RPC)
   // PostgREST
   PGRST116: "NOT_FOUND", // .single() con 0 filas
@@ -83,14 +83,12 @@ const byDetails = (error: SupabaseError): string | null => {
 
 export function toAppError(error: SupabaseError): AppError {
   const code: AppErrorCode = error.code
-    ? (CODE_MAP[error.code] ?? "UNKNOWN")
+    ? CODE_MAP[error.code] ?? "UNKNOWN"
     : "UNKNOWN";
 
-  return new AppError(
-    code,
-    byDetails(error) ?? MESSAGES[code],
-    { cause: error }
-  );
+  return new AppError(code, byDetails(error) ?? MESSAGES[code], {
+    cause: error,
+  });
 }
 
 /** Para `catch` en la UI: nunca deja escapar un error sin `code`. */

@@ -7,7 +7,4 @@ import type { Database } from "@/types/public.types";
 export type Ruta = Database["public"]["Tables"]["Ruta"]["Row"];
 
 /** Lo mínimo que pide un `<Select>`; evita arrastrar columnas que nadie usa. */
-export type RutaOption = Pick<
-  Ruta,
-  "id" | "ciudadOrigen" | "ciudadDestino"
->;
+export type RutaOption = Pick<Ruta, "id" | "ciudadOrigen" | "ciudadDestino">;

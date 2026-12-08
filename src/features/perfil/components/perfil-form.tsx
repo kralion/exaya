@@ -43,7 +43,11 @@ export function PerfilForm() {
       await queryClient.invalidateQueries({ queryKey: qk.perfil.all });
     },
     onError: (error: unknown) => {
-      openMessage({ content: asAppError(error).message, type: "error", duration: 3 });
+      openMessage({
+        content: asAppError(error).message,
+        type: "error",
+        duration: 3,
+      });
     },
   });
 

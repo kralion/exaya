@@ -1,7 +1,10 @@
 import { Button, Divider, Modal, Space, Tag, Typography } from "antd";
 import { useState } from "react";
 import { confirmDelete } from "@/components/common/confirm-delete";
-import { useConductor, useDeleteConductor } from "@/shared/api/bus-conductor/queries";
+import {
+  useConductor,
+  useDeleteConductor,
+} from "@/shared/api/bus-conductor/queries";
 
 const { Title, Paragraph, Text } = Typography;
 

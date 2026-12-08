@@ -21,7 +21,11 @@ export function CambiarPasswordForm() {
       form.resetFields();
     },
     onError: (error: unknown) => {
-      openMessage({ content: asAppError(error).message, type: "error", duration: 3 });
+      openMessage({
+        content: asAppError(error).message,
+        type: "error",
+        duration: 3,
+      });
     },
   });
 

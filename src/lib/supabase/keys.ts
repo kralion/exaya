@@ -16,7 +16,13 @@ export const qk = {
     all: ["Usuario"] as const,
     detail: (id: string) => ["Usuario", id] as const,
     page: (params: { page: number; pageSize: number; search?: string }) =>
-      ["Usuario", "page", params.page, params.pageSize, params.search ?? ""] as const,
+      [
+        "Usuario",
+        "page",
+        params.page,
+        params.pageSize,
+        params.search ?? "",
+      ] as const,
   },
   rutas: {
     all: ["Ruta"] as const,
@@ -34,7 +40,13 @@ export const qk = {
     detail: (id: string) => ["Viaje", id] as const,
     /** paginado con búsqueda: cada combinación es una entrada de caché distinta */
     page: (params: { page: number; pageSize: number; search?: string }) =>
-      ["Viaje", "page", params.page, params.pageSize, params.search ?? ""] as const,
+      [
+        "Viaje",
+        "page",
+        params.page,
+        params.pageSize,
+        params.search ?? "",
+      ] as const,
     dia: (date: string) => ["Viaje", "dia", date] as const,
     /** Sin sesión: el viaje que pinta el mapa de asientos (`/boletos`). */
     publico: (id: string) => ["Viaje", "publico", id] as const,
@@ -58,7 +70,13 @@ export const qk = {
     all: ["Encomienda"] as const,
     detail: (id: string) => ["Encomienda", id] as const,
     page: (params: { page: number; pageSize: number; search?: string }) =>
-      ["Encomienda", "page", params.page, params.pageSize, params.search ?? ""] as const,
+      [
+        "Encomienda",
+        "page",
+        params.page,
+        params.pageSize,
+        params.search ?? "",
+      ] as const,
     ultimos6Meses: ["Encomienda", "ultimos6Meses"] as const,
     rastreo: (codigo: string) => ["Encomienda", "rastreo", codigo] as const,
   },

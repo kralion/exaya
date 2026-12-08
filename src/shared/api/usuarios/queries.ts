@@ -94,7 +94,8 @@ export function useCreateUsuario() {
   return useMutation({
     mutationFn: (input: Record<string, unknown>) =>
       apiAdmin<UsuarioMutationResult>("usuario.create", input),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: qk.usuarios.all }),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: qk.usuarios.all }),
   });
 }
 
@@ -104,7 +105,8 @@ export function useUpdateUsuario() {
   return useMutation({
     mutationFn: (input: Record<string, unknown>) =>
       apiAdmin<UsuarioMutationResult>("usuario.update", input),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: qk.usuarios.all }),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: qk.usuarios.all }),
   });
 }
 
@@ -114,7 +116,8 @@ export function useDisableUsuario() {
   return useMutation({
     mutationFn: (input: { id: string }) =>
       apiAdmin<UsuarioMutationResult>("usuario.disable", input),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: qk.usuarios.all }),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: qk.usuarios.all }),
   });
 }
 
@@ -124,6 +127,7 @@ export function useDeleteUsuario() {
   return useMutation({
     mutationFn: (input: { id: string }) =>
       apiAdmin<UsuarioMutationResult>("usuario.delete", input),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: qk.usuarios.all }),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: qk.usuarios.all }),
   });
 }

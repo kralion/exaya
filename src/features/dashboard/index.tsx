@@ -7,7 +7,9 @@ import dayjs from "dayjs";
 import { Col, Row } from "antd";
 
 export function Dashboard() {
-  const { data, isLoading } = useViajesPorFechaCompleto(dayjs().format("YYYY-MM-DD"));
+  const { data, isLoading } = useViajesPorFechaCompleto(
+    dayjs().format("YYYY-MM-DD")
+  );
   const viajesDiarios = data?.response;
 
   return (

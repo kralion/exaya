@@ -45,7 +45,8 @@ export function useBoletosPorViaje(
 ) {
   return useQuery({
     queryKey: qk.boletos.porViaje(viajeId),
-    queryFn: async () => shapeBoletosPorViaje(await fetchBoletosPorViaje(viajeId)),
+    queryFn: async () =>
+      shapeBoletosPorViaje(await fetchBoletosPorViaje(viajeId)),
     enabled: (options?.enabled ?? true) && Boolean(viajeId),
   });
 }
@@ -74,7 +75,8 @@ export function useMisBoletos(viajeId: string, usuarioId: string) {
 export function useConteoBoletos6Meses() {
   return useQuery({
     queryKey: qk.boletos.ultimos6Meses,
-    queryFn: async () => shapeConteoUltimos6Meses(await fetchFechasUltimos6Meses()),
+    queryFn: async () =>
+      shapeConteoUltimos6Meses(await fetchFechasUltimos6Meses()),
   });
 }
 

@@ -7,7 +7,10 @@ import type { ColumnsType } from "antd/es/table";
 import { CheckCircle, XCircle, Edit, PlusCircle, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { ConductorForm } from "./conductor-form";
-import { useConductores, useDeleteConductor } from "@/shared/api/bus-conductor/queries";
+import {
+  useConductores,
+  useDeleteConductor,
+} from "@/shared/api/bus-conductor/queries";
 import type { ConductorRow } from "@/shared/api/bus-conductor/types";
 
 function capitalizeFirstLetter(string: string | undefined) {

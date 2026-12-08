@@ -2,7 +2,12 @@ import { getSupabase } from "@/lib/supabase/browser";
 import { toAppError } from "@/lib/supabase/errors";
 import { newId } from "@/lib/supabase/ids";
 
-import type { Boleto, BoletoConRelaciones, BoletoDetalle, BoletoInput } from "./types";
+import type {
+  Boleto,
+  BoletoConRelaciones,
+  BoletoDetalle,
+  BoletoInput,
+} from "./types";
 
 /**
  * Backend de `boletos` para la app autenticada.
@@ -24,7 +29,9 @@ export async function fetchBoletos(): Promise<BoletoConRelaciones[]> {
   return data as unknown as BoletoConRelaciones[];
 }
 
-export async function fetchBoletoById(id: string): Promise<BoletoDetalle | null> {
+export async function fetchBoletoById(
+  id: string
+): Promise<BoletoDetalle | null> {
   const { data, error } = await getSupabase()
     .from("Boleto")
     .select(
@@ -57,7 +64,9 @@ export async function fetchBoletosPorViaje(
   return data as unknown as BoletoConRelaciones[];
 }
 
-export async function fetchBoletosPorViajeId(viajeId: string): Promise<Boleto[]> {
+export async function fetchBoletosPorViajeId(
+  viajeId: string
+): Promise<Boleto[]> {
   const { data, error } = await getSupabase()
     .from("Boleto")
     .select("*")
@@ -110,7 +119,10 @@ export async function patchBoleto(
   id: string,
   input: BoletoInput
 ): Promise<void> {
-  const { error } = await getSupabase().from("Boleto").update(input).eq("id", id);
+  const { error } = await getSupabase()
+    .from("Boleto")
+    .update(input)
+    .eq("id", id);
   if (error) throw toAppError(error);
 }
 

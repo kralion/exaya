@@ -92,7 +92,9 @@ export function Manifiesto({ viajeId }: { viajeId: string }) {
                 {viajeCurrent?.response?.ruta?.ciudadDestino}
               </Text>
               <Text type="secondary">
-                {new Date(viajeCurrent?.response?.salida ?? 0).toLocaleTimeString([], {
+                {new Date(
+                  viajeCurrent?.response?.salida ?? 0
+                ).toLocaleTimeString([], {
                   hour: "2-digit",
                   minute: "2-digit",
                 })}

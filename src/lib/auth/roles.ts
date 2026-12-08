@@ -10,5 +10,6 @@ import type { Rol } from "@/types/auth";
  * El aislamiento entre empresas no depende de esto: eso lo aplica RLS con
  * `current_tenant_id()`.
  */
-export const esAdministrador = (rol: Rol | string | null | undefined): boolean =>
-  rol === "OWNER" || rol === "ADMIN";
+export const esAdministrador = (
+  rol: Rol | string | null | undefined
+): boolean => rol === "OWNER" || rol === "ADMIN";

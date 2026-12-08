@@ -19,7 +19,8 @@ import type {
  * tiene grants (§5.1). El folio lo sigue dando el `SERIAL` de `numero`.
  */
 
-const CON_RELACIONES = "*,Viaje(*,Ruta(*),Usuario(*,Sede(*))),Usuario(*,Sede(*))";
+const CON_RELACIONES =
+  "*,Viaje(*,Ruta(*),Usuario(*,Sede(*))),Usuario(*,Sede(*))";
 
 const sanitize = (value: string) => value.replace(/[,()*%]/g, " ").trim();
 
@@ -27,7 +28,10 @@ export async function fetchEncomiendas({
   page,
   pageSize,
   search,
-}: EncomiendaPage): Promise<{ rows: EncomiendaConRelaciones[]; total: number }> {
+}: EncomiendaPage): Promise<{
+  rows: EncomiendaConRelaciones[];
+  total: number;
+}> {
   const from = (page - 1) * pageSize;
 
   let query = getSupabase()
@@ -46,7 +50,10 @@ export async function fetchEncomiendas({
   const { data, error, count } = await query;
 
   if (error) throw toAppError(error);
-  return { rows: data as unknown as EncomiendaConRelaciones[], total: count ?? 0 };
+  return {
+    rows: data as unknown as EncomiendaConRelaciones[],
+    total: count ?? 0,
+  };
 }
 
 export async function fetchEncomiendasPorFactura(
@@ -101,12 +108,14 @@ export async function fetchFechasEncomiendas6Meses(): Promise<string[]> {
   return data.map((row) => row.fechaEnvio);
 }
 
-export async function insertEncomienda(
-  input: EncomiendaInput
-): Promise<void> {
+export async function insertEncomienda(input: EncomiendaInput): Promise<void> {
   const { error } = await getSupabase()
     .from("Encomienda")
-    .insert({ ...input, id: newId(), fechaEnvio: toWallClock(input.fechaEnvio) });
+    .insert({
+      ...input,
+      id: newId(),
+      fechaEnvio: toWallClock(input.fechaEnvio),
+    });
 
   if (error) throw toAppError(error);
 }
@@ -136,6 +145,9 @@ export async function patchEstadoEncomienda(
 }
 
 export async function removeEncomienda(id: string): Promise<void> {
-  const { error } = await getSupabase().from("Encomienda").delete().eq("id", id);
+  const { error } = await getSupabase()
+    .from("Encomienda")
+    .delete()
+    .eq("id", id);
   if (error) throw toAppError(error);
 }

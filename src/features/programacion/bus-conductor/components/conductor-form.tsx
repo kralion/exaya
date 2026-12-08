@@ -195,148 +195,143 @@ export function ConductorForm({
       onCancel={handleCancel}
       footer={null}
     >
-        <Form
-          form={form}
-          layout="vertical"
-          name="register-driver"
-          onFinish={onFinish}
-          scrollToFirstError
-          className="grid grid-flow-row grid-cols-2 gap-x-3.5 "
+      <Form
+        form={form}
+        layout="vertical"
+        name="register-driver"
+        onFinish={onFinish}
+        scrollToFirstError
+        className="grid grid-flow-row grid-cols-2 gap-x-3.5 "
+      >
+        <Form.Item
+          name="conductorDni"
+          label="DNI"
+          tooltip="DNI del conductor, esta información es validada con la RENIEC "
+          rules={[
+            { required: true },
+            { min: 8, message: "El DNI debe tener 8 dígitos" },
+            { max: 8, message: "El DNI debe tener 8 dígitos" },
+            {
+              pattern: /^[0-9]+(\.[0-9]+)?$/,
+              message: "Solo valores numéricos",
+            },
+          ]}
+          validateStatus={
+            errorValidacionDNI
+              ? "error"
+              : reniecResponse
+              ? "success"
+              : "validating"
+          }
+          help={
+            <Text>
+              {reniecResponse?.data?.nombres}{" "}
+              {reniecResponse?.data?.apellidoPaterno}{" "}
+              {reniecResponse?.data?.apellidoMaterno}
+            </Text>
+          }
         >
-          <Form.Item
-            name="conductorDni"
-            label="DNI"
-            tooltip="DNI del conductor, esta información es validada con la RENIEC "
-            rules={[
-              { required: true },
-              { min: 8, message: "El DNI debe tener 8 dígitos" },
-              { max: 8, message: "El DNI debe tener 8 dígitos" },
-              {
-                pattern: /^[0-9]+(\.[0-9]+)?$/,
-                message: "Solo valores numéricos",
-              },
-            ]}
-            validateStatus={
-              errorValidacionDNI
-                ? "error"
-                : reniecResponse
-                ? "success"
-                : "validating"
-            }
-            help={
-              <Text>
-                {reniecResponse?.data?.nombres}{" "}
-                {reniecResponse?.data?.apellidoPaterno}{" "}
-                {reniecResponse?.data?.apellidoMaterno}
-              </Text>
-            }
-          >
-            <Input
-              onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
-                const dni = event.target.value;
-                setConductorDNI(dni);
-              }}
-              type="number"
-              maxLength={8}
-              value={conductorDNI}
-            />
-          </Form.Item>
+          <Input
+            onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
+              const dni = event.target.value;
+              setConductorDNI(dni);
+            }}
+            type="number"
+            maxLength={8}
+            value={conductorDNI}
+          />
+        </Form.Item>
 
-          <Form.Item
-            name="telefono"
-            label="N° Celular"
-            rules={[{ required: true, message: "Requerido" }]}
-          >
-            <Input
-              type="number"
-              maxLength={9}
-              placeholder="987654321"
-              addonBefore={<Phone aria-label="N° celular" />}
-            />
-          </Form.Item>
-          <Form.Item
-            name="numeroLicencia"
-            label="Numero Licencia"
-            rules={[
-              {
-                required: true,
-                message: "Requerido",
-                whitespace: true,
-              },
-            ]}
-          >
-            <Input placeholder="LC15ASF45" />
-          </Form.Item>
+        <Form.Item
+          name="telefono"
+          label="N° Celular"
+          rules={[{ required: true, message: "Requerido" }]}
+        >
+          <Input
+            type="number"
+            maxLength={9}
+            placeholder="987654321"
+            addonBefore={<Phone aria-label="N° celular" />}
+          />
+        </Form.Item>
+        <Form.Item
+          name="numeroLicencia"
+          label="Numero Licencia"
+          rules={[
+            {
+              required: true,
+              message: "Requerido",
+              whitespace: true,
+            },
+          ]}
+        >
+          <Input placeholder="LC15ASF45" />
+        </Form.Item>
 
-          <Form.Item
-            name="claseLicencia"
-            label="Clase Licencia"
-            rules={[
-              {
-                required: true,
-                message: "Selecciona",
-              },
-            ]}
-          >
-            <Select placeholder="A II-B">
-              <Select.Option value="AII-A">AII-A</Select.Option>
-              <Select.Option value="AII-B">AII-B</Select.Option>
-              <Select.Option value="AIII-B">AIII-B</Select.Option>
-              <Select.Option value="AIII-C">AIII-C</Select.Option>
-            </Select>
-          </Form.Item>
+        <Form.Item
+          name="claseLicencia"
+          label="Clase Licencia"
+          rules={[
+            {
+              required: true,
+              message: "Selecciona",
+            },
+          ]}
+        >
+          <Select placeholder="A II-B">
+            <Select.Option value="AII-A">AII-A</Select.Option>
+            <Select.Option value="AII-B">AII-B</Select.Option>
+            <Select.Option value="AIII-B">AIII-B</Select.Option>
+            <Select.Option value="AIII-C">AIII-C</Select.Option>
+          </Select>
+        </Form.Item>
 
-          <Form.Item label="Foto del Conductor">
-            <div>
-              <Upload
-                accept="image/*"
-                showUploadList={false}
-                beforeUpload={handleBeforeUpload}
-              >
-                <Button
-                  disabled={source !== undefined}
-                  loading={uploadingPhoto}
-                >
-                  Cargar Imagen
-                </Button>
-              </Upload>
-              {source ? (
-                <img
-                  width={100}
-                  height={100}
-                  src={source}
-                  alt="Imagen"
-                  className="border-rounded mt-2 rounded-lg border border-dashed"
-                />
-              ) : null}
-            </div>
-          </Form.Item>
-
-          <Form.Item
-            name="disponibilidad"
-            label="Disponibilidad"
-            tooltip="Esta opción permite habilitar o deshabilitar al conductor"
-            rules={[
-              { required: true, message: "Disponibilidad del conductor" },
-            ]}
-          >
-            <Radio.Group>
-              <Radio value={true}>Sí</Radio>
-              <Radio value={false}>No</Radio>
-            </Radio.Group>
-          </Form.Item>
-          <Space className="col-span-2 mt-10 flex justify-end">
-            <Button
-              htmlType="submit"
-              loading={
-                createConductorMutation.isLoading ||
-                updateConductorMutation.isLoading
-              }
-              type="primary"
+        <Form.Item label="Foto del Conductor">
+          <div>
+            <Upload
+              accept="image/*"
+              showUploadList={false}
+              beforeUpload={handleBeforeUpload}
             >
-              {conductorIdToEdit ? "Guardar Cambios" : "Registrar"}
-            </Button>
-          </Space>
+              <Button disabled={source !== undefined} loading={uploadingPhoto}>
+                Cargar Imagen
+              </Button>
+            </Upload>
+            {source ? (
+              <img
+                width={100}
+                height={100}
+                src={source}
+                alt="Imagen"
+                className="border-rounded mt-2 rounded-lg border border-dashed"
+              />
+            ) : null}
+          </div>
+        </Form.Item>
+
+        <Form.Item
+          name="disponibilidad"
+          label="Disponibilidad"
+          tooltip="Esta opción permite habilitar o deshabilitar al conductor"
+          rules={[{ required: true, message: "Disponibilidad del conductor" }]}
+        >
+          <Radio.Group>
+            <Radio value={true}>Sí</Radio>
+            <Radio value={false}>No</Radio>
+          </Radio.Group>
+        </Form.Item>
+        <Space className="col-span-2 mt-10 flex justify-end">
+          <Button
+            htmlType="submit"
+            loading={
+              createConductorMutation.isLoading ||
+              updateConductorMutation.isLoading
+            }
+            type="primary"
+          >
+            {conductorIdToEdit ? "Guardar Cambios" : "Registrar"}
+          </Button>
+        </Space>
       </Form>
     </Modal>
   );

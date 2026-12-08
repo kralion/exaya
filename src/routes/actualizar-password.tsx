@@ -61,7 +61,8 @@ function UpdatePasswordPage() {
 
     // No session after the exchange means the link expired or was reused.
     const timeout = window.setTimeout(() => {
-      if (active) setStatus((current) => (current === "checking" ? "invalid" : current));
+      if (active)
+        setStatus((current) => (current === "checking" ? "invalid" : current));
     }, 5000);
 
     return () => {
@@ -73,7 +74,9 @@ function UpdatePasswordPage() {
 
   const onFinish = async (values: { password: string }) => {
     setLoading(true);
-    const { error } = await supabase.auth.updateUser({ password: values.password });
+    const { error } = await supabase.auth.updateUser({
+      password: values.password,
+    });
 
     if (error) {
       setLoading(false);
@@ -91,7 +94,11 @@ function UpdatePasswordPage() {
   };
 
   return (
-    <Flex align="center" justify="center" style={{ minHeight: "100vh", padding: 24 }}>
+    <Flex
+      align="center"
+      justify="center"
+      style={{ minHeight: "100vh", padding: 24 }}
+    >
       <Card style={{ width: "100%", maxWidth: 384 }}>
         {status === "checking" ? (
           <Flex align="center" justify="center" style={{ padding: 24 }}>
@@ -118,7 +125,12 @@ function UpdatePasswordPage() {
                 Usa al menos 8 caracteres
               </Typography.Text>
             </div>
-            <Form layout="vertical" size="large" onFinish={onFinish} requiredMark={false}>
+            <Form
+              layout="vertical"
+              size="large"
+              onFinish={onFinish}
+              requiredMark={false}
+            >
               <Form.Item
                 label="Contraseña"
                 name="password"
@@ -144,7 +156,9 @@ function UpdatePasswordPage() {
                       if (!value || getFieldValue("password") === value) {
                         return Promise.resolve();
                       }
-                      return Promise.reject(new Error("Las contraseñas no coinciden"));
+                      return Promise.reject(
+                        new Error("Las contraseñas no coinciden")
+                      );
                     },
                   }),
                 ]}
@@ -155,7 +169,12 @@ function UpdatePasswordPage() {
                 />
               </Form.Item>
               <Form.Item className="!mb-0">
-                <Button type="primary" htmlType="submit" loading={loading} block>
+                <Button
+                  type="primary"
+                  htmlType="submit"
+                  loading={loading}
+                  block
+                >
                   Guardar contraseña
                 </Button>
               </Form.Item>

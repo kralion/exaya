@@ -5,10 +5,7 @@ import { useMessageStore } from "@/stores/message-store";
 // eslint-disable-next-line @typescript-eslint/consistent-type-imports
 import { viajeSchema } from "@/schemas";
 import { useRutas } from "@/shared/api/rutas/queries";
-import {
-  useBuses,
-  useConductores,
-} from "@/shared/api/bus-conductor/queries";
+import { useBuses, useConductores } from "@/shared/api/bus-conductor/queries";
 import { useCreateViaje, useUpdateViaje } from "@/shared/api/viajes/queries";
 import {
   Button,
@@ -188,11 +185,7 @@ export function ViajesForm({
           label="Bus"
           rules={[{ required: true, message: "Requerido" }]}
         >
-          <Select
-            loading={isLoadingBus}
-            placeholder="Bus"
-            allowClear
-          >
+          <Select loading={isLoadingBus} placeholder="Bus" allowClear>
             {bus?.map((bus: { id: string; placa: string }) => (
               <Select.Option key={bus.id} value={bus.id}>
                 {bus.placa}
@@ -269,11 +262,7 @@ export function ViajesForm({
         </Form.Item>
 
         <Flex gap={8} justify="end">
-          <Button
-            htmlType="button"
-            danger
-            onClick={handleCancel}
-          >
+          <Button htmlType="button" danger onClick={handleCancel}>
             Cancelar
           </Button>
           <Button

@@ -42,8 +42,7 @@ export function EncomiendasTable({
   const openMessage = useMessageStore((state) => state.openMessage);
   const { data: session } = useSession();
   const { mutateAsync: decreaseBoletoCounter } = useAjustarContadorSede();
-  const deleteEncomiendaMutation =
-    useDeleteEncomienda();
+  const deleteEncomiendaMutation = useDeleteEncomienda();
   //TODO: Agregar columna para ver quien lo registro
   const columns: ColumnsType = [
     {

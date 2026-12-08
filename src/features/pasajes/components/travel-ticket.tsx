@@ -73,21 +73,27 @@ const TravelTicketPrint = forwardRef<HTMLDivElement, { id: string }>(
             <p>
               Fecha Salida:{" "}
               <span className="font-mono   font-bold">
-                {new Date(data?.response?.viaje.salida ?? 0).toLocaleDateString("es-PE", {
-                  day: "2-digit",
-                  month: "2-digit",
-                  year: "numeric",
-                })}
+                {new Date(data?.response?.viaje.salida ?? 0).toLocaleDateString(
+                  "es-PE",
+                  {
+                    day: "2-digit",
+                    month: "2-digit",
+                    year: "numeric",
+                  }
+                )}
               </span>
             </p>
             <p>
               Hora Salida :{" "}
               <span className="font-mono font-bold uppercase">
-                {new Date(data?.response?.viaje.salida ?? 0).toLocaleTimeString("es-PE", {
-                  hour: "2-digit",
-                  minute: "2-digit",
-                  hour12: true,
-                })}
+                {new Date(data?.response?.viaje.salida ?? 0).toLocaleTimeString(
+                  "es-PE",
+                  {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                    hour12: true,
+                  }
+                )}
               </span>
             </p>
             <p>
@@ -133,15 +139,18 @@ const TravelTicketPrint = forwardRef<HTMLDivElement, { id: string }>(
           <div className="flex flex-col gap-0.5 text-xs">
             <span>
               Fecha y Hora Emisión:{" "}
-              {new Date(data?.response?.fechaRegistro ?? 0).toLocaleString("es-PE", {
-                day: "2-digit",
-                month: "2-digit",
-                year: "numeric",
-                hour: "2-digit",
-                minute: "2-digit",
-                second: "2-digit",
-                hour12: false,
-              })}
+              {new Date(data?.response?.fechaRegistro ?? 0).toLocaleString(
+                "es-PE",
+                {
+                  day: "2-digit",
+                  month: "2-digit",
+                  year: "numeric",
+                  hour: "2-digit",
+                  minute: "2-digit",
+                  second: "2-digit",
+                  hour12: false,
+                }
+              )}
             </span>
             <span>
               Usuario: {data?.response?.usuario?.nombres} | Operacion: Venta
@@ -181,7 +190,9 @@ const TravelTicketPrint = forwardRef<HTMLDivElement, { id: string }>(
               <div>
                 <p className="font-medium ">Fecha de Embarque</p>
                 <h1 className="font-mono text-4xl font-bold">
-                  {new Date(data?.response?.viaje.salida ?? 0).toLocaleDateString("es-PE", {
+                  {new Date(
+                    data?.response?.viaje.salida ?? 0
+                  ).toLocaleDateString("es-PE", {
                     day: "2-digit",
                     month: "2-digit",
                     year: "numeric",

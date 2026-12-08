@@ -12,10 +12,8 @@ import {
 } from "recharts";
 
 export default function ControlPaneGraph() {
-  const { data: boletos } =
-    useConteoBoletos6Meses();
-  const { data: encomiendas } =
-    useConteoEncomiendas6Meses();
+  const { data: boletos } = useConteoBoletos6Meses();
+  const { data: encomiendas } = useConteoEncomiendas6Meses();
 
   const latest6MonthsLabel = [];
   const monthNames = [

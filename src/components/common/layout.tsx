@@ -48,7 +48,7 @@ type MenuItem = Required<MenuProps>["items"][number];
 function getItem(
   label: React.ReactNode,
   key: React.Key,
-  icon?: React.ReactNode,
+  icon?: React.ReactNode
 ): MenuItem {
   return {
     key,
@@ -88,7 +88,7 @@ export default function AppLayout({ children }: LayoutProps) {
     setSelectedKey(seg || "dashboard");
   }, [pathname, setSelectedKey]);
   const currentItem = items.find(
-    (item) => item !== null && item.key === selectedKey,
+    (item) => item !== null && item.key === selectedKey
   );
   const pageTitle =
     currentItem && currentItem.type !== "divider"

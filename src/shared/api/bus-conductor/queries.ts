@@ -40,14 +40,12 @@ import type { BusInput, ConductorInput } from "./types";
 
 const useInvalidateBuses = () => {
   const queryClient = useQueryClient();
-  return () =>
-    queryClient.invalidateQueries({ queryKey: qk.buses.all });
+  return () => queryClient.invalidateQueries({ queryKey: qk.buses.all });
 };
 
 const useInvalidateConductores = () => {
   const queryClient = useQueryClient();
-  return () =>
-    queryClient.invalidateQueries({ queryKey: qk.conductores.all });
+  return () => queryClient.invalidateQueries({ queryKey: qk.conductores.all });
 };
 
 // ── Buses ────────────────────────────────────────────────────────────────────

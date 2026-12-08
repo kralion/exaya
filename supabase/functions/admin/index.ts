@@ -32,10 +32,7 @@ const STATUS: Record<AppErrorCode, number> = {
 };
 
 class ApiError extends Error {
-  constructor(
-    readonly code: AppErrorCode,
-    message: string
-  ) {
+  constructor(readonly code: AppErrorCode, message: string) {
     super(message);
   }
 }
@@ -53,7 +50,12 @@ const admin: SupabaseClient = createClient(SUPABASE_URL, SERVICE_ROLE, {
   auth: { autoRefreshToken: false, persistSession: false },
 });
 
-type Perfil = { id: string; rol: string; id_auth: string | null; tenantId: string };
+type Perfil = {
+  id: string;
+  rol: string;
+  id_auth: string | null;
+  tenantId: string;
+};
 
 /** Id de Supabase Auth (`Usuario.id_auth`) del que llama, verificado contra el JWT. */
 async function caller(header: string | null): Promise<Perfil> {
@@ -62,7 +64,10 @@ async function caller(header: string | null): Promise<Perfil> {
 
   const { data, error } = await admin.auth.getUser(token);
   if (error || !data.user) {
-    throw new ApiError("UNAUTHORIZED", "Tu sesión expiró. Vuelve a iniciar sesión.");
+    throw new ApiError(
+      "UNAUTHORIZED",
+      "Tu sesión expiró. Vuelve a iniciar sesión."
+    );
   }
 
   const { data: perfil, error: perfilError } = await admin
@@ -80,7 +85,10 @@ async function caller(header: string | null): Promise<Perfil> {
 async function requireAdmin(header: string | null) {
   const perfil = await caller(header);
   if (perfil.rol !== "ADMIN" && perfil.rol !== "OWNER") {
-    throw new ApiError("FORBIDDEN", "No tienes permisos para realizar esta acción");
+    throw new ApiError(
+      "FORBIDDEN",
+      "No tienes permisos para realizar esta acción"
+    );
   }
   return perfil;
 }
@@ -274,7 +282,10 @@ async function createUser(payload: Payload, tenantId: string) {
   });
 
   if (error || !created.user) {
-    throw new ApiError("VALIDATION", error?.message ?? "No se pudo crear el usuario en auth");
+    throw new ApiError(
+      "VALIDATION",
+      error?.message ?? "No se pudo crear el usuario en auth"
+    );
   }
 
   const { password: _password, ...perfil } = payload;
@@ -308,7 +319,10 @@ async function updateUser(payload: Payload, actorId: string) {
   if (!existing) throw new ApiError("NOT_FOUND", "El usuario no existe");
 
   if (existing.rol === "ADMIN" && existing.id !== actorId) {
-    throw new ApiError("VALIDATION", "No es posible modificar a otro administrador");
+    throw new ApiError(
+      "VALIDATION",
+      "No es posible modificar a otro administrador"
+    );
   }
 
   const authId = existing.id_auth as string | null;
@@ -325,10 +339,13 @@ async function updateUser(payload: Payload, actorId: string) {
     }
 
     if (authId) {
-      const { error: authError } = await admin.auth.admin.updateUserById(authId, {
-        email,
-        email_confirm: true,
-      });
+      const { error: authError } = await admin.auth.admin.updateUserById(
+        authId,
+        {
+          email,
+          email_confirm: true,
+        }
+      );
       if (authError) throw new ApiError("VALIDATION", authError.message);
     }
   }
@@ -367,10 +384,16 @@ async function disableUser(payload: Payload, actorId: string) {
   const user = await target(str(payload, "id"));
 
   if (user.rol === "ADMIN") {
-    throw new ApiError("VALIDATION", "No es posible deshabilitar a un usuario administrador");
+    throw new ApiError(
+      "VALIDATION",
+      "No es posible deshabilitar a un usuario administrador"
+    );
   }
   if (user.id === actorId) {
-    throw new ApiError("VALIDATION", "Error, no se puede deshabilitar a si mismo");
+    throw new ApiError(
+      "VALIDATION",
+      "Error, no se puede deshabilitar a si mismo"
+    );
   }
 
   if (user.id_auth) {
@@ -475,7 +498,10 @@ Deno.serve(async (request) => {
   }
 
   if (!SUPABASE_URL || !SERVICE_ROLE) {
-    return json({ code: "UNKNOWN", message: "Falta configuración del servidor" }, 500);
+    return json(
+      { code: "UNKNOWN", message: "Falta configuración del servidor" },
+      500
+    );
   }
 
   const authHeader = request.headers.get("Authorization");
@@ -522,13 +548,19 @@ Deno.serve(async (request) => {
         break;
       }
       default:
-        return json({ code: "NOT_FOUND", message: "Acción no encontrada" }, 404);
+        return json(
+          { code: "NOT_FOUND", message: "Acción no encontrada" },
+          404
+        );
     }
 
     return json({ status: "success", response: result });
   } catch (error) {
     if (error instanceof ApiError) {
-      return json({ code: error.code, message: error.message }, STATUS[error.code]);
+      return json(
+        { code: error.code, message: error.message },
+        STATUS[error.code]
+      );
     }
     return json(
       { code: "UNKNOWN", message: "Ocurrió un error inesperado." },

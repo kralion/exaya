@@ -58,7 +58,11 @@ function RecoverPasswordPage() {
   }
 
   return (
-    <Flex align="center" justify="center" style={{ minHeight: "100vh", padding: 24 }}>
+    <Flex
+      align="center"
+      justify="center"
+      style={{ minHeight: "100vh", padding: 24 }}
+    >
       <Card style={{ width: "100%", maxWidth: 384 }}>
         {sentTo ? (
           <Result
@@ -66,7 +70,10 @@ function RecoverPasswordPage() {
             title="Revisa tu correo"
             subTitle={`Si ${sentTo} tiene una cuenta, recibirás un enlace para restablecer tu contraseña.`}
             extra={
-              <Button type="primary" onClick={() => void navigate({ to: "/login" })}>
+              <Button
+                type="primary"
+                onClick={() => void navigate({ to: "/login" })}
+              >
                 Volver a iniciar sesión
               </Button>
             }
@@ -81,7 +88,12 @@ function RecoverPasswordPage() {
                 Ingresa tu correo y te enviaremos un enlace
               </Typography.Text>
             </div>
-            <Form layout="vertical" size="large" onFinish={onFinish} requiredMark={false}>
+            <Form
+              layout="vertical"
+              size="large"
+              onFinish={onFinish}
+              requiredMark={false}
+            >
               <Form.Item
                 label="Correo"
                 name="email"
@@ -98,7 +110,12 @@ function RecoverPasswordPage() {
                 />
               </Form.Item>
               <Form.Item className="!mb-2">
-                <Button type="primary" htmlType="submit" loading={loading} block>
+                <Button
+                  type="primary"
+                  htmlType="submit"
+                  loading={loading}
+                  block
+                >
                   Enviar enlace
                 </Button>
               </Form.Item>

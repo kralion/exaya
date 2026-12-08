@@ -441,9 +441,7 @@ export function EncomiendasForm({
             },
           ]}
         >
-          <Select
-            onChange={(value) => setFacturaUI(value as boolean)}
-          >
+          <Select onChange={(value) => setFacturaUI(value as boolean)}>
             <Select.Option value={false}>Boleto</Select.Option>
             <Select.Option value={true}>Factura</Select.Option>
           </Select>
@@ -460,10 +458,7 @@ export function EncomiendasForm({
             className="bg-red-500 shadow-lg"
           />
         </Form.Item>
-        <Form.Item
-          name="descripcion"
-          label="Descripción de la Encomienda"
-        >
+        <Form.Item name="descripcion" label="Descripción de la Encomienda">
           <Input.TextArea autoSize={{ minRows: 1, maxRows: 2 }} />
         </Form.Item>
         {facturaUI === true ? (
@@ -496,7 +491,7 @@ export function EncomiendasForm({
           </>
         ) : null}
 
-        <div className="flex items-end justify-end gap-3 w-full">
+        <div className="flex w-full items-end justify-end gap-3">
           <Button
             htmlType="submit"
             type="primary"

@@ -97,7 +97,10 @@ export const usuarioSchema = z.object({
 
 /** Creation always needs a password, edition does not. */
 export const createUsuarioSchema = usuarioSchema.extend({
-  password: z.string().min(8, "Mínimo 8 caracteres").max(72, "Máximo 72 caracteres"),
+  password: z
+    .string()
+    .min(8, "Mínimo 8 caracteres")
+    .max(72, "Máximo 72 caracteres"),
 });
 
 // Sign up Schema (invite-only self-registration)

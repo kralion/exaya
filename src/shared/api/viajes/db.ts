@@ -81,7 +81,9 @@ export async function fetchViajes({
 // ── Lecturas públicas y de detalle ────────────────────────────────────────────
 
 /** Un viaje para el mapa de asientos público (proyección reducida). */
-export async function fetchViaje(id: string): Promise<ViajeConRelaciones | null> {
+export async function fetchViaje(
+  id: string
+): Promise<ViajeConRelaciones | null> {
   const { data, error } = await getSupabase()
     .from("Viaje")
     .select(SELECT)
@@ -179,7 +181,10 @@ export async function patchViaje(
   id: string,
   input: Omit<ViajeInput, "conductores">
 ): Promise<void> {
-  const { error } = await getSupabase().from("Viaje").update(input).eq("id", id);
+  const { error } = await getSupabase()
+    .from("Viaje")
+    .update(input)
+    .eq("id", id);
   if (error) throw toAppError(error);
 }
 

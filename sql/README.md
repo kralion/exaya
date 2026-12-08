@@ -24,18 +24,18 @@ code, then `03` (or take a backup and accept a short window).
 
 ## Files
 
-| Order | File | What it does |
-| --- | --- | --- |
-| 1 | `01_link_auth_users.sql` | Adds `Usuario.id_auth`, backfills it from `supabaseUserId`, adds the FK to `auth.users` and its unique index. |
-| 2 | `02_add_email.sql` | Adds `Usuario.email`, copies it from `auth.users`, adds the unique index. |
-| 3 | `03_drop_legacy_columns.sql` | Drops `username`, `password`, `supabaseUserId`. **Irreversible** — export these first if you want a rollback path. |
-| 4 | `04_email_required.sql` | Optional: makes `email` `NOT NULL` once every row is linked. |
-| 5 | `05_initialize_session.sql` | Creates the `initialize_session()` RPC the client uses to load the app session. Run anytime; it only adds a function. |
-| 6 | `06_rpcs.sql` | Creates `sede_contador_ajustar()` (seat counters, `SECURITY DEFINER`, ±1 only) and the unique index on `Boleto("viajeId", "asiento")`. |
-| — | `07_tenants.sql` | **Propuesta, sin aplicar.** Crea `public.tenants`, agrega `tenantId` a `Sede`/`Usuario`, el helper `current_tenant_id()` para las policies y el RLS de la propia tabla. El resto de tablas queda comentado. |
-| — | `08_tenant_rls.sql` | **Propuesta, sin aplicar.** `tenantId` en las 6 tablas de negocio con `default current_tenant_id()`, únicos por empresa (placa, código de boleto, DNI), una policy `for all` por tabla y `initialize_session()` devolviendo `tenantId`. |
-| — | `09_hardening.sql` | **Propuesta, sin aplicar.** Cierra dos huecos que RLS no cubre: `sede_contador_ajustar` (SECURITY DEFINER, podía tocar los contadores de otra empresa) y unicidad de `Encomienda.codigoRastreo` por empresa. |
-| — | `00_preflight_checks.sql` | Read-only. Run it **before `01`**; it reads `username`/`supabaseUserId`, so it stops working after `03`. |
+| Order | File                         | What it does                                                                                                                                                                                                                            |
+| ----- | ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1     | `01_link_auth_users.sql`     | Adds `Usuario.id_auth`, backfills it from `supabaseUserId`, adds the FK to `auth.users` and its unique index.                                                                                                                           |
+| 2     | `02_add_email.sql`           | Adds `Usuario.email`, copies it from `auth.users`, adds the unique index.                                                                                                                                                               |
+| 3     | `03_drop_legacy_columns.sql` | Drops `username`, `password`, `supabaseUserId`. **Irreversible** — export these first if you want a rollback path.                                                                                                                      |
+| 4     | `04_email_required.sql`      | Optional: makes `email` `NOT NULL` once every row is linked.                                                                                                                                                                            |
+| 5     | `05_initialize_session.sql`  | Creates the `initialize_session()` RPC the client uses to load the app session. Run anytime; it only adds a function.                                                                                                                   |
+| 6     | `06_rpcs.sql`                | Creates `sede_contador_ajustar()` (seat counters, `SECURITY DEFINER`, ±1 only) and the unique index on `Boleto("viajeId", "asiento")`.                                                                                                  |
+| —     | `07_tenants.sql`             | **Propuesta, sin aplicar.** Crea `public.tenants`, agrega `tenantId` a `Sede`/`Usuario`, el helper `current_tenant_id()` para las policies y el RLS de la propia tabla. El resto de tablas queda comentado.                             |
+| —     | `08_tenant_rls.sql`          | **Propuesta, sin aplicar.** `tenantId` en las 6 tablas de negocio con `default current_tenant_id()`, únicos por empresa (placa, código de boleto, DNI), una policy `for all` por tabla y `initialize_session()` devolviendo `tenantId`. |
+| —     | `09_hardening.sql`           | **Propuesta, sin aplicar.** Cierra dos huecos que RLS no cubre: `sede_contador_ajustar` (SECURITY DEFINER, podía tocar los contadores de otra empresa) y unicidad de `Encomienda.codigoRastreo` por empresa.                            |
+| —     | `00_preflight_checks.sql`    | Read-only. Run it **before `01`**; it reads `username`/`supabaseUserId`, so it stops working after `03`.                                                                                                                                |
 
 ## After each step
 

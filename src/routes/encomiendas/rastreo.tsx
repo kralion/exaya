@@ -46,10 +46,7 @@ function RastreoPage() {
           name="codigo"
           rules={[{ required: true, message: "Ingresa el código" }]}
         >
-          <Input
-            placeholder="Código de rastreo"
-            style={{ minWidth: 220 }}
-          />
+          <Input placeholder="Código de rastreo" style={{ minWidth: 220 }} />
         </Form.Item>
         <Form.Item>
           <Button type="primary" htmlType="submit" loading={isFetching}>

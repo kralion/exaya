@@ -147,9 +147,7 @@ export function UsuarioForm({
       },
       {
         // eslint-disable-next-line @typescript-eslint/no-misused-promises
-        onSuccess: async (
-          response: UsuarioMutationResult
-        ) => {
+        onSuccess: async (response: UsuarioMutationResult) => {
           openMessage({
             content: response.message,
             duration: 3,
@@ -198,9 +196,7 @@ export function UsuarioForm({
 
       {
         // eslint-disable-next-line @typescript-eslint/no-misused-promises
-        onSuccess: async (
-          response: UsuarioMutationResult
-        ) => {
+        onSuccess: async (response: UsuarioMutationResult) => {
           openMessage({
             content: response.message,
             duration: 3,
@@ -282,206 +278,206 @@ export function UsuarioForm({
       onCancel={handleCancel}
       footer={null}
     >
-        <Form
-          {...formItemLayout}
-          form={form}
-          layout="vertical"
-          name="register"
-          onFinish={onFinish}
-          scrollToFirstError
-          className="grid grid-flow-row grid-cols-2 gap-x-3.5 "
+      <Form
+        {...formItemLayout}
+        form={form}
+        layout="vertical"
+        name="register"
+        onFinish={onFinish}
+        scrollToFirstError
+        className="grid grid-flow-row grid-cols-2 gap-x-3.5 "
+      >
+        <Form.Item
+          name="usuarioDni"
+          label="DNI"
+          rules={[
+            {
+              required: true,
+              message: "Ingresa el DNI del conductor",
+              whitespace: true,
+            },
+            {
+              pattern: /^[0-9]+(\.[0-9]+)?$/,
+              message: "Solo valores numéricos",
+            },
+          ]}
+          validateStatus={
+            errorValidacionDNI
+              ? "error"
+              : reniecResponse
+              ? "success"
+              : "validating"
+          }
+          help={
+            <Text>
+              {reniecResponse?.data?.nombres}{" "}
+              {reniecResponse?.data?.apellidoPaterno}{" "}
+              {reniecResponse?.data?.apellidoMaterno}
+            </Text>
+          }
         >
-          <Form.Item
-            name="usuarioDni"
-            label="DNI"
-            rules={[
-              {
-                required: true,
-                message: "Ingresa el DNI del conductor",
-                whitespace: true,
-              },
-              {
-                pattern: /^[0-9]+(\.[0-9]+)?$/,
-                message: "Solo valores numéricos",
-              },
-            ]}
-            validateStatus={
-              errorValidacionDNI
-                ? "error"
-                : reniecResponse
-                ? "success"
-                : "validating"
+          <Input
+            type="number"
+            maxLength={8}
+            addonBefore={<FileText />}
+            placeholder="12345678"
+            onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
+              const dni = event.target.value;
+              setUsuarioDni(dni);
+            }}
+            value={usuarioDni}
+          />
+        </Form.Item>
+
+        <Form.Item
+          name="telefono"
+          label="N° Celular"
+          rules={[
+            { required: true, message: "Ingresa el N° Celular" },
+            {
+              pattern: /^[0-9]+(\.[0-9]+)?$/,
+              message: "Solo valores numéricos",
+            },
+          ]}
+        >
+          <Input
+            type="number"
+            placeholder="987654321"
+            maxLength={9}
+            addonBefore={<Phone />}
+            style={{ width: "100%" }}
+          />
+        </Form.Item>
+        <Form.Item
+          name="email"
+          label="Correo"
+          tooltip="Correo con el que el usuario inicia sesión"
+          rules={[
+            {
+              required: true,
+              message: "Requerido",
+              whitespace: true,
+            },
+            { type: "email", message: "Correo inválido" },
+          ]}
+        >
+          <Input
+            placeholder="usuario@exaya.app"
+            type="email"
+            autoComplete="email"
+          />
+        </Form.Item>
+        <Form.Item
+          name="password"
+          label="Contraseña"
+          rules={[
+            {
+              required: !usuarioIdToEdit,
+              message: "Requerido",
+            },
+            { min: 8, message: "Mínimo 8 caracteres" },
+            { max: 72, message: "Máximo 72 caracteres" },
+          ]}
+        >
+          <Input.Password
+            placeholder={
+              usuarioIdToEdit
+                ? "Dejar vacío para mantener la contraseña actual"
+                : "*********"
             }
-            help={
-              <Text>
-                {reniecResponse?.data?.nombres}{" "}
-                {reniecResponse?.data?.apellidoPaterno}{" "}
-                {reniecResponse?.data?.apellidoMaterno}
-              </Text>
-            }
-          >
-            <Input
-              type="number"
-              maxLength={8}
-              addonBefore={<FileText />}
-              placeholder="12345678"
-              onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
-                const dni = event.target.value;
-                setUsuarioDni(dni);
-              }}
-              value={usuarioDni}
-            />
-          </Form.Item>
+            type="password"
+          />
+        </Form.Item>
 
-          <Form.Item
-            name="telefono"
-            label="N° Celular"
-            rules={[
-              { required: true, message: "Ingresa el N° Celular" },
-              {
-                pattern: /^[0-9]+(\.[0-9]+)?$/,
-                message: "Solo valores numéricos",
-              },
-            ]}
-          >
-            <Input
-              type="number"
-              placeholder="987654321"
-              maxLength={9}
-              addonBefore={<Phone />}
-              style={{ width: "100%" }}
-            />
-          </Form.Item>
-          <Form.Item
-            name="email"
-            label="Correo"
-            tooltip="Correo con el que el usuario inicia sesión"
-            rules={[
-              {
-                required: true,
-                message: "Requerido",
-                whitespace: true,
-              },
-              { type: "email", message: "Correo inválido" },
-            ]}
-          >
-            <Input
-              placeholder="usuario@exaya.app"
-              type="email"
-              autoComplete="email"
-            />
-          </Form.Item>
-          <Form.Item
-            name="password"
-            label="Contraseña"
-            rules={[
-              {
-                required: !usuarioIdToEdit,
-                message: "Requerido",
-              },
-              { min: 8, message: "Mínimo 8 caracteres" },
-              { max: 72, message: "Máximo 72 caracteres" },
-            ]}
-          >
-            <Input.Password
-              placeholder={
-                usuarioIdToEdit
-                  ? "Dejar vacío para mantener la contraseña actual"
-                  : "*********"
-              }
-              type="password"
-            />
-          </Form.Item>
+        <Form.Item
+          name="rol"
+          label="Rol"
+          rules={[
+            {
+              required: true,
+              message: "Selecciona",
+            },
+          ]}
+        >
+          <Select placeholder="Administrador">
+            {rolesSistema?.map((rol) => (
+              <Select.Option key={rol.value} value={rol.value}>
+                {rol.label}
+              </Select.Option>
+            ))}
+          </Select>
+        </Form.Item>
 
-          <Form.Item
-            name="rol"
-            label="Rol"
-            rules={[
-              {
-                required: true,
-                message: "Selecciona",
-              },
-            ]}
-          >
-            <Select placeholder="Administrador">
-              {rolesSistema?.map((rol) => (
-                <Select.Option key={rol.value} value={rol.value}>
-                  {rol.label}
-                </Select.Option>
-              ))}
-            </Select>
-          </Form.Item>
-
-          <Form.Item
-            name="sedeId"
-            tooltip="Sede donde va a trabajar el usuario"
-            label="Agencia"
-            rules={[
-              {
-                required: true,
-                message: "Selecciona",
-              },
-            ]}
-          >
-            <Select loading={isLoadingSedes} placeholder="Huancayo">
-              {sedes?.map((sede: SedeRow) => (
-                <Select.Option key={sede.id} value={sede.id}>
-                  {sede.agencia}
-                </Select.Option>
-              ))}
-            </Select>
-          </Form.Item>
-          <Form.Item name="isDeleted" label="Deshabilitar Usuario">
-            <Switch
-              checkedChildren="Sí"
-              unCheckedChildren="No"
-              style={{ width: 80 }}
-              onChange={(checked) => {
-                form.setFieldValue("isDeleted", checked);
-              }}
-            />
-          </Form.Item>
-          <Form.Item label="Foto del Usuario">
-            <div>
-              <Upload
-                accept="image/*"
-                showUploadList={false}
-                beforeUpload={handleBeforeUpload}
-              >
-                <Button icon={<Upload />} loading={uploadingPhoto}>
-                  Cargar Imagen
-                </Button>
-              </Upload>
-              {source ? (
-                <img
-                  width={100}
-                  height={100}
-                  src={source}
-                  alt="Imagen"
-                  className="border-rounded mt-2 rounded-lg border border-dashed"
-                />
-              ) : null}
-            </div>
-          </Form.Item>
-
-          <Space className="col-span-2 mt-10 flex  justify-end">
-            {usuarioIdToEdit && (
-              <Button danger onClick={() => handleDisableUser(usuarioIdToEdit)}>
-                Deshabilitar
-              </Button>
-            )}
-
-            <Button
-              loading={
-                createUsuarioMutation.isLoading || updateUserMutation.isLoading
-              }
-              htmlType="submit"
-              type="primary"
+        <Form.Item
+          name="sedeId"
+          tooltip="Sede donde va a trabajar el usuario"
+          label="Agencia"
+          rules={[
+            {
+              required: true,
+              message: "Selecciona",
+            },
+          ]}
+        >
+          <Select loading={isLoadingSedes} placeholder="Huancayo">
+            {sedes?.map((sede: SedeRow) => (
+              <Select.Option key={sede.id} value={sede.id}>
+                {sede.agencia}
+              </Select.Option>
+            ))}
+          </Select>
+        </Form.Item>
+        <Form.Item name="isDeleted" label="Deshabilitar Usuario">
+          <Switch
+            checkedChildren="Sí"
+            unCheckedChildren="No"
+            style={{ width: 80 }}
+            onChange={(checked) => {
+              form.setFieldValue("isDeleted", checked);
+            }}
+          />
+        </Form.Item>
+        <Form.Item label="Foto del Usuario">
+          <div>
+            <Upload
+              accept="image/*"
+              showUploadList={false}
+              beforeUpload={handleBeforeUpload}
             >
-              {usuarioIdToEdit ? "Guardar" : "Registrar"}
+              <Button icon={<Upload />} loading={uploadingPhoto}>
+                Cargar Imagen
+              </Button>
+            </Upload>
+            {source ? (
+              <img
+                width={100}
+                height={100}
+                src={source}
+                alt="Imagen"
+                className="border-rounded mt-2 rounded-lg border border-dashed"
+              />
+            ) : null}
+          </div>
+        </Form.Item>
+
+        <Space className="col-span-2 mt-10 flex  justify-end">
+          {usuarioIdToEdit && (
+            <Button danger onClick={() => handleDisableUser(usuarioIdToEdit)}>
+              Deshabilitar
             </Button>
-          </Space>
-        </Form>
-      </Modal>
+          )}
+
+          <Button
+            loading={
+              createUsuarioMutation.isLoading || updateUserMutation.isLoading
+            }
+            htmlType="submit"
+            type="primary"
+          >
+            {usuarioIdToEdit ? "Guardar" : "Registrar"}
+          </Button>
+        </Space>
+      </Form>
+    </Modal>
   );
 }

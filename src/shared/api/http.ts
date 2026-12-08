@@ -26,7 +26,10 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     },
   });
 
-  const body = (await response.json().catch(() => null)) as T | ErrorBody | null;
+  const body = (await response.json().catch(() => null)) as
+    | T
+    | ErrorBody
+    | null;
 
   if (!response.ok) {
     const error = body as ErrorBody | null;
@@ -56,7 +59,10 @@ export function apiPost<T>(path: string, body: unknown) {
  */
 const ADMIN_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/admin`;
 
-export async function apiAdmin<T>(action: string, payload?: unknown): Promise<T> {
+export async function apiAdmin<T>(
+  action: string,
+  payload?: unknown
+): Promise<T> {
   const {
     data: { session },
   } = await getSupabase().auth.getSession();

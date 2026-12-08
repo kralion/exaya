@@ -2,7 +2,6 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { qk } from "@/lib/supabase/keys";
 
-
 import { ajustarContador, fetchSedeById, fetchSedes } from "./db";
 import { contadorAjustado, shapeSede, shapeSedes } from "./services";
 import type { AjusteContador } from "./types";

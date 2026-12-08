@@ -24,35 +24,35 @@
 
 ## 1. Inventario verificado del estado actual
 
-| Dato | Valor |
-| --- | --- |
-| Archivos de routers | 13 (`src/server/api/routers/*.ts` + `src/features/**/api/*.ts`) |
-| Procedures tRPC | **76** |
-| Procedures `publicProcedure` | **9** |
-| Clientes que consumen tRPC | **82 referencias** `api.<router>.<proc>` en **33 archivos** de `src/features`, `src/components` y `src/routes` |
-| Tipos Prisma filtrados a la UI | `RouterOutputs[...]` en 5 componentes |
-| Acceso a datos server-only | `src/server/db.ts` (`PrismaClient` + `PrismaPg`), `DATABASE_URL` |
-| Env obligatorias hoy | `DATABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `VITE_SUPABASE_*` |
-| Tipos de la Data API | **ya generados** en `src/types/public.types.ts` (`Database`, PostgREST 12.2.3). Hoy `Views: never` y `Functions: never`: las RPC de §5.3 hay que crearlas |
-| Identidad | `Usuario.id_auth uuid` (FK a `auth.users`, `on delete cascade`), `email` único NOT NULL. Sin `username`/`password` |
+| Dato                           | Valor                                                                                                                                                     |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Archivos de routers            | 13 (`src/server/api/routers/*.ts` + `src/features/**/api/*.ts`)                                                                                           |
+| Procedures tRPC                | **76**                                                                                                                                                    |
+| Procedures `publicProcedure`   | **9**                                                                                                                                                     |
+| Clientes que consumen tRPC     | **82 referencias** `api.<router>.<proc>` en **33 archivos** de `src/features`, `src/components` y `src/routes`                                            |
+| Tipos Prisma filtrados a la UI | `RouterOutputs[...]` en 5 componentes                                                                                                                     |
+| Acceso a datos server-only     | `src/server/db.ts` (`PrismaClient` + `PrismaPg`), `DATABASE_URL`                                                                                          |
+| Env obligatorias hoy           | `DATABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `VITE_SUPABASE_*`                                                                                            |
+| Tipos de la Data API           | **ya generados** en `src/types/public.types.ts` (`Database`, PostgREST 12.2.3). Hoy `Views: never` y `Functions: never`: las RPC de §5.3 hay que crearlas |
+| Identidad                      | `Usuario.id_auth uuid` (FK a `auth.users`, `on delete cascade`), `email` único NOT NULL. Sin `username`/`password`                                        |
 
 Procedures por archivo (base del checklist de migración):
 
-| Archivo | Procedures |
-| --- | --- |
-| `features/encomiendas/api/encomiendas.ts` | 13 |
-| `features/pasajes/api/boletos.ts` | 10 |
-| `features/programacion/viajes/api/viajes.ts` | 8 |
-| `server/api/routers/sedes.ts` | 6 |
-| `features/administracion/api/usuarios.ts` | 6 |
-| `server/api/routers/rutas.ts` | 5 |
-| `server/api/routers/clientes.ts` | 5 |
-| `features/programacion/bus-conductor/api/conductores.ts` | 5 |
-| `features/programacion/bus-conductor/api/buses.ts` | 5 |
-| `server/api/routers/shared.ts` | 4 |
-| `features/pasajes/api/pasajes.ts` | 4 |
-| `features/perfil/api/perfil.ts` | 3 |
-| `server/api/routers/auth.ts` | 2 |
+| Archivo                                                  | Procedures |
+| -------------------------------------------------------- | ---------- |
+| `features/encomiendas/api/encomiendas.ts`                | 13         |
+| `features/pasajes/api/boletos.ts`                        | 10         |
+| `features/programacion/viajes/api/viajes.ts`             | 8          |
+| `server/api/routers/sedes.ts`                            | 6          |
+| `features/administracion/api/usuarios.ts`                | 6          |
+| `server/api/routers/rutas.ts`                            | 5          |
+| `server/api/routers/clientes.ts`                         | 5          |
+| `features/programacion/bus-conductor/api/conductores.ts` | 5          |
+| `features/programacion/bus-conductor/api/buses.ts`       | 5          |
+| `server/api/routers/shared.ts`                           | 4          |
+| `features/pasajes/api/pasajes.ts`                        | 4          |
+| `features/perfil/api/perfil.ts`                          | 3          |
+| `server/api/routers/auth.ts`                             | 2          |
 
 Los 9 endpoints públicos (`verificado en código`): `auth.session`, `auth.signUp`,
 `clientes.validateDni`, `sedes.getAllSedes`, `shared.getViajeById`,
@@ -94,7 +94,7 @@ Los 9 endpoints públicos (`verificado en código`): `auth.session`, `auth.signU
 10. **La configuración de seguridad está a medias** (verificado por SQL): RLS activo y una
     policy `ALL/true` por tabla, pero **falta `USAGE` del schema `public` para
     `authenticated` y `service_role`** — sin eso PostgREST responde `permission denied for
-    schema public` y nada funciona, ni siquiera server-side. Además `anon` conserva
+schema public` y nada funciona, ni siquiera server-side. Además `anon` conserva
     `SELECT/INSERT/UPDATE/DELETE` en las 8 tablas y la policy de `Viaje` es `to public`.
     El detalle está en §4; el contrato en §5.1.
 11. **`usuarios.deleteUser` quedó roto con la cascade**: borra el auth user (que elimina
@@ -135,13 +135,13 @@ Tres canales, un solo origen de permisos.
 
 ### Regla de reparto (canal por operación)
 
-| Tipo de operación | Canal | Motivo |
-| --- | --- | --- |
-| CRUD de negocio con sesión (viajes, buses, rutas, conductores, boletos, encomiendas, sedes lectura, usuarios lectura, perfil lectura/update) | **PostgREST directo** | Es el objetivo de la migración |
-| Contadores de sede, alta de boleto, alta de encomienda, alta/edición de viaje | **RPC** desde el navegador | Necesitan atomicidad multi-tabla que PostgREST no da |
-| Todo el sitio público (calendario de viajes, mapa de asientos, compra anónima, rastreo, `getAllSedes` del registro) | **Server function** | Evita conceder `anon` a tablas de negocio; hoy ya pasa por el servidor |
-| `auth.signUp`, `usuarios.createUser/disableUser/deleteUser/updateUser`, `perfil.cambiarPassword` | **Server function** | `auth.admin` requiere service role |
-| `clientes.validateDni` | **Server function** | El token de RENIEC no puede estar en el bundle |
+| Tipo de operación                                                                                                                            | Canal                      | Motivo                                                                 |
+| -------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- | ---------------------------------------------------------------------- |
+| CRUD de negocio con sesión (viajes, buses, rutas, conductores, boletos, encomiendas, sedes lectura, usuarios lectura, perfil lectura/update) | **PostgREST directo**      | Es el objetivo de la migración                                         |
+| Contadores de sede, alta de boleto, alta de encomienda, alta/edición de viaje                                                                | **RPC** desde el navegador | Necesitan atomicidad multi-tabla que PostgREST no da                   |
+| Todo el sitio público (calendario de viajes, mapa de asientos, compra anónima, rastreo, `getAllSedes` del registro)                          | **Server function**        | Evita conceder `anon` a tablas de negocio; hoy ya pasa por el servidor |
+| `auth.signUp`, `usuarios.createUser/disableUser/deleteUser/updateUser`, `perfil.cambiarPassword`                                             | **Server function**        | `auth.admin` requiere service role                                     |
+| `clientes.validateDni`                                                                                                                       | **Server function**        | El token de RENIEC no puede estar en el bundle                         |
 
 **No se concede ningún permiso al rol `anon`.** El sitio público sigue siendo
 server-side (mismo número de saltos que hoy) y la superficie anónima de PostgREST queda
@@ -155,13 +155,13 @@ en cero. Si más adelante se quiere eliminar ese salto, se hace con vistas
 La migración de email/password **ya está aplicada** (`docs/email-auth-migration.md`,
 `sql/01..04`). Lo que esta migración hereda:
 
-| Antes | Ahora |
-| --- | --- |
-| `Usuario.username` + `password` (hash bcrypt) | Sin credenciales en la tabla; `email` único NOT NULL |
-| `Usuario.supabaseUserId` | `Usuario.id_auth uuid` con FK a `auth.users(id) on delete cascade` |
-| Login con usuario sintético `usuario@auth.exaya.app` | Login con email real (`login.tsx`, `registro.tsx`) |
-| `omit: { password: true }` en 3 procedures | Ya no aplica: la columna no existe |
-| `bcrypt` + `@types/bcrypt` | Eliminados de `package.json` |
+| Antes                                                | Ahora                                                              |
+| ---------------------------------------------------- | ------------------------------------------------------------------ |
+| `Usuario.username` + `password` (hash bcrypt)        | Sin credenciales en la tabla; `email` único NOT NULL               |
+| `Usuario.supabaseUserId`                             | `Usuario.id_auth uuid` con FK a `auth.users(id) on delete cascade` |
+| Login con usuario sintético `usuario@auth.exaya.app` | Login con email real (`login.tsx`, `registro.tsx`)                 |
+| `omit: { password: true }` en 3 procedures           | Ya no aplica: la columna no existe                                 |
+| `bcrypt` + `@types/bcrypt`                           | Eliminados de `package.json`                                       |
 
 **Lo que simplifica:**
 
@@ -195,18 +195,18 @@ Confirmar el estado real en la base con la consulta (e) del preflight (§4).
 Estado **real** de la base (consultado contra el `DATABASE_URL` del `.env`, solo `select`,
 segunda pasada con la configuración de seguridad ya en curso):
 
-| Comprobación | Estado |
-| --- | --- |
-| RLS en las 8 tablas | **activo** |
-| Policies | 1 por tabla, `cmd = ALL`, `qual/with_check = true`. La de `Viaje` es `to public`; las otras 7 `to authenticated` |
-| Grants de tabla a `authenticated` | `SELECT,INSERT,UPDATE,DELETE` en las 8 |
-| Grants de tabla a `anon` | los mismos en las 8 → **sobra** (el sitio público va por server function) |
-| `USAGE` del schema `public` | **falta para `authenticated` y `service_role`** (`has_schema_privilege` = false) |
-| `Usuario.id_auth` visible | sí (debería quedar fuera, §5.1) |
-| `Sede` con `UPDATE` para `authenticated` | sí (permite fijar `contadorBoletos` a mano) |
-| Funciones en `public` | 2: `initialize_session()` (`sql/05`) y `sede_contador_ajustar()` (`sql/06`). **La versión desplegada de la segunda es la vieja** (usa `if not found`, §5.2): falla en cada llamada |
-| `Boleto`: único por `(viajeId, asiento)` | **creado** (`Boleto_viajeId_asiento_key`), sin duplicados |
-| Columnas de fecha | `timestamp without time zone` (confirma §1.13) |
+| Comprobación                             | Estado                                                                                                                                                                             |
+| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| RLS en las 8 tablas                      | **activo**                                                                                                                                                                         |
+| Policies                                 | 1 por tabla, `cmd = ALL`, `qual/with_check = true`. La de `Viaje` es `to public`; las otras 7 `to authenticated`                                                                   |
+| Grants de tabla a `authenticated`        | `SELECT,INSERT,UPDATE,DELETE` en las 8                                                                                                                                             |
+| Grants de tabla a `anon`                 | los mismos en las 8 → **sobra** (el sitio público va por server function)                                                                                                          |
+| `USAGE` del schema `public`              | **falta para `authenticated` y `service_role`** (`has_schema_privilege` = false)                                                                                                   |
+| `Usuario.id_auth` visible                | sí (debería quedar fuera, §5.1)                                                                                                                                                    |
+| `Sede` con `UPDATE` para `authenticated` | sí (permite fijar `contadorBoletos` a mano)                                                                                                                                        |
+| Funciones en `public`                    | 2: `initialize_session()` (`sql/05`) y `sede_contador_ajustar()` (`sql/06`). **La versión desplegada de la segunda es la vieja** (usa `if not found`, §5.2): falla en cada llamada |
+| `Boleto`: único por `(viajeId, asiento)` | **creado** (`Boleto_viajeId_asiento_key`), sin duplicados                                                                                                                          |
+| Columnas de fecha                        | `timestamp without time zone` (confirma §1.13)                                                                                                                                     |
 
 Esa configuración la cierra Brayan, no este plan. La **Fase 2 no arranca** hasta que el
 bloque siguiente devuelva todo `true`: sin `GRANT`, cualquier pantalla falla con
@@ -295,19 +295,19 @@ Lo que tu configuración debe cumplir para que la Fase 2 funcione. Verificable c
 consultas de §4; no hace falta que coincida con estos nombres de policy, sí con el
 comportamiento:
 
-| Requisito | Por qué |
-| --- | --- |
-| `grant usage on schema public` a `authenticated` | Sin esto no se ve ni la tabla |
-| `select/insert/update/delete` a `authenticated` en las 8 tablas | Es el sustituto de `ctx.prisma` |
-| **Cero** grants a `anon` | El sitio público va por server function (§7) |
-| RLS activo con lectura amplia para `authenticated` en `Sede`, `Ruta`, `Bus`, `Conductor`, `Viaje`, `Boleto`, `Encomienda` | Replica el comportamiento actual (toda la operación visible) |
-| `Usuario`: `select` que permita leer filas de otros usuarios | Los embeds `viaje.usuario.sede` se rompen si no |
-| `Usuario`: columnas `id_auth` fuera de los grants, `email` dentro | `id_auth` no lo necesita la UI; `email` lo muestran administración y perfil |
-| `Usuario`: escrituras solo para `ADMIN` | Alta/baja real va por `auth.admin` (§7) |
-| `Boleto`: `insert`/`update` para `authenticated`, `delete` solo dueño o `ADMIN` | Venta y anulación de pasajes |
-| `Sede`: sin `update` para `authenticated` (solo la RPC) | Nadie escribe `contadorBoletos: 99999` |
-| `execute` de `sede_contador_ajustar` para `authenticated` | El `revoke ... from anon` ya está en §5.2 |
-| `id_auth = auth.uid()` resuelve a una fila con `isDeleted = false` | `initialize_session()` depende de eso (`sql/05`) |
+| Requisito                                                                                                                 | Por qué                                                                     |
+| ------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| `grant usage on schema public` a `authenticated`                                                                          | Sin esto no se ve ni la tabla                                               |
+| `select/insert/update/delete` a `authenticated` en las 8 tablas                                                           | Es el sustituto de `ctx.prisma`                                             |
+| **Cero** grants a `anon`                                                                                                  | El sitio público va por server function (§7)                                |
+| RLS activo con lectura amplia para `authenticated` en `Sede`, `Ruta`, `Bus`, `Conductor`, `Viaje`, `Boleto`, `Encomienda` | Replica el comportamiento actual (toda la operación visible)                |
+| `Usuario`: `select` que permita leer filas de otros usuarios                                                              | Los embeds `viaje.usuario.sede` se rompen si no                             |
+| `Usuario`: columnas `id_auth` fuera de los grants, `email` dentro                                                         | `id_auth` no lo necesita la UI; `email` lo muestran administración y perfil |
+| `Usuario`: escrituras solo para `ADMIN`                                                                                   | Alta/baja real va por `auth.admin` (§7)                                     |
+| `Boleto`: `insert`/`update` para `authenticated`, `delete` solo dueño o `ADMIN`                                           | Venta y anulación de pasajes                                                |
+| `Sede`: sin `update` para `authenticated` (solo la RPC)                                                                   | Nadie escribe `contadorBoletos: 99999`                                      |
+| `execute` de `sede_contador_ajustar` para `authenticated`                                                                 | El `revoke ... from anon` ya está en §5.2                                   |
+| `id_auth = auth.uid()` resuelve a una fila con `isDeleted = false`                                                        | `initialize_session()` depende de eso (`sql/05`)                            |
 
 Si decides no habilitar RLS, nada de §5 bloquea la migración: el cliente directo funciona
 igual, con las tablas abiertas a cualquier cuenta `authenticated` (riesgo aceptado por
@@ -407,13 +407,13 @@ el diff en cada componente es: quitar `api.x.y.useQuery(...)` y poner
 
 ### 6.1 Archivos nuevos compartidos
 
-| Archivo | Contenido |
-| --- | --- |
-| `src/types/public.types.ts` | **Ya existe**: generado por tu script (PostgREST 12.2.3). Exporta `Database`. Se regenera tras cada cambio de esquema y se commitea; nunca se edita a mano. Con la RPC de §5.2 el bloque `Functions` deja de ser `never`. |
+| Archivo                       | Contenido                                                                                                                                                                                                                                                                                           |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/types/public.types.ts`   | **Ya existe**: generado por tu script (PostgREST 12.2.3). Exporta `Database`. Se regenera tras cada cambio de esquema y se commitea; nunca se edita a mano. Con la RPC de §5.2 el bloque `Functions` deja de ser `never`.                                                                           |
 | `src/lib/supabase/browser.ts` | `createBrowserClient<Database>` singleton (mueve la lógica de `src/stores/supabase-store.ts`; el store queda como re-export). La sesión ya la mantiene `src/auth/auth-lifecycle.ts` + `src/stores/auth.ts`; el plan no toca ese ciclo, solo consume `initialize_session()` a través de `useAuth()`. |
-| `src/lib/supabase/server.ts` | Cliente service-role para server functions (renombra `admin-client.ts` y lo tipa con `Database`). |
-| `src/lib/supabase/errors.ts` | `toAppError(error)` → `{ code: "NOT_FOUND" \| "FORBIDDEN" \| "CONFLICT" \| "UNKNOWN", message }` a partir de `PostgrestError.code` (`23505` → duplicado, `42501` → sin permiso, `23503` → FK, `PGRST116` → 0 filas). Reemplaza `TRPCError`. |
-| `src/lib/supabase/keys.ts` | Fábrica de `queryKey` por feature (`["boletos", "porViaje", viajeId]`), para invalidaciones explícitas. |
+| `src/lib/supabase/server.ts`  | Cliente service-role para server functions (renombra `admin-client.ts` y lo tipa con `Database`).                                                                                                                                                                                                   |
+| `src/lib/supabase/errors.ts`  | `toAppError(error)` → `{ code: "NOT_FOUND" \| "FORBIDDEN" \| "CONFLICT" \| "UNKNOWN", message }` a partir de `PostgrestError.code` (`23505` → duplicado, `42501` → sin permiso, `23503` → FK, `PGRST116` → 0 filas). Reemplaza `TRPCError`.                                                         |
+| `src/lib/supabase/keys.ts`    | Fábrica de `queryKey` por feature (`["boletos", "porViaje", viajeId]`), para invalidaciones explícitas.                                                                                                                                                                                             |
 
 `PostgrestError` **no es una excepción**: se lanza a mano (`if (error) throw toAppError(error)`)
 en `db.ts`, de modo que el `onError` de `QueryClient` (que hoy detecta `UNAUTHORIZED` por
@@ -445,34 +445,34 @@ los consumen varias features y `AGENTS.md` prohíbe que una feature importe otra
 
 ### 6.3 Traducción de patrones (la tabla de trabajo)
 
-| Prisma | PostgREST / supabase-js |
-| --- | --- |
-| `findMany()` | `.select("*")` |
-| `findUnique({ where:{ id } })` | `.select("*").eq("id", id).maybeSingle()` |
-| `findFirst({ where })` | `.select("*").eq(...).limit(1).maybeSingle()` |
-| `count({ where })` | `.select("*", { count: "exact", head: true }).eq(...)` |
-| `findMany({ include:{ ruta:true } })` | `.select("*, Ruta(*)")` (el embed se llama como la **tabla**) |
-| `include:{ viaje:{ include:{ ruta:true } } }` | `.select("*, Viaje(*, Ruta(*))")` |
-| `select: { id:true, salida:true }` | `.select("id,salida")` |
-| `orderBy: { fechaRegistro:"desc" }` | `.order("fechaRegistro", { ascending: false })` |
-| `skip/take` | `.range(from, to)` (+ `.order("id")` para paginación estable) |
-| `where: { estado: "PAGADO" }` | `.eq("estado", "PAGADO")` |
-| `where: { a: { gte, lt } }` | `.gte("a", x).lt("a", y)` |
-| `where: { OR: [...] }` | `.or("a.ilike.%q%,b.ilike.%q%")` |
-| `contains` (case sensitive) | `.like("%q%")` |
-| `contains, mode: "insensitive"` | `.ilike("%q%")` |
-| `where: { ruta: { ciudadOrigen: x } }` | `.eq("Ruta.ciudadOrigen", x)` **con `Ruta!inner(*)`** en el select |
-| `where: { usuario: { id } }` (en boleto) | `.eq("Usuario.id", id)` con `Usuario!inner()` |
-| `$transaction([findMany, count])` | una sola petición con `{ count: "exact" }` + `.range()` |
-| `create({ data })` | `.insert(data).select().single()` |
-| `update({ where, data })` | `.update(data).eq("id", id).select().single()` |
-| `delete({ where })` | `.delete().eq("id", id)` |
-| `update({ data:{ x:{ increment:1 } } })` | **RPC** `sede_contador_ajustar(...)`, `p_delta: ±1` (§5.2) |
-| `connect: ids.map(...)` (conductores de un viaje) | `.update({ viajeId: id }).in("id", ids)` sobre `Conductor` |
-| `omit: { password: true }` (ya sin efecto) | grant de columna: `id_auth` fuera, `email` dentro (§5.1) |
-| `Date` en la respuesta | `string` **sin zona** (`TIMESTAMP(3)`): `"2026-01-01T10:00:00"` |
-| Parsear una fecha de la API | `dayjs.utc(x).tz("America/Lima")`, nunca `new Date(x)` (JS lo lee como hora local y corre 5 h) |
-| `Zod z.date()` en el input | `z.coerce.date()` y enviar ISO (`.toISOString()`) |
+| Prisma                                            | PostgREST / supabase-js                                                                        |
+| ------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `findMany()`                                      | `.select("*")`                                                                                 |
+| `findUnique({ where:{ id } })`                    | `.select("*").eq("id", id).maybeSingle()`                                                      |
+| `findFirst({ where })`                            | `.select("*").eq(...).limit(1).maybeSingle()`                                                  |
+| `count({ where })`                                | `.select("*", { count: "exact", head: true }).eq(...)`                                         |
+| `findMany({ include:{ ruta:true } })`             | `.select("*, Ruta(*)")` (el embed se llama como la **tabla**)                                  |
+| `include:{ viaje:{ include:{ ruta:true } } }`     | `.select("*, Viaje(*, Ruta(*))")`                                                              |
+| `select: { id:true, salida:true }`                | `.select("id,salida")`                                                                         |
+| `orderBy: { fechaRegistro:"desc" }`               | `.order("fechaRegistro", { ascending: false })`                                                |
+| `skip/take`                                       | `.range(from, to)` (+ `.order("id")` para paginación estable)                                  |
+| `where: { estado: "PAGADO" }`                     | `.eq("estado", "PAGADO")`                                                                      |
+| `where: { a: { gte, lt } }`                       | `.gte("a", x).lt("a", y)`                                                                      |
+| `where: { OR: [...] }`                            | `.or("a.ilike.%q%,b.ilike.%q%")`                                                               |
+| `contains` (case sensitive)                       | `.like("%q%")`                                                                                 |
+| `contains, mode: "insensitive"`                   | `.ilike("%q%")`                                                                                |
+| `where: { ruta: { ciudadOrigen: x } }`            | `.eq("Ruta.ciudadOrigen", x)` **con `Ruta!inner(*)`** en el select                             |
+| `where: { usuario: { id } }` (en boleto)          | `.eq("Usuario.id", id)` con `Usuario!inner()`                                                  |
+| `$transaction([findMany, count])`                 | una sola petición con `{ count: "exact" }` + `.range()`                                        |
+| `create({ data })`                                | `.insert(data).select().single()`                                                              |
+| `update({ where, data })`                         | `.update(data).eq("id", id).select().single()`                                                 |
+| `delete({ where })`                               | `.delete().eq("id", id)`                                                                       |
+| `update({ data:{ x:{ increment:1 } } })`          | **RPC** `sede_contador_ajustar(...)`, `p_delta: ±1` (§5.2)                                     |
+| `connect: ids.map(...)` (conductores de un viaje) | `.update({ viajeId: id }).in("id", ids)` sobre `Conductor`                                     |
+| `omit: { password: true }` (ya sin efecto)        | grant de columna: `id_auth` fuera, `email` dentro (§5.1)                                       |
+| `Date` en la respuesta                            | `string` **sin zona** (`TIMESTAMP(3)`): `"2026-01-01T10:00:00"`                                |
+| Parsear una fecha de la API                       | `dayjs.utc(x).tz("America/Lima")`, nunca `new Date(x)` (JS lo lee como hora local y corre 5 h) |
+| `Zod z.date()` en el input                        | `z.coerce.date()` y enviar ISO (`.toISOString()`)                                              |
 
 ### 6.4 Ejemplo de referencia (usar como plantilla del resto)
 
@@ -483,7 +483,9 @@ import { supabase } from "@/lib/supabase/browser";
 import { toAppError } from "@/lib/supabase/errors";
 import type { BoletoPorViaje, BoletoDetalle } from "./types";
 
-export async function fetchBoletosPorViaje(viajeId: string): Promise<BoletoPorViaje[]> {
+export async function fetchBoletosPorViaje(
+  viajeId: string
+): Promise<BoletoPorViaje[]> {
   const { data, error } = await supabase
     .from("Boleto")
     .select("id,asiento,codigo,estado,metodoPago,precio,pasajeroNombres")
@@ -493,15 +495,19 @@ export async function fetchBoletosPorViaje(viajeId: string): Promise<BoletoPorVi
   return data;
 }
 
-export async function fetchBoletoDetalle(id: string): Promise<BoletoDetalle | null> {
+export async function fetchBoletoDetalle(
+  id: string
+): Promise<BoletoDetalle | null> {
   const { data, error } = await supabase
     .from("Boleto")
-    .select(`
+    .select(
+      `
       id,codigo,asiento,destino,precio,metodoPago,estado,fechaRegistro,
       pasajeroDni,pasajeroNombres,pasajeroApellidos,
       Viaje(salida, Ruta(ciudadOrigen)),
       Usuario(nombres, Sede(agenciaUbicacion))
-    `)
+    `
+    )
     .eq("id", id)
     .maybeSingle();
   if (error) throw toAppError(error);
@@ -513,8 +519,10 @@ export async function fetchBoletoDetalle(id: string): Promise<BoletoDetalle | nu
 (`{ status: "success", response: ... }`), sin lógica de negocio:
 
 ```ts
-export const shapeBoletosPorViaje = (rows: BoletoPorViaje[]) =>
-  ({ status: "success" as const, response: rows });
+export const shapeBoletosPorViaje = (rows: BoletoPorViaje[]) => ({
+  status: "success" as const,
+  response: rows,
+});
 ```
 
 `features/pasajes/api/queries.ts`:
@@ -546,13 +554,13 @@ Los `useUtils()` de tRPC desaparecen junto con `TrpcProvider`.
 Directorio nuevo `src/server/fns/` (ya existe `auth.ts` ahí). Contratos Zod en
 `src/schemas`, sin cambios de forma para la UI.
 
-| Archivo | Funciones | Depende de |
-| --- | --- | --- |
-| `fns/auth.ts` | **Ya no aplica**: la sesión se resuelve en el cliente con `initialize_session()` (`sql/05_initialize_session.sql`, `src/auth/auth-lifecycle.ts`, `src/stores/auth.ts`). No hay `fetchSession` ni `getAppSession` en el camino nuevo: `src/server/auth.ts` sobrevive solo como `ctx.session` de tRPC y se borra con tRPC (§9). |
-| `fns/auth.ts` | `signUp` (invite code + `auth.admin.createUser` + insert `Usuario`) | service role, `SIGNUP_INVITE_CODE` |
-| `fns/public.ts` | `getViajeById`, `getViajesByDate`, `getBoletoByStatusAndViajeId`, `createBoletoAnonimo`, `getEncomiendaByTrackingCode`, `getAllSedes` | service role; `createBoletoAnonimo` es un `insert` directo con el cliente service-role (salta RLS porque el comprador no tiene sesión) |
-| `fns/usuarios.ts` | `createUser`, `updateUser`, `disableUser`, `deleteUser`, `cambiarPassword` | `auth.admin`, service role. `deleteUser` = solo `auth.admin.deleteUser` (la cascade elimina la fila `Usuario`, corrige §1.11) |
-| `fns/clientes.ts` | `validateDni` | `API_RENIEC_TOKEN` |
+| Archivo           | Funciones                                                                                                                                                                                                                                                                                                                     | Depende de                                                                                                                             |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `fns/auth.ts`     | **Ya no aplica**: la sesión se resuelve en el cliente con `initialize_session()` (`sql/05_initialize_session.sql`, `src/auth/auth-lifecycle.ts`, `src/stores/auth.ts`). No hay `fetchSession` ni `getAppSession` en el camino nuevo: `src/server/auth.ts` sobrevive solo como `ctx.session` de tRPC y se borra con tRPC (§9). |
+| `fns/auth.ts`     | `signUp` (invite code + `auth.admin.createUser` + insert `Usuario`)                                                                                                                                                                                                                                                           | service role, `SIGNUP_INVITE_CODE`                                                                                                     |
+| `fns/public.ts`   | `getViajeById`, `getViajesByDate`, `getBoletoByStatusAndViajeId`, `createBoletoAnonimo`, `getEncomiendaByTrackingCode`, `getAllSedes`                                                                                                                                                                                         | service role; `createBoletoAnonimo` es un `insert` directo con el cliente service-role (salta RLS porque el comprador no tiene sesión) |
+| `fns/usuarios.ts` | `createUser`, `updateUser`, `disableUser`, `deleteUser`, `cambiarPassword`                                                                                                                                                                                                                                                    | `auth.admin`, service role. `deleteUser` = solo `auth.admin.deleteUser` (la cascade elimina la fila `Usuario`, corrige §1.11)          |
+| `fns/clientes.ts` | `validateDni`                                                                                                                                                                                                                                                                                                                 | `API_RENIEC_TOKEN`                                                                                                                     |
 
 Reglas:
 
@@ -573,19 +581,19 @@ Reglas:
 Cada paso deja la app funcionando: tRPC y el nuevo `queries.ts` conviven hasta que el
 último consumidor del feature migra. Recién al final se borra tRPC.
 
-| # | Feature | Procedures | Riesgo | Notas |
-| --- | --- | --- | --- | --- |
-| 1 | rutas | 5 | bajo | CRUD puro, sin embeds. Valida el patrón completo. |
-| 2 | buses + conductores | 10 | bajo | `getAllBuses` incluye `viaje: true` → `.select("*, Viaje(*)")`. |
-| 3 | sedes | 6 | medio | Lectura directa; incrementos/decrementos pasan a `rpc("sede_contador_ajustar", { p_delta: ±1 })` (§5.2). Los otros 2 contadores de facturas son procedimientos muertos: se borran sin reemplazo. |
-| 4 | viajes | 8 | medio-alto | Búsqueda sobre `Ruta!inner` y `Bus!inner`; alta = `insert().select("id").single()` + `update` de `Conductor.viajeId` (2 llamadas, sin transacción). |
-| 5 | boletos + pasajes | 14 | alto | Es el flujo de dinero: `insert`/`update`/`delete` directos (RLS + índice único), contador por RPC, tabla de asientos. |
-| 6 | encomiendas | 13 | alto | Paginado con `count: "exact"`, embeds de 3 niveles, `insert` directo (el folio lo da el `SERIAL` de `numero`). |
-| 7 | perfil | 3 | bajo | `getMiPerfil` y `updateMiPerfil` directos; `cambiarPassword` se queda como server function (lee el email de `auth` con `getUserById`). |
-| 8 | administración | 6 | alto | Lectura directa (`email` incluido en los grants); escrituras por server function (`auth.admin`), con `createUsuarioSchema` para exigir password solo al crear. |
-| 9 | shared (authenticated) | 2 | medio | `getViajeByIdFull`, `getViajesByDateFull`. |
-| 10 | público | 6 | medio | Server functions; el sitio anónimo no cambia de comportamiento. |
-| 11 | auth | 2 | bajo | Nada que migrar: la sesión ya es cliente + `initialize_session()`. Solo `signUp` (invite code + `auth.admin.createUser`) se queda como server function. |
+| #   | Feature                | Procedures | Riesgo     | Notas                                                                                                                                                                                            |
+| --- | ---------------------- | ---------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1   | rutas                  | 5          | bajo       | CRUD puro, sin embeds. Valida el patrón completo.                                                                                                                                                |
+| 2   | buses + conductores    | 10         | bajo       | `getAllBuses` incluye `viaje: true` → `.select("*, Viaje(*)")`.                                                                                                                                  |
+| 3   | sedes                  | 6          | medio      | Lectura directa; incrementos/decrementos pasan a `rpc("sede_contador_ajustar", { p_delta: ±1 })` (§5.2). Los otros 2 contadores de facturas son procedimientos muertos: se borran sin reemplazo. |
+| 4   | viajes                 | 8          | medio-alto | Búsqueda sobre `Ruta!inner` y `Bus!inner`; alta = `insert().select("id").single()` + `update` de `Conductor.viajeId` (2 llamadas, sin transacción).                                              |
+| 5   | boletos + pasajes      | 14         | alto       | Es el flujo de dinero: `insert`/`update`/`delete` directos (RLS + índice único), contador por RPC, tabla de asientos.                                                                            |
+| 6   | encomiendas            | 13         | alto       | Paginado con `count: "exact"`, embeds de 3 niveles, `insert` directo (el folio lo da el `SERIAL` de `numero`).                                                                                   |
+| 7   | perfil                 | 3          | bajo       | `getMiPerfil` y `updateMiPerfil` directos; `cambiarPassword` se queda como server function (lee el email de `auth` con `getUserById`).                                                           |
+| 8   | administración         | 6          | alto       | Lectura directa (`email` incluido en los grants); escrituras por server function (`auth.admin`), con `createUsuarioSchema` para exigir password solo al crear.                                   |
+| 9   | shared (authenticated) | 2          | medio      | `getViajeByIdFull`, `getViajesByDateFull`.                                                                                                                                                       |
+| 10  | público                | 6          | medio      | Server functions; el sitio anónimo no cambia de comportamiento.                                                                                                                                  |
+| 11  | auth                   | 2          | bajo       | Nada que migrar: la sesión ya es cliente + `initialize_session()`. Solo `signUp` (invite code + `auth.admin.createUser`) se queda como server function.                                          |
 
 **Criterio de "feature terminado"** (aplicar a cada uno, sin excepciones):
 
@@ -638,23 +646,23 @@ Orden exacto (cada paso compila):
 
 ## 10. Riesgos y mitigaciones
 
-| Riesgo | Impacto | Mitigación |
-| --- | --- | --- |
-| Policy mal escrita expone datos entre sedes | alto | Las policies las configura Brayan contra el contrato de §5.1; validarlas con `set role` (§11) antes de arrancar la Fase 2. |
-| `security definer` saltando RLS | alto | Una sola función (`sede_contador_ajustar`), valida JWT, campo y `delta ∈ {±1}`. Cualquier RPC nueva con `definer` obliga a reimplementar la autorización en SQL. |
-| `service_role` filtrado al bundle | crítico | Solo en `src/lib/supabase/server.ts`; regla eslint + `grep -r "service_role" .output/public` en CI. |
-| PostgREST devuelve `string` **sin zona** donde Prisma daba `Date` UTC | alto | Helper único `parseUTC()` en `services.ts`; auditar `dayRange`, filtros `gte/lt` y las columnas de fecha de las 8 tablas. |
-| `z.date()` en inputs | medio | `z.coerce.date()` + `.toISOString()` en `db.ts`. |
-| Carrera de asientos | alto | `unique ("viajeId","asiento")` (§5.3): el segundo `insert` falla con `23505` y se traduce en el formulario. |
-| `count: "exact"` costoso con filtros `ilike` | bajo | Índices existentes + `head: true`; si crece, `estimated`. |
-| Embed `!inner` cambia el resultado vs Prisma | medio | Revisar los 4 listados con búsqueda sobre tablas relacionadas (viajes, encomiendas, usuarios). |
-| PostgREST con nombres PascalCase molesta en SQL manual | bajo | Helper `sqlfmt`/comillas; nunca renombrar tablas en esta migración. |
-| `getBoletosByStatusAndViajeId` usado por pantallas públicas y autenticadas | medio | Una sola server function para ambos hasta la Fase 10; no duplicar. |
-| RLS activo con policies a medias deja la app en blanco | medio | Responsabilidad de la configuración de §5.1: activar RLS y policies en la **misma** transacción, nunca `enable row level security` suelto. Verificación en §4. |
-| Tipo `Database` desactualizado tras un cambio de esquema | medio | Tu script de generación + `src/types/public.types.ts` commiteado; CI falla si difiere. |
-| `id_auth` expuesto a la API | bajo | Fuera de los grants de columna del contrato (§5.1); la UI nunca lo necesita. |
-| Borrado de usuario con doble escritura | bajo | `deleteUser` pasa a una sola llamada: la cascade de `id_auth` elimina `Usuario` (§1.11). |
-| `Usuario.email` desincronizado de `auth.users.email` | bajo | El server function `updateUser` actualiza ambos; `sql/README.md` deja la consulta de reconciliación. |
+| Riesgo                                                                     | Impacto | Mitigación                                                                                                                                                       |
+| -------------------------------------------------------------------------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Policy mal escrita expone datos entre sedes                                | alto    | Las policies las configura Brayan contra el contrato de §5.1; validarlas con `set role` (§11) antes de arrancar la Fase 2.                                       |
+| `security definer` saltando RLS                                            | alto    | Una sola función (`sede_contador_ajustar`), valida JWT, campo y `delta ∈ {±1}`. Cualquier RPC nueva con `definer` obliga a reimplementar la autorización en SQL. |
+| `service_role` filtrado al bundle                                          | crítico | Solo en `src/lib/supabase/server.ts`; regla eslint + `grep -r "service_role" .output/public` en CI.                                                              |
+| PostgREST devuelve `string` **sin zona** donde Prisma daba `Date` UTC      | alto    | Helper único `parseUTC()` en `services.ts`; auditar `dayRange`, filtros `gte/lt` y las columnas de fecha de las 8 tablas.                                        |
+| `z.date()` en inputs                                                       | medio   | `z.coerce.date()` + `.toISOString()` en `db.ts`.                                                                                                                 |
+| Carrera de asientos                                                        | alto    | `unique ("viajeId","asiento")` (§5.3): el segundo `insert` falla con `23505` y se traduce en el formulario.                                                      |
+| `count: "exact"` costoso con filtros `ilike`                               | bajo    | Índices existentes + `head: true`; si crece, `estimated`.                                                                                                        |
+| Embed `!inner` cambia el resultado vs Prisma                               | medio   | Revisar los 4 listados con búsqueda sobre tablas relacionadas (viajes, encomiendas, usuarios).                                                                   |
+| PostgREST con nombres PascalCase molesta en SQL manual                     | bajo    | Helper `sqlfmt`/comillas; nunca renombrar tablas en esta migración.                                                                                              |
+| `getBoletosByStatusAndViajeId` usado por pantallas públicas y autenticadas | medio   | Una sola server function para ambos hasta la Fase 10; no duplicar.                                                                                               |
+| RLS activo con policies a medias deja la app en blanco                     | medio   | Responsabilidad de la configuración de §5.1: activar RLS y policies en la **misma** transacción, nunca `enable row level security` suelto. Verificación en §4.   |
+| Tipo `Database` desactualizado tras un cambio de esquema                   | medio   | Tu script de generación + `src/types/public.types.ts` commiteado; CI falla si difiere.                                                                           |
+| `id_auth` expuesto a la API                                                | bajo    | Fuera de los grants de columna del contrato (§5.1); la UI nunca lo necesita.                                                                                     |
+| Borrado de usuario con doble escritura                                     | bajo    | `deleteUser` pasa a una sola llamada: la cascade de `id_auth` elimina `Usuario` (§1.11).                                                                         |
+| `Usuario.email` desincronizado de `auth.users.email`                       | bajo    | El server function `updateUser` actualiza ambos; `sql/README.md` deja la consulta de reconciliación.                                                             |
 
 ### Alternativa evaluada y descartada (por ahora)
 
@@ -790,16 +798,16 @@ es el equivalente.
 
 **Lo que queda en el servidor (a propósito)**
 
-| Router | Procedures | Por qué |
-| --- | --- | --- |
-| `auth` | `signUp` | invite code + `auth.admin.createUser` |
-| `usuarios` | `createUser`, `updateUser`, `disableUser`, `deleteUser` | `auth.admin` |
-| `perfil` | `updateMiPerfil`, `cambiarPassword` | lectura/edición de credenciales |
-| `clientes` | `validateDni` | token de RENIEC |
-| `sedes` | `getAllSedes` | `/registro` sin sesión |
-| `shared` | `getViajeById`, `getViajesByDate` | sitio público sin sesión |
-| `boletos` | `getBoletosByStatusAndViajeId`, `createBoleto` | compra anónima |
-| `encomiendas` | `getEncomiendaByTrackingCode` | rastreo público |
+| Router        | Procedures                                              | Por qué                               |
+| ------------- | ------------------------------------------------------- | ------------------------------------- |
+| `auth`        | `signUp`                                                | invite code + `auth.admin.createUser` |
+| `usuarios`    | `createUser`, `updateUser`, `disableUser`, `deleteUser` | `auth.admin`                          |
+| `perfil`      | `updateMiPerfil`, `cambiarPassword`                     | lectura/edición de credenciales       |
+| `clientes`    | `validateDni`                                           | token de RENIEC                       |
+| `sedes`       | `getAllSedes`                                           | `/registro` sin sesión                |
+| `shared`      | `getViajeById`, `getViajesByDate`                       | sitio público sin sesión              |
+| `boletos`     | `getBoletosByStatusAndViajeId`, `createBoleto`          | compra anónima                        |
+| `encomiendas` | `getEncomiendaByTrackingCode`                           | rastreo público                       |
 
 Todos con `service_role` y proyecciones reducidas; `anon` sigue sin grants. Convertirlos a
 `createServerFn` (§7) y borrar tRPC es un paso aparte, sin prisa: ya no hay ORM detrás, y
@@ -827,7 +835,7 @@ cada router es una consulta suelta con el cliente de servicio.
 - **PostgREST 12.2.3 rechaza columnas calificadas por relación dentro de `or=`/`and=`**
   (`PGRST100`), probado con alias, sin alias, `!inner` y agrupado. Solución: resolver los
   `rutaId`/`busId` que cumplen con consultas aparte y después `or` solo sobre columnas de
-  la tabla padre. Los embeds *de lectura* (`Ruta(*)`) funcionan sin problema.
+  la tabla padre. Los embeds _de lectura_ (`Ruta(*)`) funcionan sin problema.
 
 ### El modelo de tipos después de PostgREST
 
@@ -837,7 +845,7 @@ Regla única: **el tipo se deriva de la proyección, no de la tabla.** Los error
 1. **Las relaciones `NOT NULL` se tipan no-nulas.** `rutaId`, `busId`, `viajeId`,
    `usuarioId` son `NOT NULL`, así que `ruta`, `bus`, `viaje`, `usuario` nunca son `null`
    para la UI (`viaje.ruta.ciudadOrigen` directo). PostgREST las infiere `| null` porque
-   embebe con *left join*: la concesión se hace **una vez**, con `as unknown as <Tipo>` en
+   embebe con _left join_: la concesión se hace **una vez**, con `as unknown as <Tipo>` en
    el único `return` de cada función de `db.ts`. Si un componente necesita una relación que
    su `select` no trae, el fix es **ampliar el `select`**, no ensanchar el tipo.
 2. **`select` explícito ⇒ tipo explícito.** `BoletoDetalle` no puede ser `Boleto & {...}`

@@ -2,7 +2,14 @@ import { getSupabase } from "@/lib/supabase/browser";
 import { toAppError } from "@/lib/supabase/errors";
 import { newId } from "@/lib/supabase/ids";
 
-import type { Bus, BusInput, BusRow, Conductor, ConductorInput, ConductorRow } from "./types";
+import type {
+  Bus,
+  BusInput,
+  BusRow,
+  Conductor,
+  ConductorInput,
+  ConductorRow,
+} from "./types";
 
 /**
  * Única capa que habla con el backend para `bus-conductor`.
@@ -72,7 +79,9 @@ export async function fetchConductores(): Promise<ConductorRow[]> {
   return data;
 }
 
-export async function fetchConductorById(id: string): Promise<Conductor | null> {
+export async function fetchConductorById(
+  id: string
+): Promise<Conductor | null> {
   const { data, error } = await getSupabase()
     .from("Conductor")
     .select("*")

@@ -82,8 +82,7 @@ const columns: ColumnsType = [
 ];
 
 export default function BoletosEncomiendasTable() {
-  const { data: boletas, isLoading } =
-    useEncomiendasSinFactura();
+  const { data: boletas, isLoading } = useEncomiendasSinFactura();
   return (
     <div className="my-7 space-y-3.5">
       <div className="flex justify-between">

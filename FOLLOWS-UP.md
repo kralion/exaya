@@ -42,16 +42,16 @@ cp .env.example .env
 
 Fill in `.env` (it is gitignored):
 
-| Variable                     | Notes                                                                |
-| ---------------------------- | -------------------------------------------------------------------- |
-| `VITE_SUPABASE_URL`          | Supabase project URL. Used by the browser client.                    |
-| `VITE_SUPABASE_ANON_KEY`     | Supabase anon key. Sent as the JWT; RLS is the only authorization.   |
-| `SUPABASE_SERVICE_ROLE_KEY`  | Service role key. **Server only** — bypasses RLS. Never `VITE_`-prefixed. |
-| `VITE_APP_URL`               | Base URL of the app (falls back to Netlify's `URL`/`DEPLOY_PRIME_URL`). |
-| `API_RENIEC_URL`             | DNI lookup endpoint (optional: without it, DNI validation is off).   |
-| `API_RENIEC_TOKEN`           | DNI lookup token (optional).                                         |
-| `VITE_CLOUDINARY_CLOUD_NAME` | Cloudinary cloud name (optional: photo upload).                      |
-| `CLOUDINARY_API_SECRET`      | Cloudinary secret, server only (optional).                           |
+| Variable                     | Notes                                                                               |
+| ---------------------------- | ----------------------------------------------------------------------------------- |
+| `VITE_SUPABASE_URL`          | Supabase project URL. Used by the browser client.                                   |
+| `VITE_SUPABASE_ANON_KEY`     | Supabase anon key. Sent as the JWT; RLS is the only authorization.                  |
+| `SUPABASE_SERVICE_ROLE_KEY`  | Service role key. **Server only** — bypasses RLS. Never `VITE_`-prefixed.           |
+| `VITE_APP_URL`               | Base URL of the app (falls back to Netlify's `URL`/`DEPLOY_PRIME_URL`).             |
+| `API_RENIEC_URL`             | DNI lookup endpoint (optional: without it, DNI validation is off).                  |
+| `API_RENIEC_TOKEN`           | DNI lookup token (optional).                                                        |
+| `VITE_CLOUDINARY_CLOUD_NAME` | Cloudinary cloud name (optional: photo upload).                                     |
+| `CLOUDINARY_API_SECRET`      | Cloudinary secret, server only (optional).                                          |
 | `DATABASE_URL`               | **Optional.** Only to run the `sql/` files with `psql`; the runtime never reads it. |
 
 `src/env.mjs` validates these at boot; only `VITE_SUPABASE_URL`,

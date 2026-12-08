@@ -11,7 +11,10 @@ export const MisBoletos = ({ viajeId }: { viajeId: string }) => {
   const [open, setOpen] = useState(false);
   const { data: session } = useSession();
   const usuarioId = session?.user.id;
-  const { data: misBoletos, isLoading } = useMisBoletos(viajeId, usuarioId ?? "");
+  const { data: misBoletos, isLoading } = useMisBoletos(
+    viajeId,
+    usuarioId ?? ""
+  );
   const { data: viaje } = useViajePublico(viajeId, { enabled: open });
 
   return (
@@ -41,10 +44,7 @@ export const MisBoletos = ({ viajeId }: { viajeId: string }) => {
         footer={null}
         width={900}
       >
-        <MisBoletosVendidosTable
-          data={misBoletos}
-          isLoading={isLoading}
-        />
+        <MisBoletosVendidosTable data={misBoletos} isLoading={isLoading} />
       </Modal>
     </div>
   );

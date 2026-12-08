@@ -86,7 +86,10 @@ export function useCreateViaje() {
 
       const duplicado = await findViajeDuplicado(viaje);
       if (duplicado) {
-        throw new AppError("CONFLICT", "Ya existe el viaje, actualice la página");
+        throw new AppError(
+          "CONFLICT",
+          "Ya existe el viaje, actualice la página"
+        );
       }
 
       const id = await insertViaje(viaje);
@@ -137,7 +140,10 @@ export function useDeleteViaje() {
       const { encomiendas, boletos } = await contarDependenciasDelViaje(id);
 
       if (encomiendas > 0) {
-        throw new AppError("VALIDATION", "Error, este viaje contiene encomiendas");
+        throw new AppError(
+          "VALIDATION",
+          "Error, este viaje contiene encomiendas"
+        );
       }
       if (boletos > 0) {
         throw new AppError("VALIDATION", "Error, este viaje contiene boletos");

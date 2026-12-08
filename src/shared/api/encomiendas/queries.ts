@@ -54,7 +54,8 @@ export function useEncomiendas(params: EncomiendaPage) {
 export function useEncomiendasSinFactura() {
   return useQuery({
     queryKey: [...qk.encomiendas.all, "sinFactura"],
-    queryFn: async () => shapeEncomiendas(await fetchEncomiendasPorFactura(false)),
+    queryFn: async () =>
+      shapeEncomiendas(await fetchEncomiendasPorFactura(false)),
   });
 }
 
@@ -62,7 +63,8 @@ export function useEncomiendasSinFactura() {
 export function useFacturasEncomiendas() {
   return useQuery({
     queryKey: [...qk.encomiendas.all, "facturas"],
-    queryFn: async () => shapeEncomiendas(await fetchEncomiendasPorFactura(true)),
+    queryFn: async () =>
+      shapeEncomiendas(await fetchEncomiendasPorFactura(true)),
   });
 }
 

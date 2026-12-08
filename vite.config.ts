@@ -33,7 +33,10 @@ function netlifyFunctionsDev(): Plugin {
             for await (const chunk of req) chunks.push(chunk as Buffer);
 
             const request = new Request(
-              new URL(req.url as string, `http://${req.headers.host ?? "localhost"}`),
+              new URL(
+                req.url as string,
+                `http://${req.headers.host ?? "localhost"}`
+              ),
               {
                 method: req.method,
                 headers: req.headers as Record<string, string>,

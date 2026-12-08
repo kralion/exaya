@@ -111,7 +111,9 @@ function RegisterPage() {
         <Form.Item
           label="Empresa"
           name="empresaNombre"
-          rules={[{ required: true, message: "Ingresa el nombre de tu empresa" }]}
+          rules={[
+            { required: true, message: "Ingresa el nombre de tu empresa" },
+          ]}
         >
           <Input autoComplete="organization" />
         </Form.Item>

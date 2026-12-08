@@ -97,10 +97,7 @@ export function SoporteDrawer({
           label="Descripción"
           rules={[{ required: true, message: "Describe tu consulta" }]}
         >
-          <Input.TextArea
-            rows={4}
-            placeholder="¿En qué te podemos ayudar?"
-          />
+          <Input.TextArea rows={4} placeholder="¿En qué te podemos ayudar?" />
         </Form.Item>
         <Divider />
         <Space>
