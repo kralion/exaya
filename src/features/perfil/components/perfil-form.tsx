@@ -8,12 +8,10 @@ import { uploadFileToCloudinary } from "@/utils/cloudinary";
 import {
   Avatar,
   Button,
-  Descriptions,
   Flex,
   Form,
   Input,
   Skeleton,
-  Tag,
   Typography,
   Upload,
 } from "antd";
@@ -157,25 +155,6 @@ export function PerfilForm() {
         </Form.Item>
       </Form>
 
-      <Descriptions
-        size="small"
-        column={1}
-        bordered
-        items={[
-          { key: "email", label: "Correo", children: usuario.email },
-          { key: "dni", label: "DNI", children: usuario.usuarioDni },
-          {
-            key: "sede",
-            label: "Sede",
-            children: `${usuario.sede.agencia} - ${usuario.sede.agenciaUbicacion}`,
-          },
-          {
-            key: "rol",
-            label: "Rol",
-            children: <Tag>{usuario.rol}</Tag>,
-          },
-        ]}
-      />
     </Flex>
   );
 }

@@ -283,6 +283,52 @@ export type Database = {
           },
         ]
       }
+      GastoViaje: {
+        Row: {
+          categoria: string
+          descripcion: string | null
+          fechaGasto: string
+          id: string
+          monto: number
+          tenantId: string
+          viajeId: string
+        }
+        ComputedFields: never
+        Insert: {
+          categoria: string
+          descripcion?: string | null
+          fechaGasto?: string
+          id: string
+          monto: number
+          tenantId?: string
+          viajeId: string
+        }
+        Update: {
+          categoria?: string
+          descripcion?: string | null
+          fechaGasto?: string
+          id?: string
+          monto?: number
+          tenantId?: string
+          viajeId?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "GastoViaje_tenantId_fkey"
+            columns: ["tenantId"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "GastoViaje_viaje_tenant_fkey"
+            columns: ["viajeId", "tenantId"]
+            isOneToOne: false
+            referencedRelation: "Viaje"
+            referencedColumns: ["id", "tenantId"]
+          },
+        ]
+      }
       Ruta: {
         Row: {
           ciudadDestino: string
@@ -459,10 +505,12 @@ export type Database = {
       Viaje: {
         Row: {
           busId: string
+          completadoAt: string | null
           estado: Database["public"]["Enums"]["ViajeEstado"]
           id: string
           rutaId: string
           salida: string
+          salidaReal: string | null
           tarifaGeneral: number
           tarifas: number[] | null
           tenantId: string
@@ -471,10 +519,12 @@ export type Database = {
         ComputedFields: never
         Insert: {
           busId: string
+          completadoAt?: string | null
           estado?: Database["public"]["Enums"]["ViajeEstado"]
           id: string
           rutaId: string
           salida: string
+          salidaReal?: string | null
           tarifaGeneral: number
           tarifas?: number[] | null
           tenantId?: string
@@ -482,10 +532,12 @@ export type Database = {
         }
         Update: {
           busId?: string
+          completadoAt?: string | null
           estado?: Database["public"]["Enums"]["ViajeEstado"]
           id?: string
           rutaId?: string
           salida?: string
+          salidaReal?: string | null
           tarifaGeneral?: number
           tarifas?: number[] | null
           tenantId?: string

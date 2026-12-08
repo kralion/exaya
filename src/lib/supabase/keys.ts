@@ -83,4 +83,11 @@ export const qk = {
   clientes: {
     dni: (dni: string) => ["Cliente", "dni", dni] as const,
   },
+  dashboard: {
+    all: ["Dashboard"] as const,
+    ocupacionHoy: ["Dashboard", "ocupacion-hoy"] as const,
+    conteoBoletos7Dias: ["Dashboard", "boletos-7d"] as const,
+    conteoEncomiendas7Dias: ["Dashboard", "encomiendas-7d"] as const,
+    kpisSemanales: ["Dashboard", "kpis-semanales"] as const,
+  },
 } as const;

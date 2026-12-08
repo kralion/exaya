@@ -1,27 +1,47 @@
-import { useViajesPorFechaCompleto } from "@/shared/api/viajes/queries";
-
-import ControlPaneGraph from "./components/graph";
-
-import { ProgressesCard } from "./components/progresses-card";
-import dayjs from "dayjs";
-import { Col, Row } from "antd";
+import { Tabs, Space, Typography } from "antd";
+import { useKpisSemanales } from "./api/queries";
+import BoletosChart from "./components/boletos-chart";
+import EncomiendasChart from "./components/encomiendas-chart";
+import KpiGraphs from "./components/kpi-graphs";
+import { OcupacionChart } from "./components/ocupacion-chart";
 
 export function Dashboard() {
-  const { data, isLoading } = useViajesPorFechaCompleto(
-    dayjs().format("YYYY-MM-DD")
-  );
-  const viajesDiarios = data?.response;
+  const { data: kpisSemanales, isLoading: isLoadingKpis } = useKpisSemanales();
 
   return (
     <div className="space-y-6">
-      <Row gutter={[16, 16]}>
-        <Col xs={24} lg={12}>
-          <ControlPaneGraph />
-        </Col>
-        <Col xs={24} lg={12}>
-          <ProgressesCard viajesDiarios={viajesDiarios} isLoading={isLoading} />
-        </Col>
-      </Row>
+      <Tabs
+        defaultActiveKey="reportes"
+        items={[
+          {
+            key: "reportes",
+            label: "Reportes",
+            children: (
+              <Space direction="vertical" size="middle" className="w-full">
+                <Typography.Title level={4} className="pt-2">
+                  Boletos
+                </Typography.Title>
+                <BoletosChart />
+                <Typography.Title level={4} className="pt-2">
+                  Encomiendas
+                </Typography.Title>
+                <EncomiendasChart />
+                <Typography.Title level={4} className="pt-2">
+                  Viajes de hoy
+                </Typography.Title>
+                <OcupacionChart />
+              </Space>
+            ),
+          },
+          {
+            key: "kpis",
+            label: "KPIs",
+            children: (
+              <KpiGraphs data={kpisSemanales} isLoading={isLoadingKpis} />
+            ),
+          },
+        ]}
+      />
     </div>
   );
 }

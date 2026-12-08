@@ -177,7 +177,7 @@ export default function UsuariosTable({
     },
   ];
   return (
-    <>
+    <div className='space-y-4'>
       {isError && (
         <Alert
           message={
@@ -234,6 +234,6 @@ export default function UsuariosTable({
           },
         }}
       />
-    </>
+    </div>
   );
 }

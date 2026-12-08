@@ -22,7 +22,6 @@ import { Route as AppEncomiendasRouteImport } from './routes/_app/encomiendas'
 import { Route as AppPasajesRouteImport } from './routes/_app/pasajes'
 import { Route as BoletosIndexRouteImport } from './routes/boletos/index'
 import { Route as EncomiendasRastreoRouteImport } from './routes/encomiendas/rastreo'
-import { Route as AppProgramacionBusConductorRouteImport } from './routes/_app/programacion/bus-conductor'
 import { Route as AppProgramacionComprobantesRouteImport } from './routes/_app/programacion/comprobantes'
 import { Route as AppProgramacionViajesRouteImport } from './routes/_app/programacion/viajes'
 import { Route as AppViajeViajeIdRouteImport } from './routes/_app/viaje/$viajeId'
@@ -92,12 +91,6 @@ const EncomiendasRastreoRoute = EncomiendasRastreoRouteImport.update({
   path: '/encomiendas/rastreo',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AppProgramacionBusConductorRoute =
-  AppProgramacionBusConductorRouteImport.update({
-    id: '/programacion/bus-conductor',
-    path: '/programacion/bus-conductor',
-    getParentRoute: () => AppRoute,
-  } as any)
 const AppProgramacionComprobantesRoute =
   AppProgramacionComprobantesRouteImport.update({
     id: '/programacion/comprobantes',
@@ -133,7 +126,6 @@ export interface FileRoutesByFullPath {
   '/pasajes': typeof AppPasajesRoute
   '/encomiendas/rastreo': typeof EncomiendasRastreoRoute
   '/boletos/': typeof BoletosIndexRoute
-  '/programacion/bus-conductor': typeof AppProgramacionBusConductorRoute
   '/programacion/comprobantes': typeof AppProgramacionComprobantesRoute
   '/programacion/viajes': typeof AppProgramacionViajesRoute
   '/viaje/$viajeId': typeof AppViajeViajeIdRoute
@@ -152,7 +144,6 @@ export interface FileRoutesByTo {
   '/encomiendas/rastreo': typeof EncomiendasRastreoRoute
   '/': typeof AppIndexRoute
   '/boletos': typeof BoletosIndexRoute
-  '/programacion/bus-conductor': typeof AppProgramacionBusConductorRoute
   '/programacion/comprobantes': typeof AppProgramacionComprobantesRoute
   '/programacion/viajes': typeof AppProgramacionViajesRoute
   '/viaje/$viajeId': typeof AppViajeViajeIdRoute
@@ -173,7 +164,6 @@ export interface FileRoutesById {
   '/encomiendas/rastreo': typeof EncomiendasRastreoRoute
   '/_app/': typeof AppIndexRoute
   '/boletos/': typeof BoletosIndexRoute
-  '/_app/programacion/bus-conductor': typeof AppProgramacionBusConductorRoute
   '/_app/programacion/comprobantes': typeof AppProgramacionComprobantesRoute
   '/_app/programacion/viajes': typeof AppProgramacionViajesRoute
   '/_app/viaje/$viajeId': typeof AppViajeViajeIdRoute
@@ -194,7 +184,6 @@ export interface FileRouteTypes {
     | '/pasajes'
     | '/encomiendas/rastreo'
     | '/boletos/'
-    | '/programacion/bus-conductor'
     | '/programacion/comprobantes'
     | '/programacion/viajes'
     | '/viaje/$viajeId'
@@ -213,7 +202,6 @@ export interface FileRouteTypes {
     | '/encomiendas/rastreo'
     | '/'
     | '/boletos'
-    | '/programacion/bus-conductor'
     | '/programacion/comprobantes'
     | '/programacion/viajes'
     | '/viaje/$viajeId'
@@ -233,7 +221,6 @@ export interface FileRouteTypes {
     | '/encomiendas/rastreo'
     | '/_app/'
     | '/boletos/'
-    | '/_app/programacion/bus-conductor'
     | '/_app/programacion/comprobantes'
     | '/_app/programacion/viajes'
     | '/_app/viaje/$viajeId'
@@ -345,13 +332,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EncomiendasRastreoRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_app/programacion/bus-conductor': {
-      id: '/_app/programacion/bus-conductor'
-      path: '/programacion/bus-conductor'
-      fullPath: '/programacion/bus-conductor'
-      preLoaderRoute: typeof AppProgramacionBusConductorRouteImport
-      parentRoute: typeof AppRoute
-    }
     '/_app/programacion/comprobantes': {
       id: '/_app/programacion/comprobantes'
       path: '/programacion/comprobantes'
@@ -389,7 +369,6 @@ interface AppRouteChildren {
   AppEncomiendasRoute: typeof AppEncomiendasRoute
   AppPasajesRoute: typeof AppPasajesRoute
   AppIndexRoute: typeof AppIndexRoute
-  AppProgramacionBusConductorRoute: typeof AppProgramacionBusConductorRoute
   AppProgramacionComprobantesRoute: typeof AppProgramacionComprobantesRoute
   AppProgramacionViajesRoute: typeof AppProgramacionViajesRoute
   AppViajeViajeIdRoute: typeof AppViajeViajeIdRoute
@@ -401,7 +380,6 @@ const AppRouteChildren: AppRouteChildren = {
   AppEncomiendasRoute: AppEncomiendasRoute,
   AppPasajesRoute: AppPasajesRoute,
   AppIndexRoute: AppIndexRoute,
-  AppProgramacionBusConductorRoute: AppProgramacionBusConductorRoute,
   AppProgramacionComprobantesRoute: AppProgramacionComprobantesRoute,
   AppProgramacionViajesRoute: AppProgramacionViajesRoute,
   AppViajeViajeIdRoute: AppViajeViajeIdRoute,

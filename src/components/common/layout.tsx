@@ -1,6 +1,5 @@
 import React from "react";
 import AppHeader from "@/components/common/appheader";
-import ThemeToggle from "@/components/common/theme-toggle";
 import { MenuFoldOutlined, MenuUnfoldOutlined } from "@ant-design/icons";
 import type { MenuProps } from "antd";
 import { Layout, Menu, FloatButton } from "antd";
@@ -16,7 +15,6 @@ import {
   ArrowUp,
   Bus,
   Calculator,
-  ChartColumn,
   FileText,
   Home,
   Luggage,
@@ -61,11 +59,10 @@ const items: MenuItem[] = [
   getItem("Dashboard", "dashboard", <Home size={16} />),
   getItem("Pasajes", "pasajes", <Ticket size={16} />),
   getItem("Encomiendas", "encomiendas", <Luggage size={16} />),
-  getItem("Bus Conductor", "programacion/bus-conductor", <Bus size={16} />),
   getItem("Comprobantes", "programacion/comprobantes", <FileText size={16} />),
   getItem("Viajes", "programacion/viajes", <Map size={16} />),
   getItem("Contable", "contable", <Calculator size={16} />),
-  getItem("Administración", "administracion", <ChartColumn size={16} />),
+  getItem("Administracion", "administracion", <Bus size={16} />),
 ];
 
 export default function AppLayout({ children }: LayoutProps) {
@@ -104,7 +101,7 @@ export default function AppLayout({ children }: LayoutProps) {
         breakpoint="lg"
         collapsed={collapsed}
         onCollapse={setCollapsed}
-        trigger={collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
+        trigger={null}
         collapsedWidth="0"
         style={siderStyle}
       >
@@ -135,9 +132,15 @@ export default function AppLayout({ children }: LayoutProps) {
       <Layout>
         <Header style={{ padding: 0 }}>
           <div className="flex w-full items-center justify-between">
-            <h3 className="text-xl font-bold">{pageTitle}</h3>
             <div className="flex items-center gap-2">
-              <ThemeToggle />
+              <button
+                type="button"
+                onClick={() => setCollapsed((c) => !c)}
+                className="flex items-center justify-center w-8 h-8 rounded hover:bg-gray-100"
+              >
+                {collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
+              </button>
+              <h3 className="text-xl font-bold">{pageTitle}</h3>
             </div>
           </div>
         </Header>

@@ -155,7 +155,7 @@ export function EncomiendasTable({
 
   return (
     <div className="space-y-3.5">
-      <Title level={5}>Historial de Encomiendas</Title>
+      
       <TableToolbar
         searchPlaceholder="Buscar por DNI o código de rastreo"
         onSearch={(value) => {

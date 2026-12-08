@@ -92,7 +92,7 @@ function RegisterPage() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center p-6">
+    <div className="bg-white dark:bg-black flex min-h-screen flex-col items-center justify-center p-6">
       <Typography.Title level={3}>Crear empresa</Typography.Title>
       <Typography.Paragraph type="secondary">
         Crea tu empresa y tu usuario administrador. Podrás agregar más sedes y

@@ -6,7 +6,6 @@ import {
 } from "@tanstack/react-router";
 import {
   Button,
-  Card,
   Col,
   Flex,
   Form,
@@ -15,7 +14,7 @@ import {
   message,
   Typography,
 } from "antd";
-import { Lock, Mail } from "lucide-react";
+
 import { useState } from "react";
 
 import { useSupabaseBrowser } from "@/stores/supabase-store";
@@ -85,13 +84,13 @@ function LoginPage() {
           vertical
           align="center"
           justify="center"
-          style={{ flex: 1, padding: 24 }}
+          className="bg-white dark:bg-black"
+          style={{ flex: 1, padding: 16 }}
         >
-          <Card style={{ width: "100%", maxWidth: 384 }}>
-            <div className="mb-6 text-center">
+          <div className="mb-6 text-center">
               <Typography.Title
                 level={2}
-                className="!mb-1 font-['Black_Ops_One',sans-serif]"
+                className="font-['Black_Ops_One',sans-serif]"
               >
                 Exaya
               </Typography.Title>
@@ -101,9 +100,9 @@ function LoginPage() {
             </div>
             <Form
               layout="vertical"
-              size="large"
               onFinish={onFinish}
               requiredMark={false}
+              className="w-full max-w-md"
             >
               <Form.Item
                 label="Correo"
@@ -114,7 +113,6 @@ function LoginPage() {
                 ]}
               >
                 <Input
-                  prefix={<Mail size={16} />}
                   placeholder="tu@correo.com"
                   type="email"
                   autoComplete="email"
@@ -133,27 +131,26 @@ function LoginPage() {
                 }
               >
                 <Input.Password
-                  prefix={<Lock size={16} />}
                   placeholder="Tu contraseña"
                   autoComplete="current-password"
                 />
               </Form.Item>
-              <Form.Item className="!mb-4">
+              <Form.Item >
                 <Button
                   type="primary"
                   htmlType="submit"
                   loading={loading}
                   block
                 >
-                  Entrar
+                  Ingresar
                 </Button>
               </Form.Item>
             </Form>
             <Typography.Paragraph className="!mb-0 text-center">
-              ¿Aún no tienes cuenta?{" "}
-              <Link to="/registro">Crear una cuenta</Link>
+              ¿No tienes cuenta?{" "}
+              <Link to="/registro">Crear cuenta</Link>
             </Typography.Paragraph>
-          </Card>
+          
         </Flex>
       </Col>
     </Row>
