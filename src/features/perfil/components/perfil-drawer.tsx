@@ -1,6 +1,6 @@
 import { Button, Divider, Drawer, Grid, Space, Tabs } from "antd";
 import { useSignOut } from "@/hooks/use-session";
-import { LogOut } from "lucide-react";
+import { LogoutOutlined } from "@ant-design/icons";
 
 import { CambiarPasswordForm } from "./cambiar-password-form";
 import { PerfilForm } from "./perfil-form";
@@ -43,7 +43,7 @@ export function PerfilDrawer({
                   className={styles.signOut}
                   onClick={handleSignOut}
                 >
-                  <LogOut size={16} />
+                  <LogoutOutlined />
                   Salir
                 </Button>
               </Space>

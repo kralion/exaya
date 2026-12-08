@@ -13,7 +13,7 @@ import {
   Result,
   Typography,
 } from "antd";
-import { Mail } from "lucide-react";
+import { MailOutlined } from "@ant-design/icons";
 import { useState } from "react";
 
 import { useAuth } from "@/hooks/use-auth";
@@ -105,7 +105,7 @@ function RecoverPasswordPage() {
                 ]}
               >
                 <Input
-                  prefix={<Mail size={16} />}
+                  prefix={<MailOutlined />}
                   placeholder="tu@correo.com"
                   type="email"
                   autoComplete="email"

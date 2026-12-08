@@ -14,7 +14,7 @@ import { useAjustarContadorSede } from "@/shared/api/sedes/queries";
 import EncomiendaDetails from "./detalles-encomienda";
 import type { ColumnsType } from "antd/es/table";
 import { useMessageStore } from "@/stores/message-store";
-import { Trash2, Edit, PlusCircle, Info } from "lucide-react";
+import { DeleteOutlined, EditOutlined, PlusCircleOutlined, InfoCircleOutlined } from "@ant-design/icons";
 import { useSession } from "@/hooks/use-session";
 import type { AnyObject } from "antd/es/_util/type";
 import styles from "./table.module.css";
@@ -97,13 +97,13 @@ export function EncomiendasTable({
               {
                 key: "detalles",
                 label: "Ver detalles",
-                icon: <Info size={15} />,
+                icon: <InfoCircleOutlined />,
                 onClick: () => setEncomiendaIdToView(id),
               },
               {
                 key: "editar",
                 label: "Editar",
-                icon: <Edit size={15} />,
+                icon: <EditOutlined />,
                 onClick: () => {
                   setEncomiendaIdToEdit(id);
                   setIsModalOpen(true);
@@ -112,7 +112,7 @@ export function EncomiendasTable({
               {
                 key: "eliminar",
                 label: "Eliminar",
-                icon: <Trash2 size={15} />,
+                icon: <DeleteOutlined />,
                 danger: true,
                 onClick: () =>
                   confirmDelete({
@@ -166,7 +166,7 @@ export function EncomiendasTable({
         actions={
           <Button
             type="primary"
-            icon={<PlusCircle size={15} />}
+            icon={<PlusCircleOutlined />}
             onClick={() => {
               setEncomiendaIdToEdit("");
               setIsModalOpen(true);

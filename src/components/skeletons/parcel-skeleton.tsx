@@ -1,6 +1,6 @@
 import { Skeleton, Space, theme } from "antd";
 import React from "react";
-import { Truck } from "lucide-react";
+import { TruckOutlined } from "@ant-design/icons";
 import styles from "./skeletons.module.css";
 
 export default function ParcelSkeleton() {
@@ -17,7 +17,7 @@ export default function ParcelSkeleton() {
             className={styles.iconBox}
             style={{ backgroundColor: token.colorFillTertiary }}
           >
-            <Truck size={24} />
+            <TruckOutlined />
           </div>
           <Space direction="vertical">
             <Skeleton.Input active size="small" />

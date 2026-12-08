@@ -14,7 +14,7 @@ import {
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import { useEffect, useState } from "react";
-import { Download } from "lucide-react";
+import { DownloadOutlined } from "@ant-design/icons";
 import { EncomiendasManifiestoTable } from "./encomiendas-table";
 import { PasajerosManifiestoTable } from "./pasajeros-table";
 import styles from "./manifiesto.module.css";
@@ -105,7 +105,7 @@ export function Manifiesto({ viajeId }: { viajeId: string }) {
             <Button
               type="primary"
               title="Descargar PDF"
-              icon={<Download />}
+              icon={<DownloadOutlined />}
               onClick={handlePrint}
             >
               Descargar

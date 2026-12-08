@@ -11,9 +11,8 @@ import {
   Typography,
   theme,
 } from "antd";
-import { Mic, MicOff, Sparkles, Trash2 } from "lucide-react";
+import { SendOutlined, DeleteOutlined } from "@ant-design/icons";
 import { useEffect, useRef, useState } from "react";
-import { useAudioRecorder } from "react-audio-voice-recorder";
 import styles from "./asistente-sheet.module.css";
 
 const { Text } = Typography;
@@ -24,7 +23,7 @@ const ejemplos = [
 ];
 
 const BIENVENIDA =
-  "Hola, soy tu asistente. Escribe o dicta la operación que necesitas y la preparo por ti.";
+  "Hola, soy tu asistente. Escribe la operación que necesitas y la preparo por ti.";
 
 type Mensaje = {
   id: number;
@@ -50,7 +49,6 @@ export function AsistenteSheet({
   ]);
   const siguienteId = useRef(1);
   const temporizador = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const { startRecording, stopRecording, isRecording } = useAudioRecorder();
 
   useEffect(() => {
     return () => {
@@ -65,12 +63,12 @@ export function AsistenteSheet({
     return id;
   };
 
-  //TODO: Implementar la lógica de generación de boleto con manejador de errores para cuando el input (audio o texto) no sea válido o no se pueda generar el boleto por cuestiones de lógica de negocio o de validación Ej. "No se puede generar un boleto para un asiento que ya está ocupado", etc.
+  //TODO: Implementar la lógica de generación de boleto con manejador de errores para cuando el input no sea válido o no se pueda generar el boleto por cuestiones de lógica de negocio o de validación Ej. "No se puede generar un boleto para un asiento que ya está ocupado", etc.
   const handleGenerate = (solicitud: string) => {
     const consulta = solicitud.trim();
     if (!consulta) {
       openMessage({
-        content: "Escribe o dicta tu solicitud",
+        content: "Escribe tu solicitud",
         type: "warning",
         duration: 2,
       });
@@ -103,16 +101,6 @@ export function AsistenteSheet({
     }, 3000);
   };
 
-  const handleToggleRecording = () => {
-    if (isRecording) {
-      stopRecording();
-      //TODO: transcribir el audio; por ahora la solicitud de voz es un marcador.
-      handleGenerate(texto || "Solicitud por voz");
-      return;
-    }
-    startRecording();
-  };
-
   const reiniciar = () => {
     if (temporizador.current) clearTimeout(temporizador.current);
     siguienteId.current = 1;
@@ -129,7 +117,7 @@ export function AsistenteSheet({
       width={screens.md ? 420 : "100%"}
       title={
         <Flex align="center" gap={12}>
-          <Avatar icon={<Sparkles size={18} />} />
+          <Avatar icon={<SendOutlined />} />
           <Flex vertical>
             <Text strong>Asistente Exaya</Text>
             <Text type="secondary" className={styles.caption}>
@@ -143,7 +131,7 @@ export function AsistenteSheet({
           <Button
             type="text"
             aria-label="Nueva conversación"
-            icon={<Trash2 size={16} />}
+            icon={<DeleteOutlined />} 
             onClick={reiniciar}
           />
         ) : null
@@ -169,7 +157,7 @@ export function AsistenteSheet({
                 >
                   <Flex align="center" gap={8}>
                     {mensaje.autor === "asistente" && (
-                      <Avatar size={20} icon={<Sparkles size={12} />} />
+                      <Avatar size={20} icon={<SendOutlined />} />
                     )}
                     {mensaje.pendiente ? (
                       <>
@@ -224,35 +212,16 @@ export function AsistenteSheet({
             />
             <Flex gap={8}>
               <Button
-                type={isRecording ? "primary" : "default"}
-                danger={isRecording}
-                aria-label={
-                  isRecording ? "Detener grabación" : "Grabar solicitud"
-                }
-                icon={
-                  isRecording ? (
-                    <Mic className={styles.pulse} size={18} />
-                  ) : (
-                    <MicOff size={18} />
-                  )
-                }
-                onClick={handleToggleRecording}
-              />
-              <Button
                 type="primary"
                 block
                 loading={generating}
-                icon={<Sparkles size={18} />}
+                icon={<SendOutlined />}
                 onClick={() => handleGenerate(texto)}
               >
                 Generar
               </Button>
             </Flex>
-            {isRecording && (
-              <Text type="danger" className={styles.caption}>
-                Grabando… vuelve a pulsar el micrófono para enviar.
-              </Text>
-            )}
+
           </Flex>
         </div>
       </Flex>

@@ -1,6 +1,6 @@
 import { Steps, Typography } from "antd";
 import { useCallback, useEffect, useState } from "react";
-import { FileText, Luggage, Armchair, RefreshCw } from "lucide-react";
+import { FileTextOutlined, InboxOutlined, AppstoreOutlined, ReloadOutlined } from "@ant-design/icons";
 import styles from "./steps-statistics.module.css";
 
 const { Text } = Typography;
@@ -34,7 +34,7 @@ export function EstadisticasNumericas({
       items={[
         {
           title: "Monto Total",
-          icon: <RefreshCw className={`${styles.icon} ${styles.spin}`} />,
+          icon: <ReloadOutlined className={`${styles.icon} ${styles.spin}`} />,
           description: (
             <Text>
               Incluido el % de <Text strong>IGV</Text>
@@ -43,7 +43,7 @@ export function EstadisticasNumericas({
         },
         {
           title: "Asientos",
-          icon: <Armchair className={styles.icon} />,
+          icon: <AppstoreOutlined className={styles.icon} />,
           description: (
             <Text>
               <Text strong>{totalBoletosVendidos}</Text> vendido(s)
@@ -52,7 +52,7 @@ export function EstadisticasNumericas({
         },
         {
           title: "Registradas",
-          icon: <Luggage className={styles.icon} />,
+          icon: <InboxOutlined className={styles.icon} />,
           description: (
             <Text>
               <Text strong>{totalEncomiendasRegistradas}</Text> encomiendas
@@ -61,7 +61,7 @@ export function EstadisticasNumericas({
         },
         {
           title: "Sumatoria",
-          icon: <FileText className={styles.icon} />,
+          icon: <FileTextOutlined className={styles.icon} />,
           description: "Contabilizado al total",
         },
       ]}

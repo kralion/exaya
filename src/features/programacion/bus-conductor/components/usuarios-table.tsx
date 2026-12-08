@@ -2,7 +2,7 @@ import { asAppError } from "@/lib/supabase/errors";
 import { useDeleteUsuario, useUsuarios } from "@/shared/api/usuarios/queries";
 
 import { useMessageStore } from "@/stores/message-store";
-import { Trash2, PlusCircle, Edit } from "lucide-react";
+import { DeleteOutlined, PlusCircleOutlined, EditOutlined } from "@ant-design/icons";
 
 import { Alert, Avatar, Button, Tag, Typography } from "antd";
 import { Link } from "@tanstack/react-router";
@@ -155,7 +155,7 @@ export default function UsuariosTable({
               {
                 key: "editar",
                 label: "Editar",
-                icon: <Edit size={15} />,
+                icon: <EditOutlined />,
                 onClick: () => {
                   setUsuarioIdToEdit(record.id);
                   setIsModalOpen(true);
@@ -164,7 +164,7 @@ export default function UsuariosTable({
               {
                 key: "eliminar",
                 label: "Eliminar",
-                icon: <Trash2 size={15} />,
+                icon: <DeleteOutlined />,
                 danger: true,
                 onClick: () =>
                   confirmDelete({
@@ -206,7 +206,7 @@ export default function UsuariosTable({
         actions={
           <Button
             type="primary"
-            icon={<PlusCircle size={15} />}
+            icon={<PlusCircleOutlined />}
             onClick={() => {
               setUsuarioIdToEdit("");
               setIsModalOpen(true);

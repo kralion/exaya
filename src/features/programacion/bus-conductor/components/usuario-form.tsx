@@ -29,7 +29,7 @@ import type { CascaderProps } from "antd/lib/cascader";
 import type { UploadProps } from "antd";
 import { useEffect, useState } from "react";
 import { uploadFileToCloudinary } from "@/utils/cloudinary";
-import { Phone, FileText } from "lucide-react";
+import { PhoneOutlined, FileTextOutlined } from "@ant-design/icons";
 import styles from "./bus-conductor.module.css";
 import type { z } from "zod";
 
@@ -322,7 +322,7 @@ export function UsuarioForm({
           <Input
             type="number"
             maxLength={8}
-            addonBefore={<FileText />}
+            addonBefore={<FileTextOutlined />}
             placeholder="12345678"
             onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
               const dni = event.target.value;
@@ -347,7 +347,7 @@ export function UsuarioForm({
             type="number"
             placeholder="987654321"
             maxLength={9}
-            addonBefore={<Phone />}
+            addonBefore={<PhoneOutlined />}
             style={{ width: "100%" }}
           />
         </Form.Item>

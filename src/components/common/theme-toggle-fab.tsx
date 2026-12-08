@@ -1,5 +1,5 @@
 import { FloatButton } from "antd";
-import { Moon, Sun } from "lucide-react";
+import { MoonOutlined, SunOutlined } from "@ant-design/icons";
 import { useThemeStore } from "@/stores/theme-store";
 
 export function ThemeToggleFab() {
@@ -10,7 +10,7 @@ export function ThemeToggleFab() {
   return (
     <FloatButton
       type="primary"
-      icon={isDark ? <Sun size={20} /> : <Moon size={20} />}
+      icon={isDark ? <SunOutlined /> : <MoonOutlined />}
       tooltip={isDark ? "Modo claro" : "Modo oscuro"}
       onClick={() => setMode(isDark ? "light" : "dark")}
     />

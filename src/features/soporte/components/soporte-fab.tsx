@@ -1,11 +1,11 @@
 import { FloatButton } from "antd";
-import { Headset } from "lucide-react";
+import { CustomerServiceOutlined } from "@ant-design/icons";
 
 export function SoporteFab({ onClick }: { onClick: () => void }) {
   return (
     <FloatButton
       type="primary"
-      icon={<Headset size={20} />}
+      icon={<CustomerServiceOutlined />}
       tooltip="Soporte"
       onClick={onClick}
     />

@@ -33,7 +33,7 @@ import { confirmDelete } from "@/components/common/confirm-delete";
 import { useSession } from "@/hooks/use-session";
 import type React from "react";
 import { useEffect, useRef, useState } from "react";
-import { Square } from "lucide-react";
+import { BorderOutlined } from "@ant-design/icons";
 import type { z } from "zod";
 // eslint-disable-next-line @typescript-eslint/consistent-type-imports
 import { boletoSchema } from "@/schemas";
@@ -412,7 +412,7 @@ export const RegistrarPasajeModal = ({ viajeId }: { viajeId: string }) => {
                   rootClassName={styles.legendItem}
                   type="success"
                 >
-                  <Square style={{ color: token.colorSuccess }} size={15} />
+                  <BorderOutlined />
                   Vendidos: {boletosVendidos?.response?.length}
                 </Text>
                 <Text
@@ -420,7 +420,7 @@ export const RegistrarPasajeModal = ({ viajeId }: { viajeId: string }) => {
                   rootClassName={styles.legendItem}
                   type="warning"
                 >
-                  <Square style={{ color: token.colorWarning }} size={15} />
+                  <BorderOutlined />
                   Reservados: {boletosReservados?.response?.length}
                 </Text>
               </Space>
@@ -429,21 +429,21 @@ export const RegistrarPasajeModal = ({ viajeId }: { viajeId: string }) => {
                   className={styles.legendText}
                   rootClassName={styles.legendItem}
                 >
-                  <Square style={{ color: token.colorPrimary }} size={15} />
+                  <BorderOutlined />
                   Agencia Huanta
                 </Text>
                 <Text
                   className={styles.legendText}
                   rootClassName={styles.legendItem}
                 >
-                  <Square style={{ color: token.colorInfo }} size={15} />
+                  <BorderOutlined />
                   Agencia Ayacucho
                 </Text>
                 <Text
                   className={styles.legendText}
                   rootClassName={styles.legendItem}
                 >
-                  <Square style={{ color: token.colorError }} size={15} />
+                  <BorderOutlined />
                   Agencia Huancayo
                 </Text>
               </Space>

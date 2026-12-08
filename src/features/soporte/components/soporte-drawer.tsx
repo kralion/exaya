@@ -8,7 +8,7 @@ import {
   Space,
   Typography,
 } from "antd";
-import { Headset } from "lucide-react";
+import { CustomerServiceOutlined } from "@ant-design/icons";
 import type React from "react";
 import { useMessageStore } from "@/stores/message-store";
 import styles from "./soporte-drawer.module.css";
@@ -62,7 +62,7 @@ export function SoporteDrawer({
       onClose={onClose}
       title={
         <Space align="center" size={8}>
-          <Headset size={18} />
+          <CustomerServiceOutlined />
           <Text strong>Soporte</Text>
         </Space>
       }

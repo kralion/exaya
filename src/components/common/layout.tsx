@@ -15,15 +15,15 @@ import { ThemeToggleFab } from "@/components/common/theme-toggle-fab";
 import styles from "./layout.module.css";
 
 import {
-  ArrowUp,
-  Bus,
-  Calculator,
-  FileText,
-  Home,
-  Luggage,
-  Map,
-  Ticket,
-} from "lucide-react";
+  UpOutlined,
+  CarOutlined,
+  CalculatorOutlined,
+  FileTextOutlined,
+  HomeOutlined,
+  InboxOutlined,
+  EnvironmentOutlined,
+  TagsOutlined,
+} from "@ant-design/icons";
 
 const { Header, Sider, Content, Footer } = Layout;
 
@@ -59,13 +59,13 @@ function getItem(
 }
 
 const items: MenuItem[] = [
-  getItem("Dashboard", "dashboard", <Home size={16} />),
-  getItem("Pasajes", "pasajes", <Ticket size={16} />),
-  getItem("Encomiendas", "encomiendas", <Luggage size={16} />),
-  getItem("Comprobantes", "programacion/comprobantes", <FileText size={16} />),
-  getItem("Viajes", "programacion/viajes", <Map size={16} />),
-  getItem("Contable", "contable", <Calculator size={16} />),
-  getItem("Administracion", "administracion", <Bus size={16} />),
+  getItem("Dashboard", "dashboard", <HomeOutlined />),
+  getItem("Pasajes", "pasajes", <TagsOutlined />),
+  getItem("Encomiendas", "encomiendas", <InboxOutlined />),
+  getItem("Comprobantes", "programacion/comprobantes", <FileTextOutlined />),
+  getItem("Viajes", "programacion/viajes", <EnvironmentOutlined />),
+  getItem("Contable", "contable", <CalculatorOutlined />),
+  getItem("Administracion", "administracion", <CarOutlined />),
 ];
 
 export default function AppLayout({ children }: LayoutProps) {
@@ -161,7 +161,7 @@ export default function AppLayout({ children }: LayoutProps) {
           <SoporteFab onClick={() => setSoporteOpen(true)} />
           <FloatButton
             type="primary"
-            icon={<ArrowUp size={20} />}
+            icon={<UpOutlined />}
             tooltip="Subir"
             onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
           />

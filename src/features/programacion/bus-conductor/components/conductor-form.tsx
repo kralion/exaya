@@ -24,7 +24,7 @@ import {
 import type { UploadProps } from "antd";
 import { useEffect, useState } from "react";
 import { uploadFileToCloudinary } from "@/utils/cloudinary";
-import { Phone } from "lucide-react";
+import { PhoneOutlined } from "@ant-design/icons";
 import styles from "./bus-conductor.module.css";
 
 const { Title, Text } = Typography;
@@ -254,7 +254,7 @@ export function ConductorForm({
             type="number"
             maxLength={9}
             placeholder="987654321"
-            addonBefore={<Phone aria-label="N° celular" />}
+            addonBefore={<PhoneOutlined aria-label="N° celular" />}
           />
         </Form.Item>
         <Form.Item

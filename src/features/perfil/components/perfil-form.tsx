@@ -16,7 +16,7 @@ import {
   Upload,
 } from "antd";
 import type { UploadProps } from "antd";
-import { User } from "lucide-react";
+import { UserOutlined } from "@ant-design/icons";
 import { useEffect, useState } from "react";
 import styles from "./perfil-form.module.css";
 
@@ -96,7 +96,7 @@ export function PerfilForm() {
           showUploadList={false}
           beforeUpload={handleBeforeUpload}
         >
-          <Avatar size={72} src={foto} icon={<User size={28} />} />
+          <Avatar size={72} src={foto} icon={<UserOutlined />} />
         </Upload>
         <Flex vertical gap={4} align="flex-start">
           <Upload

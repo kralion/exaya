@@ -1,4 +1,4 @@
-import { GlobeIcon } from "lucide-react";
+import { GlobalOutlined } from "@ant-design/icons";
 import { theme } from "antd";
 import styles from "./footer.module.css";
 
@@ -45,7 +45,7 @@ export default function Footer() {
             target="_blank"
             className={styles.socialLink}
           >
-            <GlobeIcon width={30} height={30} />
+            <GlobalOutlined width={30} height={30} />
           </a>
           <a
             href="https://github.com/kralion"
@@ -53,7 +53,7 @@ export default function Footer() {
             target="_blank"
             className={styles.socialLink}
           >
-            <GlobeIcon width={30} height={30} />
+            <GlobalOutlined width={30} height={30} />
           </a>
         </span>
       </div>
