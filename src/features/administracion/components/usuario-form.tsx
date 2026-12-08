@@ -252,14 +252,14 @@ export function UsuarioForm({
     <Modal
       centered
       title={
-        <p className="mb-7">
+        <Space direction="vertical" size={0} className="mb-7">
           <Title level={3}>
             {usuarioIdToEdit ? "Editar Usuario" : "Agregar Usuario"}
           </Title>
-          <Text className=" font-light ">
+          <Text type="secondary">
             Formulario con la informacion del Usuario
           </Text>
-        </p>
+        </Space>
       }
       open={isModalOpen}
       onOk={handleCancel}
@@ -297,11 +297,11 @@ export function UsuarioForm({
                 : "validating"
             }
             help={
-              <p>
+              <Text>
                 {reniecResponse?.data?.nombres}{" "}
                 {reniecResponse?.data?.apellidoPaterno}{" "}
                 {reniecResponse?.data?.apellidoMaterno}
-              </p>
+              </Text>
             }
           >
             <Input

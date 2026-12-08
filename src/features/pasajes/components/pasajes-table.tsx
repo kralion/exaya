@@ -1,10 +1,11 @@
 import { api } from "@/utils/api";
-import { Button, Dropdown, Space, Tag, Tooltip, Typography } from "antd";
+import { Button, Space, Tag, Tooltip, Typography } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import { type Dayjs } from "dayjs";
 import { useSession } from "@/hooks/use-session";
-import { Filter, Bus, ChevronDown } from "lucide-react";
+import { Filter, Bus } from "lucide-react";
 import { DataTable } from "@/components/common/data-table";
+import { TableActions } from "@/components/common/table-actions";
 import { ComprarPasajeModal } from "./comprar-pasaje-modal";
 import { Manifiesto } from "./manifiesto";
 import { MisBoletos } from "./mis-boletos-modal";
@@ -184,11 +185,7 @@ export function PasajesTable({ dayQuery }: { dayQuery: Dayjs }) {
         ];
 
         return session ? (
-          <Dropdown trigger={["click"]} menu={{ items }}>
-            <Button type="primary" icon={<ChevronDown size={15} />}>
-              Ver
-            </Button>
-          </Dropdown>
+          <TableActions items={items} />
         ) : (
           <div>
             <Button

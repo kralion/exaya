@@ -3,7 +3,7 @@ import { Button, Divider, Modal, Space, Tag, Typography } from "antd";
 import { useState } from "react";
 import { confirmDelete } from "@/components/common/confirm-delete";
 
-const { Title, Text } = Typography;
+const { Title, Paragraph, Text } = Typography;
 
 type TProps = {
   id: string;
@@ -92,31 +92,31 @@ export default function ConductorModal({
         <Divider className="pt-0" />
         <div className="mt-8 flex justify-between">
           <div className=" space-y-3">
-            <p>
+            <Paragraph style={{ margin: 0 }}>
               <Typography.Text strong>Licencia : </Typography.Text>
               <Tag> {conductorSingle?.response?.numeroLicencia}</Tag>
-            </p>
+            </Paragraph>
 
-            <p>
+            <Paragraph style={{ margin: 0 }}>
               <Typography.Text strong>Nombres : </Typography.Text>
               <Typography.Text>
                 {capitalizeFirstLetter(conductorSingle?.response?.nombres)}
               </Typography.Text>
-            </p>
-            <p>
+            </Paragraph>
+            <Paragraph style={{ margin: 0 }}>
               <Typography.Text strong>Apellidos : </Typography.Text>
               <Typography.Text>
                 {capitalizeFirstLetter(conductorSingle?.response?.apellidos)}
               </Typography.Text>
-            </p>
+            </Paragraph>
 
-            <p>
+            <Paragraph style={{ margin: 0 }}>
               <Typography.Text strong>Télefono : </Typography.Text>
               <Typography.Text>
                 {conductorSingle?.response?.telefono}
               </Typography.Text>
-            </p>
-            <p>
+            </Paragraph>
+            <Paragraph style={{ margin: 0 }}>
               <Typography.Text strong>Estado : </Typography.Text>
               <Tag
                 className="rounded-full shadow-md"
@@ -130,7 +130,7 @@ export default function ConductorModal({
                   ? "Disponible"
                   : "No Disponible"}
               </Tag>
-            </p>
+            </Paragraph>
           </div>
           <img
             src={conductorSingle?.response?.foto as string}

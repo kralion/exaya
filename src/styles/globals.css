@@ -2,6 +2,18 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Móvil (mismo breakpoint lg de antd): el sidebar se superpone al contenido
+   en lugar de comprimirlo, y el contenido mantiene todo el ancho. */
+@media (max-width: 991.98px) {
+  aside.app-sider-overlay {
+    position: fixed;
+    inset-block: 0;
+    inset-inline-start: 0;
+    height: auto;
+    z-index: 30;
+  }
+}
+
 body {
   scrollbar-width: none;
   -ms-overflow-style: none;

@@ -19,7 +19,7 @@ import { useEffect, useState } from "react";
 import { uploadFileToCloudinary } from "@/utils/cloudinary";
 import { Phone } from "lucide-react";
 
-const { Title } = Typography;
+const { Title, Text } = Typography;
 type Props = {
   conductorIdToEdit: string;
   isModalOpen: boolean;
@@ -193,14 +193,14 @@ export function ConductorForm({
     <Modal
       centered
       title={
-        <p className="mb-7">
+        <Space direction="vertical" size={0} className="mb-7">
           <Title level={3}>
             {conductorIdToEdit ? "Editar Conductor" : "Agregar Conductor"}
           </Title>
-          <Typography.Text className=" font-light ">
+          <Text type="secondary">
             Rellene los campos para registrar un conductor
-          </Typography.Text>
-        </p>
+          </Text>
+        </Space>
       }
       open={isModalOpen}
       onCancel={handleCancel}
@@ -235,11 +235,11 @@ export function ConductorForm({
                 : "validating"
             }
             help={
-              <p>
+              <Text>
                 {reniecResponse?.data?.nombres}{" "}
                 {reniecResponse?.data?.apellidoPaterno}{" "}
                 {reniecResponse?.data?.apellidoMaterno}
-              </p>
+              </Text>
             }
           >
             <Input

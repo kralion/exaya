@@ -1,6 +1,6 @@
 import { useMessageStore } from "@/stores/message-store";
 import { api, type AppTRPCClientError, type RouterOutputs } from "@/utils/api";
-import { Form, Input, Modal, Typography, Upload, Button } from "antd";
+import { Form, Input, Modal, Space, Typography, Upload, Button } from "antd";
 import type { UploadProps } from "antd";
 import { useEffect, useState } from "react";
 import { uploadFileToCloudinary } from "@/utils/cloudinary";
@@ -14,7 +14,7 @@ type Props = {
   isModalOpen: boolean;
   setIsModalOpen: (value: boolean) => void;
 };
-const { Title } = Typography;
+const { Title, Text } = Typography;
 
 export function BusForm({ busIdToEdit, isModalOpen, setIsModalOpen }: Props) {
   const [form] = Form.useForm();
@@ -104,12 +104,12 @@ export function BusForm({ busIdToEdit, isModalOpen, setIsModalOpen }: Props) {
       width={350}
       centered
       title={
-        <p className="mb-7">
+        <Space direction="vertical" size={0} className="mb-7">
           <Title level={3}>{busIdToEdit ? "Editar Bus" : "Agregar Bus"}</Title>
-          <Typography.Text className=" font-light ">
+          <Text type="secondary">
             Rellene los campos para registrar un bus
-          </Typography.Text>
-        </p>
+          </Text>
+        </Space>
       }
       open={isModalOpen}
       onCancel={handleCancel}

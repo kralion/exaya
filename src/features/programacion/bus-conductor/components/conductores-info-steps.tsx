@@ -1,7 +1,8 @@
 import { api, type RouterOutputs } from "@/utils/api";
-import { Button, Space } from "antd";
+import { Button } from "antd";
 import { DataTable } from "@/components/common/data-table";
 import { TableToolbar } from "@/components/common/table-toolbar";
+import { TableActions } from "@/components/common/table-actions";
 import { confirmDelete } from "@/components/common/confirm-delete";
 import type { ColumnsType } from "antd/es/table";
 import { CheckCircle, XCircle, Edit, PlusCircle, Trash2 } from "lucide-react";
@@ -67,30 +68,32 @@ export function ConductoresInformacion() {
       title: "Acciones",
       key: "acciones",
       render: (conductor: ConductorRow) => (
-        <Space className="items-baseline gap-2">
-          <Button
-            title="Editar"
-            icon={<Edit />}
-            onClick={() => {
-              setConductorIdToEdit(conductor.id);
-              setIsModalOpen(true);
-            }}
-          />
-          <Button
-            title="Eliminar"
-            icon={<Trash2 />}
-            type="primary"
-            danger
-            onClick={() =>
-              confirmDelete({
-                title: "Estás segur@ de eliminar a este conductor?",
-                content: "Todos los datos serán eliminados",
-                onOk: () =>
-                  deleteConductorMutation.mutate({ id: conductor.id }),
-              })
-            }
-          />
-        </Space>
+        <TableActions
+          items={[
+            {
+              key: "editar",
+              label: "Editar",
+              icon: <Edit size={15} />,
+              onClick: () => {
+                setConductorIdToEdit(conductor.id);
+                setIsModalOpen(true);
+              },
+            },
+            {
+              key: "eliminar",
+              label: "Eliminar",
+              icon: <Trash2 size={15} />,
+              danger: true,
+              onClick: () =>
+                confirmDelete({
+                  title: "Estás segur@ de eliminar a este conductor?",
+                  content: "Todos los datos serán eliminados",
+                  onOk: () =>
+                    deleteConductorMutation.mutate({ id: conductor.id }),
+                }),
+            },
+          ]}
+        />
       ),
     },
   ];

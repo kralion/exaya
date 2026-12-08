@@ -2,10 +2,11 @@ import { useMessageStore } from "@/stores/message-store";
 import { api } from "@/utils/api";
 import { Trash2, PlusCircle, Edit } from "lucide-react";
 
-import { Alert, Avatar, Button, Space, Tag, Typography } from "antd";
+import { Alert, Avatar, Button, Tag, Typography } from "antd";
 import { Link } from "@tanstack/react-router";
 import { DataTable } from "@/components/common/data-table";
 import { TableToolbar } from "@/components/common/table-toolbar";
+import { TableActions } from "@/components/common/table-actions";
 import { confirmDelete } from "@/components/common/confirm-delete";
 import { useState } from "react";
 import { UsuarioForm } from "./usuario-form";
@@ -145,28 +146,30 @@ export default function UsuariosTable({
       key: "acciones",
       render: (record: { id: string }) => {
         return (
-          <Space className="items-baseline gap-2">
-            <Button
-              onClick={() => {
-                setUsuarioIdToEdit(record.id);
-                setIsModalOpen(true);
-              }}
-              title="Editar"
-              icon={<Edit />}
-            />
-            <Button
-              type="primary"
-              danger
-              title="Eliminar"
-              icon={<Trash2 />}
-              onClick={() =>
-                confirmDelete({
-                  title: "Estás segur@ de eliminar este usuario?",
-                  onOk: () => handleDeleteUser(record.id),
-                })
-              }
-            />
-          </Space>
+          <TableActions
+            items={[
+              {
+                key: "editar",
+                label: "Editar",
+                icon: <Edit size={15} />,
+                onClick: () => {
+                  setUsuarioIdToEdit(record.id);
+                  setIsModalOpen(true);
+                },
+              },
+              {
+                key: "eliminar",
+                label: "Eliminar",
+                icon: <Trash2 size={15} />,
+                danger: true,
+                onClick: () =>
+                  confirmDelete({
+                    title: "Estás segur@ de eliminar este usuario?",
+                    onOk: () => handleDeleteUser(record.id),
+                  }),
+              },
+            ]}
+          />
         );
       },
     },
@@ -176,17 +179,15 @@ export default function UsuariosTable({
       {isError && (
         <Alert
           message={
-            <p>
-              Error al obtener los datos de los
-              <code className="ml-2 underline">Usuarios</code> por favor
-              <a href="." className="ml-2 underline">
-                recarge la página
-              </a>{" "}
-              . Si el error persiste contacte con el área de
+            <Text>
+              Error al obtener los datos de los <Text code>Usuarios</Text> por
+              favor{" "}
+              <Typography.Link href=".">recargue la página</Typography.Link>. Si
+              el error persiste contacte con el área de{" "}
               <Link to="/soporte">
-                <code className="ml-2 underline">Soporte</code>
+                <Text code>Soporte</Text>
               </Link>
-            </p>
+            </Text>
           }
           type="error"
           showIcon

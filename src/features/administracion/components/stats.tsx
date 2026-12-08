@@ -18,7 +18,7 @@ export function StatsSegments({
     0: "0",
     [totalAsientos]: {
       style: { color: "#f50" },
-      label: <strong>{totalAsientos}</strong>,
+      label: <Text strong>{totalAsientos}</Text>,
     },
   };
   return (

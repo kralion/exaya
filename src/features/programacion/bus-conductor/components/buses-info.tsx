@@ -1,8 +1,9 @@
 import { api, type RouterOutputs } from "@/utils/api";
 import { useState } from "react";
-import { Button, Image, Space, Tag } from "antd";
+import { Button, Image, Tag } from "antd";
 import { DataTable } from "@/components/common/data-table";
 import { TableToolbar } from "@/components/common/table-toolbar";
+import { TableActions } from "@/components/common/table-actions";
 import { confirmDelete } from "@/components/common/confirm-delete";
 import type { ColumnsType } from "antd/es/table";
 import { Edit, PlusCircle, Trash2 } from "lucide-react";
@@ -49,28 +50,30 @@ export function BusesInformacion() {
       title: "Acciones",
       key: "acciones",
       render: (bus: BusRow) => (
-        <Space className="items-baseline gap-2">
-          <Button
-            title="Editar"
-            icon={<Edit />}
-            onClick={() => {
-              setBusIdToEdit(bus.id);
-              setIsModalOpen(true);
-            }}
-          />
-          <Button
-            title="Eliminar"
-            icon={<Trash2 />}
-            type="primary"
-            danger
-            onClick={() =>
-              confirmDelete({
-                title: "Estás segur@ de eliminar este bus?",
-                onOk: () => deleteBusMutation.mutate({ id: bus.id }),
-              })
-            }
-          />
-        </Space>
+        <TableActions
+          items={[
+            {
+              key: "editar",
+              label: "Editar",
+              icon: <Edit size={15} />,
+              onClick: () => {
+                setBusIdToEdit(bus.id);
+                setIsModalOpen(true);
+              },
+            },
+            {
+              key: "eliminar",
+              label: "Eliminar",
+              icon: <Trash2 size={15} />,
+              danger: true,
+              onClick: () =>
+                confirmDelete({
+                  title: "Estás segur@ de eliminar este bus?",
+                  onOk: () => deleteBusMutation.mutate({ id: bus.id }),
+                }),
+            },
+          ]}
+        />
       ),
     },
   ];

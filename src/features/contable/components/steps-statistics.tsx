@@ -1,6 +1,8 @@
-import { Steps } from "antd";
+import { Steps, Typography } from "antd";
 import { useCallback, useEffect, useState } from "react";
 import { FileText, Luggage, Armchair, RefreshCw } from "lucide-react";
+
+const { Text } = Typography;
 
 export function EstadisticasNumericas({
   totalBoletosVendidos,
@@ -33,27 +35,27 @@ export function EstadisticasNumericas({
           title: "Monto Total",
           icon: <RefreshCw className="mx-2 my-5 animate-spin" />,
           description: (
-            <span>
-              Incluido el % de <strong>IGV</strong>
-            </span>
+            <Text>
+              Incluido el % de <Text strong>IGV</Text>
+            </Text>
           ),
         },
         {
           title: "Asientos",
           icon: <Armchair className="mx-2 my-5" />,
           description: (
-            <span>
-              <strong>{totalBoletosVendidos}</strong> vendido(s)
-            </span>
+            <Text>
+              <Text strong>{totalBoletosVendidos}</Text> vendido(s)
+            </Text>
           ),
         },
         {
           title: "Registradas",
           icon: <Luggage className="mx-2 my-5" />,
           description: (
-            <span>
-              <strong>{totalEncomiendasRegistradas}</strong> encomiendas
-            </span>
+            <Text>
+              <Text strong>{totalEncomiendasRegistradas}</Text> encomiendas
+            </Text>
           ),
         },
         {

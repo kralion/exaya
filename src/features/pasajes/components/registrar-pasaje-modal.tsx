@@ -457,9 +457,10 @@ export const RegistrarPasajeModal = ({ viajeId }: { viajeId: string }) => {
         title={
           <Title className="text-left" level={4}>
             <div className="flex items-start gap-20">
-              <h3>
-                Asiento <span className="ml-2 font-mono">{selectedSeat}</span>
-              </h3>
+              <Space size={8}>
+                <Text strong>Asiento</Text>
+                <Text code>{selectedSeat}</Text>
+              </Space>
 
               {selectedBoleto?.estado === "PAGADO" ? (
                 <Space className="mr-8">
@@ -538,11 +539,11 @@ export const RegistrarPasajeModal = ({ viajeId }: { viajeId: string }) => {
                 "" ? null : reniecResponse?.status === "error" ? (
                   "El DNI no existe"
                 ) : reniecResponse?.status === "success" ? (
-                  <p>
+                  <Text>
                     {reniecResponse.data?.nombres}{" "}
                     {reniecResponse.data?.apellidoPaterno}{" "}
                     {reniecResponse.data?.apellidoMaterno}
-                  </p>
+                  </Text>
                 ) : (
                   ""
                 )

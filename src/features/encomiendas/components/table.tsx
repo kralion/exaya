@@ -1,13 +1,14 @@
 import React, { useState } from "react";
-import { Tag, Typography, Button, Space } from "antd";
+import { Tag, Typography, Button } from "antd";
 import { DataTable } from "@/components/common/data-table";
 import { TableToolbar } from "@/components/common/table-toolbar";
+import { TableActions } from "@/components/common/table-actions";
 import { confirmDelete } from "@/components/common/confirm-delete";
 import { api } from "@/utils/api";
 import EncomiendaDetails from "./detalles-encomienda";
 import type { ColumnsType } from "antd/es/table";
 import { useMessageStore } from "@/stores/message-store";
-import { Trash2, Edit, PlusCircle } from "lucide-react";
+import { Trash2, Edit, PlusCircle, Info } from "lucide-react";
 import { useSession } from "@/hooks/use-session";
 import type { AnyObject } from "antd/es/_util/type";
 
@@ -22,6 +23,7 @@ export function EncomiendasTable({
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [search, setSearch] = useState("");
+  const [encomiendaIdToView, setEncomiendaIdToView] = useState("");
   const {
     data: encomiendasPage,
     refetch,
@@ -85,29 +87,36 @@ export function EncomiendasTable({
       key: "action",
       render: (id: string) => {
         return (
-          <Space className="items-baseline gap-2">
-            <EncomiendaDetails id={id} modalActivator="Ver Detalles" />
-            <Button
-              onClick={() => {
-                setEncomiendaIdToEdit(id);
-                setIsModalOpen(true);
-              }}
-              title="Editar"
-              icon={<Edit />}
-            />
-            <Button
-              title="Eliminar"
-              icon={<Trash2 />}
-              type="primary"
-              danger
-              onClick={() =>
-                confirmDelete({
-                  title: "Estás segur@ de eliminar esta encomienda?",
-                  onOk: () => void handleDeleteEncomienda(id),
-                })
-              }
-            />
-          </Space>
+          <TableActions
+            items={[
+              {
+                key: "detalles",
+                label: "Ver detalles",
+                icon: <Info size={15} />,
+                onClick: () => setEncomiendaIdToView(id),
+              },
+              {
+                key: "editar",
+                label: "Editar",
+                icon: <Edit size={15} />,
+                onClick: () => {
+                  setEncomiendaIdToEdit(id);
+                  setIsModalOpen(true);
+                },
+              },
+              {
+                key: "eliminar",
+                label: "Eliminar",
+                icon: <Trash2 size={15} />,
+                danger: true,
+                onClick: () =>
+                  confirmDelete({
+                    title: "Estás segur@ de eliminar esta encomienda?",
+                    onOk: () => void handleDeleteEncomienda(id),
+                  }),
+              },
+            ]}
+          />
         );
       },
     },
@@ -171,6 +180,11 @@ export function EncomiendasTable({
             setPageSize(nextPageSize);
           },
         }}
+      />
+      <EncomiendaDetails
+        id={encomiendaIdToView}
+        open={encomiendaIdToView !== ""}
+        onClose={() => setEncomiendaIdToView("")}
       />
     </div>
   );

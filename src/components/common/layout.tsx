@@ -2,6 +2,7 @@ import AppHeader from "@/components/common/appheader";
 import ThemeToggle from "@/components/common/theme-toggle";
 import { useMenuStore } from "@/stores/menu-store";
 import { api } from "@/utils/api";
+import { MenuFoldOutlined, MenuUnfoldOutlined } from "@ant-design/icons";
 import type { MenuProps } from "antd";
 import { Button, FloatButton, Layout, Menu, theme, Typography } from "antd";
 import { useSignOut, useSession } from "@/hooks/use-session";
@@ -20,7 +21,11 @@ import { SupportIcon } from "../ui/icons/support-icon";
 import { TicketIcon } from "../ui/icons/ticker-icon";
 import { ArrowUp, User } from "lucide-react";
 const { Header, Sider, Content } = Layout;
-const { Text } = Typography;
+const { Text, Title } = Typography;
+
+// Mismo breakpoint que usa el Sider de antd (lg): por debajo de esto el
+// sidebar se superpone al contenido en vez de comprimirlo.
+const MOBILE_SIDER_QUERY = "(max-width: 991.98px)";
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -64,6 +69,7 @@ export default function AppLayout({ children }: LayoutProps) {
   const { data: session } = useSession();
   const [asistenteOpen, setAsistenteOpen] = useState(false);
   const [perfilOpen, setPerfilOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
 
   useEffect(() => {
     if (pathname.startsWith("/viaje/")) {
@@ -89,49 +95,59 @@ export default function AppLayout({ children }: LayoutProps) {
   return (
     <Layout className="h-100dvh lg:min-h-screen lg:p-4">
       <Sider
-        className=" z-2  h-fit rounded-xl border-transparent border-opacity-50 shadow-xl dark:border-zinc-800    lg:border-2"
+        className="app-sider-overlay z-2  h-fit rounded-xl border-transparent border-opacity-50 shadow-xl dark:border-zinc-800    lg:border-2"
         breakpoint="lg"
+        collapsed={collapsed}
+        onCollapse={setCollapsed}
+        trigger={collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
         style={{
           background: colorBgContainer,
         }}
         collapsedWidth="0"
       >
-        <AppHeader onOpenPerfil={() => setPerfilOpen(true)} />
-        <Menu
-          mode="inline"
-          selectable={true}
-          selectedKeys={[selectedKey]}
-          items={
-            session?.user?.rol === "ADMIN"
-              ? items
-              : items.filter(
-                  (item) =>
-                    item?.key !== "administracion" && item?.key !== "contable"
-                )
-          }
-          onSelect={(item) => {
-            setSelectedKey(String(item.key));
-            void navigate({ to: `/${String(item.key)}` });
-          }}
-        />
-        <div className="space-y-1 px-2 pb-2">
-          <Button
-            type="text"
-            className="flex h-10 w-full items-center justify-start gap-2 rounded-lg pl-5 text-left"
-            onClick={() => setPerfilOpen(true)}
-          >
-            <User size={16} />
-            Mi perfil
-          </Button>
-          <Button
-            type="text"
-            className=" flex h-10 w-full items-center justify-start gap-2 rounded-b-xl rounded-t-lg pl-5   text-left"
-            danger
-            onClick={handleSignOut}
-          >
-            <LogoutIcon />
-            Salir
-          </Button>
+        <div className="h-full overflow-y-auto">
+          <AppHeader onOpenPerfil={() => setPerfilOpen(true)} />
+          <Menu
+            mode="inline"
+            selectable={true}
+            selectedKeys={[selectedKey]}
+            items={
+              session?.user?.rol === "ADMIN"
+                ? items
+                : items.filter(
+                    (item) =>
+                      item?.key !== "administracion" &&
+                      item?.key !== "contable"
+                  )
+            }
+            onSelect={(item) => {
+              setSelectedKey(String(item.key));
+              void navigate({ to: `/${String(item.key)}` });
+              // En móvil el menú tapa el contenido, así que se cierra al elegir.
+              if (window.matchMedia(MOBILE_SIDER_QUERY).matches) {
+                setCollapsed(true);
+              }
+            }}
+          />
+          <div className="space-y-1 px-2 pb-2">
+            <Button
+              type="text"
+              className="flex h-10 w-full items-center justify-start gap-2 rounded-lg pl-5 text-left"
+              onClick={() => setPerfilOpen(true)}
+            >
+              <User size={16} />
+              Mi perfil
+            </Button>
+            <Button
+              type="text"
+              className=" flex h-10 w-full items-center justify-start gap-2 rounded-b-xl rounded-t-lg pl-5   text-left"
+              danger
+              onClick={handleSignOut}
+            >
+              <LogoutIcon />
+              Salir
+            </Button>
+          </div>
         </div>
       </Sider>
       <Layout className=" space-y-2 duration-300 lg:ml-4  ">
@@ -142,7 +158,9 @@ export default function AppLayout({ children }: LayoutProps) {
           }}
         >
           <div className="flex w-full items-center justify-between">
-            <h3 className="text-xl font-bold text-primary">Expreso Ayacucho</h3>
+            <Title level={4} style={{ margin: 0 }}>
+              Expreso Ayacucho
+            </Title>
             <div className="flex items-center gap-2">
               <Text type="secondary" className="text-sm">
                 Agencia, {data?.response?.agencia}

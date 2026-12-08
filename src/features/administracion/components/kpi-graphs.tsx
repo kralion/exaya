@@ -1,6 +1,6 @@
 import { Card, Tag, Typography } from "antd";
 import { Cell, Pie, PieChart, Tooltip } from "recharts";
-const { Title } = Typography;
+const { Title, Text } = Typography;
 const RADIAN = Math.PI / 180;
 const dataKPIUtilidad = [
   { name: "Intermedio", value: 25, color: "#f5222d" },
@@ -158,7 +158,7 @@ export default function KpiGraphs({
               {margenUtilizacionRecursos.toFixed(2)}%
             </Tag>
             <Tag className="ml-5 mt-1 w-fit">
-              <strong>KPI</strong> : Eficiencia Operativa
+              <Text strong>KPI</Text> : Eficiencia Operativa
             </Tag>
           </div>
         </div>
@@ -203,7 +203,7 @@ export default function KpiGraphs({
               {margenGananciaNeta.toFixed(2)}%
             </Tag>
             <Tag className="ml-5 mt-1">
-              <strong>KPI</strong> : Utilidad Empresarial
+              <Text strong>KPI</Text> : Utilidad Empresarial
             </Tag>
           </div>
         </div>

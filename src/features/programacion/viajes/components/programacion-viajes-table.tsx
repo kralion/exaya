@@ -1,8 +1,9 @@
 import { useMessageStore } from "@/stores/message-store";
 import { api } from "@/utils/api";
-import { Button, Space, Tag, Tooltip } from "antd";
+import { Button, Tag, Tooltip, Typography } from "antd";
 import { DataTable } from "@/components/common/data-table";
 import { TableToolbar } from "@/components/common/table-toolbar";
+import { TableActions } from "@/components/common/table-actions";
 import { confirmDelete } from "@/components/common/confirm-delete";
 import type { ColumnsType } from "antd/es/table";
 import { Trash2, Edit, Bus, PlusCircle } from "lucide-react";
@@ -60,9 +61,9 @@ export function ProgramacionTable({
       dataIndex: "ruta",
       key: "ruta",
       render: (ruta: { ciudadOrigen: string; ciudadDestino: string }) => (
-        <span>
+        <Typography.Text>
           {ruta.ciudadOrigen} - {ruta.ciudadDestino}
-        </span>
+        </Typography.Text>
       ),
     },
     {
@@ -133,28 +134,30 @@ export function ProgramacionTable({
       dataIndex: "id",
       key: "action",
       render: (id: string) => (
-        <Space className="items-baseline gap-2">
-          <Button
-            title="Editar"
-            onClick={() => {
-              setIdToEdit(id);
-              setIsModalOpen(true);
-            }}
-            icon={<Edit />}
-          />
-          <Button
-            title="Eliminar"
-            icon={<Trash2 />}
-            type="text"
-            danger
-            onClick={() =>
-              confirmDelete({
-                title: "Estás segur@ de eliminar este viaje ?",
-                onOk: () => handleDeleteViaje(id),
-              })
-            }
-          />
-        </Space>
+        <TableActions
+          items={[
+            {
+              key: "editar",
+              label: "Editar",
+              icon: <Edit size={15} />,
+              onClick: () => {
+                setIdToEdit(id);
+                setIsModalOpen(true);
+              },
+            },
+            {
+              key: "eliminar",
+              label: "Eliminar",
+              icon: <Trash2 size={15} />,
+              danger: true,
+              onClick: () =>
+                confirmDelete({
+                  title: "Estás segur@ de eliminar este viaje ?",
+                  onOk: () => handleDeleteViaje(id),
+                }),
+            },
+          ]}
+        />
       ),
     },
   ];

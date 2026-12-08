@@ -18,7 +18,7 @@ import { api } from "@/utils/api";
 import { useEffect, useState } from "react";
 import type { z } from "zod";
 import { customAlphabet } from "nanoid";
-const { Title } = Typography;
+const { Title, Text } = Typography;
 
 export function EncomiendasForm({
   encomiendaIdToEdit,
@@ -286,11 +286,11 @@ export function EncomiendasForm({
             ) : remitenteInformacion?.status === "error" ? (
               "El DNI no existe"
             ) : remitenteInformacion?.status === "success" ? (
-              <p>
+              <Text>
                 {remitenteInformacion?.data?.nombres}{" "}
                 {remitenteInformacion?.data?.apellidoPaterno}{" "}
                 {remitenteInformacion?.data?.apellidoMaterno}
-              </p>
+              </Text>
             ) : (
               ""
             )
@@ -335,11 +335,11 @@ export function EncomiendasForm({
             ) : receptorInformacion?.status === "error" ? (
               "El DNI no existe"
             ) : receptorInformacion?.status === "success" ? (
-              <p>
+              <Text>
                 {receptorInformacion?.data?.nombres}{" "}
                 {receptorInformacion?.data?.apellidoPaterno}{" "}
                 {receptorInformacion?.data?.apellidoMaterno}
-              </p>
+              </Text>
             ) : (
               ""
             )
