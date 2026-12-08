@@ -161,8 +161,7 @@ export default function AppLayout({ children }: LayoutProps) {
         />
         <SoporteDrawer
           open={soporteOpen}
-          onClose={() => setSoporteOpen(false)}
-        />
+          onClose={() => setSoporteOpen(false)} />
         <PerfilDrawer open={perfilOpen} onClose={() => setPerfilOpen(false)} />
         <Footer style={{ textAlign: "center" }} />
       </Layout>
