@@ -1,0 +1,40 @@
+.plate {
+  font-weight: 600;
+}
+
+.titleSpace {
+  margin-bottom: 28px;
+}
+
+.photo {
+  margin-top: 8px;
+  border: 1px dashed;
+  border-radius: 8px;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 40px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-flow: row;
+  column-gap: 14px;
+}
+
+.gridFull {
+  display: flex;
+  grid-column: span 2 / span 2;
+  justify-content: flex-end;
+  margin-top: 40px;
+}
+
+
+.roleTag {
+  border-radius: 9999px;
+  font-weight: 600;
+  box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+}

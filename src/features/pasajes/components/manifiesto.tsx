@@ -17,6 +17,7 @@ import { useEffect, useState } from "react";
 import { Download } from "lucide-react";
 import { EncomiendasManifiestoTable } from "./encomiendas-table";
 import { PasajerosManifiestoTable } from "./pasajeros-table";
+import styles from "./manifiesto.module.css";
 const { Title, Text } = Typography;
 type TConductor = {
   id: string;
@@ -85,9 +86,9 @@ export function Manifiesto({ viajeId }: { viajeId: string }) {
       <Drawer
         closeIcon={false}
         title={
-          <div className="flex items-center justify-between ">
-            <Space className="flex-col gap-3 ">
-              <Text className="font-bold">
+          <div className={styles.titleRow}>
+            <Space className={styles.titleStack}>
+              <Text className={styles.bold}>
                 {viajeCurrent?.response?.ruta?.ciudadOrigen} -{" "}
                 {viajeCurrent?.response?.ruta?.ciudadDestino}
               </Text>
@@ -117,7 +118,7 @@ export function Manifiesto({ viajeId }: { viajeId: string }) {
         open={open}
         size="large"
       >
-        <Space direction="vertical" className="gap-8">
+        <Space direction="vertical" className={styles.sectionGap}>
           <Progress
             status={
               viajeStatus === "DISPONIBLE"
@@ -151,7 +152,7 @@ export function Manifiesto({ viajeId }: { viajeId: string }) {
                 <List.Item.Meta
                   avatar={
                     <Avatar
-                      className="h-12 w-12 border-slate-400"
+                      size={48}
                       src={conductor.foto}
                     />
                   }
@@ -161,14 +162,14 @@ export function Manifiesto({ viajeId }: { viajeId: string }) {
               </List.Item>
             )}
           />
-          <Space direction="vertical" className="w-full gap-2">
-            <Title className="mt-7" level={5}>
+          <Space direction="vertical" className={styles.fullStack}>
+            <Title className={styles.sectionTitle} level={5}>
               Pasajeros
             </Title>
             <PasajerosManifiestoTable viajeId={viajeId} />
           </Space>
-          <Space direction="vertical" className="w-full gap-2">
-            <Title className="mt-7" level={5}>
+          <Space direction="vertical" className={styles.fullStack}>
+            <Title className={styles.sectionTitle} level={5}>
               Encomiendas
             </Title>
             <EncomiendasManifiestoTable viajeId={viajeId} />

@@ -1,0 +1,42 @@
+.titleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-right: 20px;
+}
+
+.statusRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.statusTag {
+  cursor: pointer;
+  border-radius: 9999px;
+  font-weight: 600;
+}
+
+.statusTag:hover {
+  opacity: 0.8;
+}
+
+.pulse {
+  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+.printButton {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .printButton {
+    display: block;
+  }
+}

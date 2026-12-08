@@ -1,13 +1,14 @@
 import { ProgramacionTable } from "./components/programacion-viajes-table";
 import { ViajesForm } from "./components/viajes-form";
 import { useState } from "react";
+import layout from "@/styles/stack.module.css";
 
 export function Viajes() {
   const [idToEdit, setIdToEdit] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   return (
-    <div className="space-y-4">
+    <div className={layout.stack}>
       <ProgramacionTable
         setIdToEdit={setIdToEdit}
         setIsModalOpen={setIsModalOpen}

@@ -2,6 +2,7 @@ import { asAppError } from "@/lib/supabase/errors";
 import { useMessageStore } from "@/stores/message-store";
 import { useCambiarPassword } from "@/shared/api/perfil/queries";
 import { Button, Form, Input, Typography } from "antd";
+import styles from "./cambiar-password-form.module.css";
 
 const { Text } = Typography;
 
@@ -41,7 +42,7 @@ export function CambiarPasswordForm() {
         })
       }
     >
-      <Text type="secondary" className="mb-4 block">
+      <Text type="secondary" className={styles.hint}>
         Usa al menos 8 caracteres. Después del cambio tu sesión sigue activa.
       </Text>
       <Form.Item
@@ -80,7 +81,7 @@ export function CambiarPasswordForm() {
       >
         <Input.Password autoComplete="new-password" />
       </Form.Item>
-      <Form.Item className="mb-0">
+      <Form.Item style={{ marginBottom: 0 }}>
         <Button
           type="primary"
           htmlType="submit"

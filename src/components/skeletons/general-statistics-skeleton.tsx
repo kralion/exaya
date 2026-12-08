@@ -1,9 +1,10 @@
 import { Space, Skeleton } from "antd";
 import React from "react";
+import styles from "./skeletons.module.css";
 
 export default function GeneralStatisticsSkeleton() {
   return (
-    <Space align="start" className="flex flex-col">
+    <Space align="start" className={styles.column}>
       <br />
       <Skeleton.Input active />
       <br />

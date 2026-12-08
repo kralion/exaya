@@ -1,5 +1,6 @@
 import { Input, Space } from "antd";
 import type { ReactNode } from "react";
+import styles from "./table-toolbar.module.css";
 
 type TableToolbarProps = {
   searchPlaceholder?: string;
@@ -13,16 +14,16 @@ export function TableToolbar({
   actions,
 }: TableToolbarProps) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className={styles.toolbar}>
       {onSearch && (
         <Input.Search
           allowClear
           placeholder={searchPlaceholder}
-          className="max-w-sm"
+          className={styles.search}
           onChange={(event) => onSearch(event.target.value)}
         />
       )}
-      {actions && <Space className="ml-auto">{actions}</Space>}
+      {actions && <Space className={styles.actions}>{actions}</Space>}
     </div>
   );
 }

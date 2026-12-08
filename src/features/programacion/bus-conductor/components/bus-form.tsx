@@ -5,11 +5,21 @@ import {
   useCreateBus,
   useUpdateBus,
 } from "@/shared/api/bus-conductor/queries";
-import { Form, Input, Modal, Space, Typography, Upload, Button } from "antd";
+import {
+  Form,
+  Input,
+  Modal,
+  Space,
+  Typography,
+  Upload,
+  Button,
+  theme,
+} from "antd";
 import type { UploadProps } from "antd";
 import { useEffect, useState } from "react";
 import { uploadFileToCloudinary } from "@/utils/cloudinary";
 import { CreditCard } from "lucide-react";
+import styles from "./bus-conductor.module.css";
 // eslint-disable-next-line @typescript-eslint/consistent-type-imports
 import { busSchema } from "@/schemas";
 import type { z } from "zod";
@@ -23,6 +33,7 @@ const { Title, Text } = Typography;
 
 export function BusForm({ busIdToEdit, isModalOpen, setIsModalOpen }: Props) {
   const [form] = Form.useForm();
+  const { token } = theme.useToken();
   const openMessage = useMessageStore((state) => state.openMessage);
   const [source, setSource] = useState<string>();
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
@@ -104,7 +115,7 @@ export function BusForm({ busIdToEdit, isModalOpen, setIsModalOpen }: Props) {
       width={350}
       centered
       title={
-        <Space direction="vertical" size={0} className="mb-7">
+        <Space direction="vertical" size={0} className={styles.titleSpace}>
           <Title level={3}>{busIdToEdit ? "Editar Bus" : "Agregar Bus"}</Title>
           <Text type="secondary">Rellene los campos para registrar un bus</Text>
         </Space>
@@ -182,12 +193,13 @@ export function BusForm({ busIdToEdit, isModalOpen, setIsModalOpen }: Props) {
                 height={100}
                 src={source}
                 alt="Imagen"
-                className="border-rounded mt-2 rounded-lg border border-dashed"
+                className={styles.photo}
+                style={{ borderColor: token.colorBorder }}
               />
             ) : null}
           </div>
         </Form.Item>
-        <div className="mt-10 flex justify-end">
+        <div className={styles.actions}>
           <Button
             loading={isLoading || isLoadingUpdate}
             htmlType="submit"

@@ -5,6 +5,7 @@ import { useMemo } from "react";
 import EmptyCustomized from "@/components/common/empty";
 
 import type { KpisSemanales } from "../api/types";
+import styles from "./kpi-graphs.module.css";
 
 const { Title } = Typography;
 
@@ -80,12 +81,12 @@ export default function KpiGraphs({ data, isLoading }: Props) {
   }, [viajesCompletados]);
 
   return (
-    <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-      <div className="flex min-w-0 flex-col items-center gap-2">
-        <Title level={4} className="pt-2">
+    <div className={styles.grid}>
+      <div className={styles.cell}>
+        <Title level={4} className={styles.title}>
           Eficiencia Operativa
         </Title>
-        <div className="flex h-[280px] w-full max-w-[420px] items-center justify-center">
+        <div className={styles.chart}>
           {isLoading ? (
             <Spin size="large" />
           ) : eficienciaOperativa === null ? (
@@ -96,11 +97,11 @@ export default function KpiGraphs({ data, isLoading }: Props) {
         </div>
       </div>
 
-      <div className="flex min-w-0 flex-col items-center gap-2">
-        <Title level={4} className="pt-2">
+      <div className={styles.cell}>
+        <Title level={4} className={styles.title}>
           Utilidad Empresarial
         </Title>
-        <div className="flex h-[280px] w-full max-w-[420px] items-center justify-center">
+        <div className={styles.chart}>
           {isLoading ? (
             <Spin size="large" />
           ) : utilidadEmpresarial === null ? (
@@ -111,11 +112,11 @@ export default function KpiGraphs({ data, isLoading }: Props) {
         </div>
       </div>
 
-      <div className="flex min-w-0 flex-col items-center gap-2">
-        <Title level={4} className="pt-2">
+      <div className={styles.cell}>
+        <Title level={4} className={styles.title}>
           Puntualidad de Viajes
         </Title>
-        <div className="flex h-[280px] w-full max-w-[420px] items-center justify-center">
+        <div className={styles.chart}>
           {isLoading ? (
             <Spin size="large" />
           ) : puntualidadViajes === null ? (
@@ -126,11 +127,11 @@ export default function KpiGraphs({ data, isLoading }: Props) {
         </div>
       </div>
 
-      <div className="flex min-w-0 flex-col items-center gap-2">
-        <Title level={4} className="pt-2">
+      <div className={styles.cell}>
+        <Title level={4} className={styles.title}>
           Viajes Completados
         </Title>
-        <div className="flex h-[280px] w-full max-w-[420px] items-center justify-center">
+        <div className={styles.chart}>
           {isLoading ? (
             <Spin size="large" />
           ) : viajesCompletados === null ? (

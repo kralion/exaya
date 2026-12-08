@@ -70,7 +70,4 @@ export default defineConfig({
     viteReact(),
     netlifyFunctionsDev(),
   ],
-  css: {
-    postcss: "./postcss.config.cjs",
-  },
 });

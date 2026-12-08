@@ -1,11 +1,12 @@
 import { Link } from "@tanstack/react-router";
 import { Typography } from "antd";
+import styles from "./not-found.module.css";
 
 export function NotFoundPage() {
   return (
-    <div className="flex min-h-[50vh] flex-col items-center justify-center gap-4 p-8">
+    <div className={styles.container}>
       <Typography.Title level={3}>Página no encontrada</Typography.Title>
-      <Link to="/login" className="text-base underline">
+      <Link to="/login" className={styles.link}>
         Volver al inicio
       </Link>
     </div>

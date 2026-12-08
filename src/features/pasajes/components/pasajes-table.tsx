@@ -1,5 +1,5 @@
 import { useViajesPorFechaCompleto } from "@/shared/api/viajes/queries";
-import { Button, Space, Tag, Tooltip, Typography } from "antd";
+import { Button, Space, Tag, Tooltip, Typography, theme } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import { type Dayjs } from "dayjs";
 import { useSession } from "@/hooks/use-session";
@@ -12,6 +12,7 @@ import { MisBoletos } from "./mis-boletos-modal";
 import { RegistrarPasajeModal } from "./registrar-pasaje-modal";
 import { useNavigate } from "@tanstack/react-router";
 import type { AnyObject } from "antd/es/_util/type";
+import styles from "./pasajes-table.module.css";
 type Viaje = {
   ruta: {
     ciudadOrigen: string;
@@ -25,6 +26,7 @@ export function PasajesTable({ dayQuery }: { dayQuery: Dayjs }) {
   );
   const navigate = useNavigate();
   const { data: session } = useSession();
+  const { token } = theme.useToken();
   const origenFilterItems = ((viajes?.response as Viaje[]) || [])
     .map((viaje) => ({
       text: viaje.ruta.ciudadOrigen,
@@ -108,11 +110,11 @@ export function PasajesTable({ dayQuery }: { dayQuery: Dayjs }) {
 
       key: "placaBus",
       render: (bus: { placa: string }) => (
-        <Tooltip className="cursor-pointer" title={bus.placa}>
+        <Tooltip className={styles.pointer} title={bus.placa}>
           <Bus
             strokeWidth={1}
             size={25}
-            className="text-zinc-600 dark:text-zinc-400"
+            style={{ color: token.colorTextSecondary }}
           />
         </Tooltip>
       ),
@@ -161,7 +163,7 @@ export function PasajesTable({ dayQuery }: { dayQuery: Dayjs }) {
               <div>
                 <RegistrarPasajeModal viajeId={id} />
                 <Typography
-                  className="lg:hidden"
+                  className={styles.hiddenOnDesktop}
                   onClick={() =>
                     void navigate({
                       to: "/viaje/$viajeId",
@@ -190,7 +192,7 @@ export function PasajesTable({ dayQuery }: { dayQuery: Dayjs }) {
           <div>
             <Button
               type="primary"
-              className="lg:hidden"
+              className={styles.hiddenOnDesktop}
               onClick={() =>
                 void navigate({
                   to: "/boletos/viaje/$viajeId",
@@ -214,29 +216,29 @@ export function PasajesTable({ dayQuery }: { dayQuery: Dayjs }) {
           bus: { asientos: number };
           boletos: any[];
         }) => (
-          <Space className=" w-full justify-between ">
+          <Space className={styles.statsRow}>
             <Space>
-              <Typography.Text type="secondary" className="lg:text-xs">
+              <Typography.Text type="secondary" className={styles.labelSmallLg}>
                 Salida
               </Typography.Text>
-              <Typography.Text className=" font-mono text-xs font-semibold lg:text-sm">
+              <Typography.Text className={styles.value}>
                 {new Date(record.salida).toLocaleDateString()}
               </Typography.Text>
             </Space>
             <Space>
-              <Typography.Text type="secondary" className="lg:text-xs">
+              <Typography.Text type="secondary" className={styles.labelSmallLg}>
                 Asientos
               </Typography.Text>
-              <Typography.Text className=" font-mono text-xs font-semibold lg:text-sm">
+              <Typography.Text className={styles.value}>
                 {record.bus.asientos}
               </Typography.Text>
             </Space>
 
             <Space>
-              <Typography.Text type="secondary" className="text-xs lg:text-sm">
+              <Typography.Text type="secondary" className={styles.labelWide}>
                 Ocupados
               </Typography.Text>
-              <Typography.Text className=" font-mono text-xs font-semibold lg:text-sm">
+              <Typography.Text className={styles.value}>
                 {record.boletos.length}
               </Typography.Text>
             </Space>
@@ -244,7 +246,8 @@ export function PasajesTable({ dayQuery }: { dayQuery: Dayjs }) {
         ),
       }}
       pagination={false}
-      className=" rounded-xl border shadow duration-300  dark:border-zinc-800 lg:min-w-[55vw]"
+      className={styles.table}
+      style={{ borderColor: token.colorBorderSecondary }}
       loading={isLoading}
       columns={columns as any}
       dataSource={viajes?.response}

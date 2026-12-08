@@ -1,0 +1,11 @@
+.stack > * + * {
+  margin-top: 24px;
+}
+
+.full {
+  width: 100%;
+}
+
+.sectionTitle {
+  padding-top: 8px;
+}

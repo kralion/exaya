@@ -12,13 +12,14 @@ import {
   Input,
   Result,
   Typography,
-  message,
 } from "antd";
 import { Mail } from "lucide-react";
 import { useState } from "react";
 
 import { useAuth } from "@/hooks/use-auth";
 import { useSupabaseBrowser } from "@/stores/supabase-store";
+import { useMessageStore } from "@/stores/message-store";
+import styles from "@/styles/auth.module.css";
 
 /**
  * Step 1 of the password recovery: asks for the email and lets Supabase send the
@@ -33,6 +34,7 @@ function RecoverPasswordPage() {
   const supabase = useSupabaseBrowser();
   const navigate = useNavigate();
   const { status } = useAuth();
+  const openMessage = useMessageStore((state) => state.openMessage);
   const [loading, setLoading] = useState(false);
   const [sentTo, setSentTo] = useState<string | null>(null);
 
@@ -46,7 +48,7 @@ function RecoverPasswordPage() {
     setLoading(false);
 
     if (error) {
-      void message.error(error.message);
+      openMessage({ type: "error", content: error.message });
       return;
     }
 
@@ -80,8 +82,8 @@ function RecoverPasswordPage() {
           />
         ) : (
           <>
-            <div className="mb-6 text-center">
-              <Typography.Title level={3} className="!mb-1">
+            <div className={styles.header}>
+              <Typography.Title level={3} className={styles.tightTitle}>
                 Recuperar contraseña
               </Typography.Title>
               <Typography.Text type="secondary">
@@ -109,7 +111,7 @@ function RecoverPasswordPage() {
                   autoComplete="email"
                 />
               </Form.Item>
-              <Form.Item className="!mb-2">
+              <Form.Item className={styles.tightItem}>
                 <Button
                   type="primary"
                   htmlType="submit"
@@ -120,7 +122,7 @@ function RecoverPasswordPage() {
                 </Button>
               </Form.Item>
             </Form>
-            <Typography.Paragraph className="!mb-0 text-center">
+            <Typography.Paragraph className={styles.centeredNoMargin}>
               <Link to="/login">Volver a iniciar sesión</Link>
             </Typography.Paragraph>
           </>

@@ -4,13 +4,15 @@ import {
   Navigate,
   useNavigate,
 } from "@tanstack/react-router";
-import { Button, Form, Input, message, Select, Typography } from "antd";
+import { Button, Form, Input, Select, Typography, theme } from "antd";
 import { useState } from "react";
 
 import { useSupabaseBrowser } from "@/stores/supabase-store";
+import { useMessageStore } from "@/stores/message-store";
 import { refreshAuth } from "@/auth/auth-lifecycle";
 import { useAuth } from "@/hooks/use-auth";
 import { useSignUp } from "@/shared/api/auth/queries";
+import styles from "@/styles/auth.module.css";
 
 export const Route = createFileRoute("/registro")({
   component: RegisterPage,
@@ -46,6 +48,8 @@ function RegisterPage() {
   const navigate = useNavigate();
   const supabase = useSupabaseBrowser();
   const { status } = useAuth();
+  const { token } = theme.useToken();
+  const openMessage = useMessageStore((state) => state.openMessage);
   const signUp = useSignUp();
   const [loading, setLoading] = useState(false);
 
@@ -72,16 +76,18 @@ function RegisterPage() {
         password: values.password,
       });
       if (error) {
-        void message.error(error.message);
+        openMessage({ type: "error", content: error.message });
         return;
       }
 
       await refreshAuth();
       await navigate({ to: "/" });
     } catch (error) {
-      void message.error(
-        error instanceof Error ? error.message : "No se pudo crear la cuenta"
-      );
+      openMessage({
+        type: "error",
+        content:
+          error instanceof Error ? error.message : "No se pudo crear la cuenta",
+      });
     } finally {
       setLoading(false);
     }
@@ -92,14 +98,17 @@ function RegisterPage() {
   }
 
   return (
-    <div className="bg-white dark:bg-black flex min-h-screen flex-col items-center justify-center p-6">
+    <div
+      className={styles.page}
+      style={{ backgroundColor: token.colorBgContainer }}
+    >
       <Typography.Title level={3}>Crear empresa</Typography.Title>
       <Typography.Paragraph type="secondary">
         Crea tu empresa y tu usuario administrador. Podrás agregar más sedes y
         usuarios después.
       </Typography.Paragraph>
       <Form<RegisterValues>
-        className="w-full max-w-sm"
+        className={styles.formNarrow}
         layout="vertical"
         onFinish={onFinish}
         requiredMark={false}
@@ -234,7 +243,7 @@ function RegisterPage() {
             Crear empresa
           </Button>
         </Form.Item>
-        <div className="text-center">
+        <div className={styles.centered}>
           <Link to="/login">Ya tengo cuenta</Link>
         </div>
       </Form>

@@ -27,6 +27,7 @@ import {
   Space,
   Steps,
   Typography,
+  theme,
 } from "antd";
 import { confirmDelete } from "@/components/common/confirm-delete";
 import { useSession } from "@/hooks/use-session";
@@ -37,6 +38,7 @@ import type { z } from "zod";
 // eslint-disable-next-line @typescript-eslint/consistent-type-imports
 import { boletoSchema } from "@/schemas";
 import { useReactToPrint } from "react-to-print";
+import styles from "./registrar-pasaje-modal.module.css";
 const { Title, Text } = Typography;
 type BoletoEstado = "DISPONIBLE" | "RESERVADO" | "PAGADO";
 
@@ -47,6 +49,7 @@ export const RegistrarPasajeModal = ({ viajeId }: { viajeId: string }) => {
   const [pasajeroDNI, setPasajeroDNI] = useState("");
   const [openRegister, setOpenRegister] = useState(false);
   const [form] = Form.useForm();
+  const { token } = theme.useToken();
   const [selectedSeat, setSelectedSeat] = useState(1);
   const { data: viaje, isLoading: isLoadingViaje } = useViajePublico(viajeId, {
     enabled: open,
@@ -286,13 +289,13 @@ export const RegistrarPasajeModal = ({ viajeId }: { viajeId: string }) => {
   };
 
   return (
-    <div className="hidden lg:block">
+    <div className={styles.desktopOnly}>
       <Typography onClick={() => setOpen(true)}>Asientos</Typography>
       <Modal
         title={
           <div>
             <Title level={4}>Distribución de Asientos</Title>
-            <Divider className="mt-0" />
+            <Divider className={styles.dividerNoTop} />
           </div>
         }
         centered
@@ -305,16 +308,16 @@ export const RegistrarPasajeModal = ({ viajeId }: { viajeId: string }) => {
         width={660}
       >
         <div>
-          <Space className=" items-start gap-4">
-            <div className=" flex w-[300px] flex-wrap">
+          <Space className={styles.topRow}>
+            <div className={styles.seatGrid}>
               {seats.map((seatNumber, index) => (
                 <div
                   key={seatNumber}
-                  className={`transform cursor-pointer transition-all duration-100 hover:scale-105 active:scale-125 ${
+                  className={`${styles.seat} ${
                     (index % 4 === 1 || index % 4 === 3) &&
                     index !== seats.length - 1
-                      ? "mr-11"
-                      : "mr-1"
+                      ? styles.seatGap
+                      : styles.seatTight
                   }`}
                 >
                   <svg
@@ -325,41 +328,41 @@ export const RegistrarPasajeModal = ({ viajeId }: { viajeId: string }) => {
                     viewBox="0 0 24 22"
                   >
                     <path
-                      className={
+                      style={
                         boletosReservados?.response?.some(
                           (boleto) => boleto.asiento === seatNumber
                         )
-                          ? "fill-yellow-300 stroke-yellow-600"
+                          ? { fill: token.colorWarningBg, stroke: token.colorWarning }
                           : boletosVendidos?.response?.some(
                               (boleto) => boleto.asiento === seatNumber
                             )
-                          ? "fill-green-300 stroke-green-600"
-                          : "fill-white stroke-slate-500 dark:fill-white/70 dark:stroke-zinc-400"
+                          ? { fill: token.colorSuccessBg, stroke: token.colorSuccess }
+                          : { fill: token.colorBgContainer, stroke: token.colorTextSecondary }
                       }
                       d="M7.38,15a1,1,0,0,1,.9.55A2.61,2.61,0,0,0,10.62,17h2.94a2.61,2.61,0,0,0,2.34-1.45,1,1,0,0,1,.9-.55h1.62L19,8.68a1,1,0,0,0-.55-1L17.06,7l-.81-3.24a1,1,0,0,0-1-.76H8.72a1,1,0,0,0-1,.76L6.94,7l-1.39.69a1,1,0,0,0-.55,1L5.58,15Z"
                     ></path>
 
                     <path
-                      className={
+                      style={
                         boletosViaje?.response?.some(
                           (boleto) =>
                             boleto.asiento === seatNumber &&
                             sede?.response?.agencia === "Huanta"
                         )
-                          ? "fill-purple-200 stroke-purple-600"
+                          ? { fill: token.colorPrimaryBg, stroke: token.colorPrimary }
                           : boletosViaje?.response?.some(
                               (boleto) =>
                                 boleto.asiento === seatNumber &&
                                 sede?.response?.agencia === "Ayacucho"
                             )
-                          ? "fill-cyan-200 stroke-cyan-600"
+                          ? { fill: token.colorInfoBg, stroke: token.colorInfo }
                           : boletosViaje?.response?.some(
                               (boleto) =>
                                 boleto.asiento === seatNumber &&
                                 sede?.response?.agencia === "Huancayo"
                             )
-                          ? "fill-rose-200 stroke-rose-600"
-                          : "fill-zinc-200 stroke-zinc-600"
+                          ? { fill: token.colorErrorBg, stroke: token.colorError }
+                          : { fill: token.colorFillSecondary, stroke: token.colorTextSecondary }
                       }
                       d="M16.8,15H19a1,1,0,0,1,1,1.16l-.53,3.17a2,2,0,0,1-2,1.67h-11a2,2,0,0,1-2-1.67L4,16.16A1,1,0,0,1,5,15H7.38a1,1,0,0,1,.9.55h0A2.61,2.61,0,0,0,10.62,17h2.94a2.61,2.61,0,0,0,2.34-1.45h0A1,1,0,0,1,16.8,15Z"
                     ></path>
@@ -369,7 +372,7 @@ export const RegistrarPasajeModal = ({ viajeId }: { viajeId: string }) => {
                       textAnchor="middle"
                       dy=".3em"
                       fontSize="6"
-                      className="text-[7px] font-bold"
+                      className={styles.seatLabel}
                     >
                       {seatNumber}
                     </text>
@@ -377,7 +380,7 @@ export const RegistrarPasajeModal = ({ viajeId }: { viajeId: string }) => {
                 </div>
               ))}
             </div>
-            <Space direction="vertical" className="gap-4 py-2">
+            <Space direction="vertical" className={styles.sideColumn}>
               <Image
                 fallback="data:image/png;base64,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"
                 src={viaje?.response?.bus.foto}
@@ -389,7 +392,7 @@ export const RegistrarPasajeModal = ({ viajeId }: { viajeId: string }) => {
               />
               <Steps
                 direction="vertical"
-                className="mt-4"
+                className={styles.stepsTop}
                 size="small"
                 items={[
                   {
@@ -403,44 +406,44 @@ export const RegistrarPasajeModal = ({ viajeId }: { viajeId: string }) => {
                   },
                 ]}
               />
-              <Space direction="horizontal" className="ml-3 flex gap-4">
+              <Space direction="horizontal" className={styles.legendRow}>
                 <Text
-                  className="font-normal"
-                  rootClassName="flex gap-1 items-center"
+                  className={styles.legendText}
+                  rootClassName={styles.legendItem}
                   type="success"
                 >
-                  <Square className="rounded-md text-green-500" size={15} />
+                  <Square style={{ color: token.colorSuccess }} size={15} />
                   Vendidos: {boletosVendidos?.response?.length}
                 </Text>
                 <Text
-                  className="font-normal"
-                  rootClassName="flex gap-1 items-center"
+                  className={styles.legendText}
+                  rootClassName={styles.legendItem}
                   type="warning"
                 >
-                  <Square className="rounded-md text-yellow-500" size={15} />
+                  <Square style={{ color: token.colorWarning }} size={15} />
                   Reservados: {boletosReservados?.response?.length}
                 </Text>
               </Space>
-              <Space direction="vertical" className="ml-3 mt-10">
+              <Space direction="vertical" className={styles.agencyLegend}>
                 <Text
-                  className="font-normal"
-                  rootClassName="flex gap-1 items-center"
+                  className={styles.legendText}
+                  rootClassName={styles.legendItem}
                 >
-                  <Square className="rounded-md text-purple-500" size={15} />
+                  <Square style={{ color: token.colorPrimary }} size={15} />
                   Agencia Huanta
                 </Text>
                 <Text
-                  className="font-normal"
-                  rootClassName="flex gap-1 items-center"
+                  className={styles.legendText}
+                  rootClassName={styles.legendItem}
                 >
-                  <Square className="rounded-md text-cyan-500" size={15} />
+                  <Square style={{ color: token.colorInfo }} size={15} />
                   Agencia Ayacucho
                 </Text>
                 <Text
-                  className="font-normal"
-                  rootClassName="flex gap-1 items-center"
+                  className={styles.legendText}
+                  rootClassName={styles.legendItem}
                 >
-                  <Square className="rounded-md text-rose-500" size={15} />
+                  <Square style={{ color: token.colorError }} size={15} />
                   Agencia Huancayo
                 </Text>
               </Space>
@@ -450,15 +453,15 @@ export const RegistrarPasajeModal = ({ viajeId }: { viajeId: string }) => {
       </Modal>
       <Modal
         title={
-          <Title className="text-left" level={4}>
-            <div className="flex items-start gap-20">
+          <Title className={styles.titleLeft} level={4}>
+            <div className={styles.titleRow}>
               <Space size={8}>
                 <Text strong>Asiento</Text>
                 <Text code>{selectedSeat}</Text>
               </Space>
 
               {selectedBoleto?.estado === "PAGADO" ? (
-                <Space className="mr-8">
+                <Space className={styles.mr8}>
                   <Button type="primary" onClick={handlePrint}>
                     Imprimir
                   </Button>
@@ -555,7 +558,7 @@ export const RegistrarPasajeModal = ({ viajeId }: { viajeId: string }) => {
                 value={pasajeroDNI}
                 type="number"
                 maxLength={8}
-                className="w-full"
+                className={styles.full}
               />
             </Form.Item>
 
@@ -626,7 +629,7 @@ export const RegistrarPasajeModal = ({ viajeId }: { viajeId: string }) => {
               </Radio.Group>
             </Form.Item>
 
-            <Space className="flex justify-end">
+            <Space className={styles.end}>
               <Button
                 htmlType="submit"
                 type="primary"

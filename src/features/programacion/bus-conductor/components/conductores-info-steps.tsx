@@ -1,4 +1,4 @@
-import { Button } from "antd";
+import { Button, theme } from "antd";
 import { DataTable } from "@/components/common/data-table";
 import { TableToolbar } from "@/components/common/table-toolbar";
 import { TableActions } from "@/components/common/table-actions";
@@ -6,6 +6,7 @@ import { confirmDelete } from "@/components/common/confirm-delete";
 import type { ColumnsType } from "antd/es/table";
 import { CheckCircle, XCircle, Edit, PlusCircle, Trash2 } from "lucide-react";
 import { useState } from "react";
+import layout from "@/styles/stack.module.css";
 import { ConductorForm } from "./conductor-form";
 import {
   useConductores,
@@ -29,6 +30,7 @@ export function ConductoresInformacion() {
   const [conductorIdToEdit, setConductorIdToEdit] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const deleteConductorMutation = useDeleteConductor();
+  const { token } = theme.useToken();
 
   const columns: ColumnsType<ConductorRow> = [
     {
@@ -57,9 +59,9 @@ export function ConductoresInformacion() {
       key: "disponibilidad",
       render: (disponibilidad: boolean) =>
         disponibilidad ? (
-          <CheckCircle className="text-green-500" />
+          <CheckCircle style={{ color: token.colorSuccess }} />
         ) : (
-          <XCircle className="text-red-500" />
+          <XCircle style={{ color: token.colorError }} />
         ),
     },
     {
@@ -97,7 +99,7 @@ export function ConductoresInformacion() {
   ];
 
   return (
-    <div className="space-y-3.5">
+    <div className={layout.stackTight}>
       <TableToolbar
         searchPlaceholder="Buscar por nombre o licencia"
         actions={

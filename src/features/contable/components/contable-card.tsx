@@ -1,4 +1,5 @@
-import { Card, Skeleton, Space, Typography } from "antd";
+import { Card, Skeleton, Space, Typography, theme } from "antd";
+import styles from "./contable-card.module.css";
 type Card = {
   cardTitle: string;
   cardIcon: string;
@@ -13,11 +14,10 @@ export function ContableCard({
   cardValue,
   isLoading,
 }: Card) {
+  const { token } = theme.useToken();
+
   return (
-    <Card
-      title={cardTitle}
-      className="w-full shadow-md duration-200 hover:shadow-lg dark:hover:bg-black/50"
-    >
+    <Card title={cardTitle} hoverable className={styles.card}>
       {isLoading ? (
         <Skeleton.Button
           style={{
@@ -36,12 +36,13 @@ export function ContableCard({
       )}
       <Card.Meta
         description={
-          <Space className="mt-2 flex items-center gap-1">
+          <Space className={styles.concept}>
             <img src={cardIcon} alt="icon" width={20} height={20} />
             {cardConcept}
           </Space>
         }
-        className="font-Roboto text-[13px] text-slate-400"
+        className={styles.meta}
+        style={{ color: token.colorTextDescription }}
       />
     </Card>
   );

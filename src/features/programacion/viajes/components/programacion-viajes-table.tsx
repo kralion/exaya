@@ -1,7 +1,7 @@
 import { asAppError } from "@/lib/supabase/errors";
 import { useMessageStore } from "@/stores/message-store";
 import { useDeleteViaje, useViajes } from "@/shared/api/viajes/queries";
-import { Button, Tag, Tooltip, Typography } from "antd";
+import { Button, Tag, Tooltip, Typography, theme } from "antd";
 import { DataTable } from "@/components/common/data-table";
 import { TableToolbar } from "@/components/common/table-toolbar";
 import { TableActions } from "@/components/common/table-actions";
@@ -9,6 +9,7 @@ import { confirmDelete } from "@/components/common/confirm-delete";
 import type { ColumnsType } from "antd/es/table";
 import { Trash2, Edit, Bus, PlusCircle } from "lucide-react";
 import { useState } from "react";
+import styles from "./programacion-viajes-table.module.css";
 
 export function ProgramacionTable({
   setIdToEdit,
@@ -31,6 +32,7 @@ export function ProgramacionTable({
   });
   const { mutate: deleteViajeMutation } = useDeleteViaje();
   const openMessage = useMessageStore((state) => state.openMessage);
+  const { token } = theme.useToken();
 
   const handleDeleteViaje = (id: string) => {
     deleteViajeMutation(
@@ -73,11 +75,11 @@ export function ProgramacionTable({
       responsive: ["lg"],
 
       render: (bus: { placa: string; id: string }) => (
-        <Tooltip className="cursor-pointer" key={bus.id} title={bus.placa}>
+        <Tooltip className={styles.pointer} key={bus.id} title={bus.placa}>
           <Bus
             strokeWidth={1}
             size={25}
-            className="text-zinc-600 dark:text-zinc-400"
+            style={{ color: token.colorTextSecondary }}
           />
         </Tooltip>
       ),
@@ -115,7 +117,7 @@ export function ProgramacionTable({
 
       render: (estado: string) => (
         <Tag
-          className="rounded-full"
+          className={styles.pill}
           color={
             estado === "DISPONIBLE"
               ? "green-inverse"

@@ -1,0 +1,13 @@
+.titleStack {
+  margin-bottom: 8px;
+}
+
+.titleRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.light {
+  font-weight: 300;
+}

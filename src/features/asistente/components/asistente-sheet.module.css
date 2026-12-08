@@ -1,0 +1,39 @@
+.body {
+  min-height: 0;
+  flex: 1;
+}
+
+.messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+}
+
+.bubble {
+  max-width: 85%;
+}
+
+.example {
+  height: auto;
+  white-space: normal;
+  text-align: left;
+}
+
+.composer {
+  padding: 12px;
+  border-top: 1px solid;
+}
+
+.caption {
+  font-size: 12px;
+}
+
+.pulse {
+  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.5;
+  }
+}

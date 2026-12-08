@@ -19,11 +19,13 @@ import {
   Space,
   Typography,
   Upload,
+  theme,
 } from "antd";
 import type { UploadProps } from "antd";
 import { useEffect, useState } from "react";
 import { uploadFileToCloudinary } from "@/utils/cloudinary";
 import { Phone } from "lucide-react";
+import styles from "./bus-conductor.module.css";
 
 const { Title, Text } = Typography;
 type Props = {
@@ -46,6 +48,7 @@ export function ConductorForm({
     setSource(undefined);
   };
   const [form] = Form.useForm();
+  const { token } = theme.useToken();
   const [conductorDNI, setConductorDNI] = useState("");
   const createConductorMutation = useCreateConductor();
   const updateConductorMutation = useUpdateConductor();
@@ -182,7 +185,7 @@ export function ConductorForm({
     <Modal
       centered
       title={
-        <Space direction="vertical" size={0} className="mb-7">
+        <Space direction="vertical" size={0} className={styles.titleSpace}>
           <Title level={3}>
             {conductorIdToEdit ? "Editar Conductor" : "Agregar Conductor"}
           </Title>
@@ -201,7 +204,7 @@ export function ConductorForm({
         name="register-driver"
         onFinish={onFinish}
         scrollToFirstError
-        className="grid grid-flow-row grid-cols-2 gap-x-3.5 "
+        className={styles.grid}
       >
         <Form.Item
           name="conductorDni"
@@ -303,7 +306,8 @@ export function ConductorForm({
                 height={100}
                 src={source}
                 alt="Imagen"
-                className="border-rounded mt-2 rounded-lg border border-dashed"
+                className={styles.photo}
+                style={{ borderColor: token.colorBorder }}
               />
             ) : null}
           </div>
@@ -320,7 +324,7 @@ export function ConductorForm({
             <Radio value={false}>No</Radio>
           </Radio.Group>
         </Form.Item>
-        <Space className="col-span-2 mt-10 flex justify-end">
+        <Space className={styles.gridFull}>
           <Button
             htmlType="submit"
             loading={

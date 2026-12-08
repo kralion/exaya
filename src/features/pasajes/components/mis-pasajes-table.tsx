@@ -2,6 +2,7 @@ import { Descriptions, Tag } from "antd";
 import { DataTable } from "@/components/common/data-table";
 import type { ColumnsType } from "antd/es/table";
 import type { TableProps } from "antd/lib/table";
+import styles from "./mis-pasajes-table.module.css";
 
 export function MisBoletosVendidosTable({
   data,
@@ -52,7 +53,7 @@ export function MisBoletosVendidosTable({
 
   return (
     <DataTable
-      className="w-full"
+      className={styles.table}
       pagination={false}
       loading={isLoading}
       columns={columns}

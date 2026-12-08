@@ -1,36 +1,49 @@
 import { GlobeIcon } from "lucide-react";
+import { theme } from "antd";
+import styles from "./footer.module.css";
 
 export default function Footer() {
+  const { token } = theme.useToken();
+
   return (
-    <footer className=" body-font bg-zinc-100 px-10 py-20 dark:bg-zinc-950 dark:text-white  lg:p-10">
-      <div className="container  mx-auto flex flex-col items-center sm:flex-row">
-        <a className="flex items-center gap-2">
+    <footer
+      className={styles.footer}
+      style={{ backgroundColor: token.colorBgLayout, color: token.colorText }}
+    >
+      <div className={styles.container}>
+        <a className={styles.brand}>
           <img
             src="https://cdn-icons-png.flaticon.com/128/10351/10351661.png"
             width={30}
             height={30}
-            className=" drop-shadow-xl"
+            className={styles.logo}
             alt="logo"
           />
-          <span className="font-montserrat text-xl font-bold">Exaya</span>
+          <span className={styles.name}>Exaya</span>
         </a>
-        <p className="mt-4 text-sm text-zinc-600 dark:text-zinc-400 sm:ml-4 sm:mt-0 sm:border-l-2 sm:border-gray-200 sm:py-2 sm:pl-4">
+        <p
+          className={styles.copy}
+          style={{
+            color: token.colorTextSecondary,
+            borderColor: token.colorBorderSecondary,
+          }}
+        >
           © {new Date().getFullYear()} Exaya —
           <a
             href="https://brayan-paucar.framer.website"
-            className="ml-1 text-gray-600 hover:opacity-70 dark:text-zinc-400"
+            className={styles.author}
             rel="noopener noreferrer"
             target="_blank"
           >
             @Brayan Paucar
           </a>
         </p>
-        <span className="mt-4  flex items-center justify-center gap-3 sm:ml-auto sm:mt-0 sm:justify-start">
+        <span className={styles.social}>
           <a
             href="https://twitter.com/brayanpaucar_"
             rel="noopener noreferrer"
             target="_blank"
-            className="cursor-pointer hover:opacity-60"
+            className={styles.socialLink}
           >
             <GlobeIcon width={30} height={30} />
           </a>
@@ -38,7 +51,7 @@ export default function Footer() {
             href="https://github.com/kralion"
             rel="noopener noreferrer"
             target="_blank"
-            className="cursor-pointer hover:opacity-60"
+            className={styles.socialLink}
           >
             <GlobeIcon width={30} height={30} />
           </a>

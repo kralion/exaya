@@ -18,6 +18,7 @@ import {
 import type { UploadProps } from "antd";
 import { User } from "lucide-react";
 import { useEffect, useState } from "react";
+import styles from "./perfil-form.module.css";
 
 const { Text } = Typography;
 
@@ -107,7 +108,7 @@ export function PerfilForm() {
               Cambiar foto
             </Button>
           </Upload>
-          <Text type="secondary" className="text-xs">
+          <Text type="secondary" className={styles.hint}>
             JPG o PNG, máximo 5 MB
           </Text>
         </Flex>
@@ -143,7 +144,7 @@ export function PerfilForm() {
         >
           <Input inputMode="numeric" maxLength={9} />
         </Form.Item>
-        <Form.Item className="mb-0">
+        <Form.Item style={{ marginBottom: 0 }}>
           <Button
             type="primary"
             htmlType="submit"

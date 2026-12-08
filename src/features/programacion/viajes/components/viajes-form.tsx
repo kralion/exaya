@@ -21,6 +21,7 @@ import dayjs from "dayjs";
 import { useSession } from "@/hooks/use-session";
 import { useEffect } from "react";
 import type { z } from "zod";
+import styles from "./viajes-form.module.css";
 const { Title, Text } = Typography;
 
 export function ViajesForm({
@@ -150,14 +151,14 @@ export function ViajesForm({
       onCancel={handleCancel}
       footer={null}
     >
-      <Text className="font-light">
+      <Text className={styles.light}>
         Ingrese los datos del viaje a {idToEdit ? "editar" : "crear"}
       </Text>
       <Form
         form={form}
         layout="vertical"
         name="viaje-form"
-        className="mt-6 w-full"
+        className={styles.form}
         onFinish={onFinish}
       >
         <Form.Item
@@ -200,7 +201,7 @@ export function ViajesForm({
           name="salida"
         >
           <DatePicker
-            className="w-full"
+            className={styles.full}
             showTime
             use12Hours
             minuteStep={15}

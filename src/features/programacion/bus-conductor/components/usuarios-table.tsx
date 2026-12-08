@@ -12,6 +12,8 @@ import { TableActions } from "@/components/common/table-actions";
 import { confirmDelete } from "@/components/common/confirm-delete";
 import { useState } from "react";
 import { UsuarioForm } from "./usuario-form";
+import layout from "@/styles/stack.module.css";
+import styles from "./bus-conductor.module.css";
 
 import type { ColumnsType } from "antd/es/table";
 const { Text } = Typography;
@@ -112,7 +114,7 @@ export default function UsuariosTable({
 
       key: "usuarioDni",
       render: (usuarioDni: string) => (
-        <Tag className="font-semibold">{usuarioDni}</Tag>
+        <Tag className={styles.plate}>{usuarioDni}</Tag>
       ),
     },
     {
@@ -137,7 +139,7 @@ export default function UsuariosTable({
               ? "green-inverse"
               : "blue-inverse"
           }
-          className="rounded-full font-semibold shadow-md "
+          className={styles.roleTag}
         >
           {rol}
         </Tag>
@@ -177,7 +179,7 @@ export default function UsuariosTable({
     },
   ];
   return (
-    <div className='space-y-4'>
+    <div className={layout.stack}>
       {isError && (
         <Alert
           message={

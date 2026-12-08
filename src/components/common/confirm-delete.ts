@@ -1,4 +1,4 @@
-import { Modal } from "antd";
+import { useModalStore } from "@/stores/modal-store";
 
 type ConfirmDeleteOptions = {
   title: string;
@@ -7,7 +7,7 @@ type ConfirmDeleteOptions = {
 };
 
 export function confirmDelete({ title, content, onOk }: ConfirmDeleteOptions) {
-  Modal.confirm({
+  useModalStore.getState().confirm({
     title,
     content,
     okText: "Sí",

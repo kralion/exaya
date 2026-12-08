@@ -1,8 +1,9 @@
 import TableContable from "./components/table";
+import styles from "./contable.module.css";
 
 export function Contable() {
   return (
-    <div className="space-y-4">
+    <div className={styles.stack}>
       <TableContable />
     </div>
   );

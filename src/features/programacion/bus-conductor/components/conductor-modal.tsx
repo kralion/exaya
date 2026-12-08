@@ -5,6 +5,7 @@ import {
   useConductor,
   useDeleteConductor,
 } from "@/shared/api/bus-conductor/queries";
+import styles from "./conductor-modal.module.css";
 
 const { Title, Paragraph, Text } = Typography;
 
@@ -51,7 +52,11 @@ export default function ConductorModal({
   }
   return (
     <>
-      <Button className="p-0" onClick={() => setOpen(true)} type="link">
+      <Button
+        className={styles.linkButton}
+        onClick={() => setOpen(true)}
+        type="link"
+      >
         {activator}
       </Button>
       <Modal
@@ -87,9 +92,9 @@ export default function ConductorModal({
           </Space>
         }
       >
-        <Divider className="pt-0" />
-        <div className="mt-8 flex justify-between">
-          <div className=" space-y-3">
+        <Divider className={styles.dividerTop} />
+        <div className={styles.details}>
+          <div className={styles.fields}>
             <Paragraph style={{ margin: 0 }}>
               <Typography.Text strong>Licencia : </Typography.Text>
               <Tag> {conductorSingle?.response?.numeroLicencia}</Tag>
@@ -117,7 +122,7 @@ export default function ConductorModal({
             <Paragraph style={{ margin: 0 }}>
               <Typography.Text strong>Estado : </Typography.Text>
               <Tag
-                className="rounded-full shadow-md"
+                className={styles.statusTag}
                 color={
                   conductorSingle?.response?.disponibilidad === true
                     ? "green-inverse"
@@ -134,7 +139,7 @@ export default function ConductorModal({
             src={conductorSingle?.response?.foto as string}
             width={200}
             height={200}
-            className="rounded-lg object-cover "
+            className={styles.photo}
             alt="Bus Preview"
           />
         </div>

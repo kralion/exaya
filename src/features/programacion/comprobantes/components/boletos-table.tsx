@@ -3,6 +3,8 @@ import { useBoletos } from "@/shared/api/boletos/queries";
 import { Tag, Typography } from "antd";
 import { DataTable } from "@/components/common/data-table";
 import type { ColumnsType } from "antd/es/table";
+import layout from "@/styles/stack.module.css";
+import styles from "./comprobantes.module.css";
 const { Title, Text } = Typography;
 const columns: ColumnsType = [
   {
@@ -74,8 +76,8 @@ const columns: ColumnsType = [
 export default function BoletosTable() {
   const { data: boletos, isLoading } = useBoletos();
   return (
-    <div className="space-y-3.5">
-      <div className="flex justify-between">
+    <div className={layout.stackTight}>
+      <div className={styles.headerRow}>
         <Title level={5}>Boletos de Viaje Recientes</Title>
         {/* TODO: Implementar Configuracion de comprobante
         <Tooltip title="search">

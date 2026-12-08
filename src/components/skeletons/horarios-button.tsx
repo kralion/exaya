@@ -1,9 +1,10 @@
 import { Space, Skeleton } from "antd";
 import React from "react";
+import styles from "./skeletons.module.css";
 
 export default function ScheduleSkeleton() {
   return (
-    <Space className=" flex flex-col">
+    <Space className={styles.column}>
       <Skeleton.Button
         style={{
           borderRadius: 16,

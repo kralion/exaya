@@ -1,0 +1,25 @@
+.brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  filter: drop-shadow(0 4px 6px rgb(0 0 0 / 0.1));
+}
+
+.logo:hover {
+  animation: spinIn 0.5s ease-out;
+}
+
+.title {
+  padding-top: 12px;
+  font-family: "Black Ops One", sans-serif;
+}
+
+@keyframes spinIn {
+  from {
+    transform: rotate(-180deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}

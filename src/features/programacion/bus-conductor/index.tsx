@@ -4,13 +4,14 @@ import { Tabs } from "antd";
 import UsuariosTable from "./components/usuarios-table";
 import { UsuarioForm } from "./components/usuario-form";
 import { useState } from "react";
+import layout from "@/styles/stack.module.css";
 
 export function BusConductor() {
   const [usuarioIdToEdit, setUsuarioIdToEdit] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   return (
-    <div className="space-y-4">
+    <div className={layout.stack}>
       <Tabs
         items={[
           {
@@ -27,7 +28,7 @@ export function BusConductor() {
             key: "usuarios",
             label: "Usuarios",
             children: (
-              <div className="space-y-4">
+              <div className={layout.stack}>
                 <UsuariosTable
                   usuarioIdToEdit={usuarioIdToEdit}
                   isModalOpen={isModalOpen}

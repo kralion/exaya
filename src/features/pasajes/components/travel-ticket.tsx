@@ -2,6 +2,7 @@ import { useBoleto } from "@/shared/api/boletos/queries";
 
 import { Divider } from "antd";
 import { forwardRef, useEffect } from "react";
+import styles from "@/styles/ticket.module.css";
 
 const TravelTicketPrint = forwardRef<HTMLDivElement, { id: string }>(
   function TravelTicketPrint({ id }, ref) {
@@ -24,36 +25,32 @@ const TravelTicketPrint = forwardRef<HTMLDivElement, { id: string }>(
     const total = data?.response?.precio ?? 0 + pricewithIgv;
 
     return (
-      <div ref={ref} className="rounded-lg bg-white text-black">
-        <header className="rounded-t-lg bg-gray-100 pt-3">
-          <div className="flex flex-col items-center justify-center gap-2 text-center">
-            <h2 className="text-xl font-bold text-gray-800">
-              Expreso Ayacucho
-            </h2>
+      <div ref={ref} className={styles.ticket}>
+        <header className={styles.header}>
+          <div className={styles.center}>
+            <h2 className={styles.company}>Expreso Ayacucho</h2>
             <img
               alt="Logo"
               src="https://img.icons8.com/?size=50&id=9351&format=png"
-              className="h-12 w-12 text-center"
+              className={styles.logo}
             />
-            <p className="text-xs text-gray-600">RUC: 20605475427</p>
+            <p className={styles.muted}>RUC: 20605475427</p>
           </div>
-          <div className="mb-3 text-center text-xs text-gray-700">
+          <div className={styles.address}>
             <p>939966539-938863193</p>
             <p>Jr. Angaraes Nro. 223 Int 002</p>
             <p>Junín - Huancayo - Huancayo</p>
           </div>
-          <Divider className="my-1" />
-          <h3 className="text-center font-semibold text-gray-800">
+          <Divider className={styles.dividerTight} />
+          <h3 className={styles.receipt}>
             Boleta de Venta Electrónica {data?.response?.codigo}
           </h3>
-          <Divider className="my-1" />
+          <Divider className={styles.dividerTight} />
         </header>
-        <Divider className="my-2" />
-        <section className="space-y-1 bg-white px-4 text-xs">
-          <span className="font-mono  font-bold">
-            SERVICIO DE TRANSPORTE DE PASAJEROS{" "}
-          </span>
-          <p className="pr-24">
+        <Divider className={styles.divider} />
+        <section className={styles.intro}>
+          <span className={styles.mono}>SERVICIO DE TRANSPORTE DE PASAJEROS </span>
+          <p className={styles.padRight}>
             Agencia : {data?.response?.usuario.sede.agenciaUbicacion}
           </p>
           <p>Telefonos : 91454845 - 94845845</p>
@@ -62,17 +59,17 @@ const TravelTicketPrint = forwardRef<HTMLDivElement, { id: string }>(
             {data?.response?.pasajeroApellidos}
           </p>
           <p> DNI : {data?.response?.pasajeroDni}</p>
-          <div className=" flex gap-2 text-xs">
+          <div className={styles.inline}>
             <span>RCEA N°: 20605475427 </span>
           </div>
         </section>
-        <Divider className="my-2" />
+        <Divider className={styles.divider} />
 
-        <div className="space-y-2 bg-white px-4 text-sm">
+        <div className={styles.details}>
           <section>
             <p>
               Fecha Salida:{" "}
-              <span className="font-mono   font-bold">
+              <span className={styles.mono}>
                 {new Date(data?.response?.viaje.salida ?? 0).toLocaleDateString(
                   "es-PE",
                   {
@@ -85,7 +82,7 @@ const TravelTicketPrint = forwardRef<HTMLDivElement, { id: string }>(
             </p>
             <p>
               Hora Salida :{" "}
-              <span className="font-mono font-bold uppercase">
+              <span className={styles.monoCaps}>
                 {new Date(data?.response?.viaje.salida ?? 0).toLocaleTimeString(
                   "es-PE",
                   {
@@ -98,45 +95,40 @@ const TravelTicketPrint = forwardRef<HTMLDivElement, { id: string }>(
             </p>
             <p>
               Origen :{" "}
-              <span className=" font-mono font-bold uppercase">
+              <span className={styles.monoCaps}>
                 {data?.response?.viaje.ruta.ciudadOrigen}
               </span>
             </p>
             <p>
               Destino :{" "}
-              <span className="font-mono font-bold uppercase">
-                {data?.response?.destino}
-              </span>
+              <span className={styles.monoCaps}>{data?.response?.destino}</span>
             </p>
             <p>
-              Asiento :{" "}
-              <span className="font-mono  font-bold">
-                {data?.response?.asiento}
-              </span>
+              Asiento : <span className={styles.mono}>{data?.response?.asiento}</span>
             </p>
           </section>
-          <Divider className="my-2" />
-          <section className="flex items-center justify-between  text-xs">
-            <div className="flex flex-col gap-0.5 uppercase">
+          <Divider className={styles.divider} />
+          <section className={styles.row}>
+            <div className={styles.rowLabels}>
               <span>OP.NO Gravada</span>
               <span>IGV</span>
               <span>Importe Total</span>
               <span>Metodo Pago : {data?.response?.metodoPago}</span>
             </div>
-            <div className="flex flex-col justify-end gap-0.5 text-right">
+            <div className={styles.rowValues}>
               <span>S/. {data?.response?.precio.toFixed(2)}</span>
               <span>S/. {pricewithIgv.toFixed(2)}</span>
-              <span className="font-semibold">S/. {total.toFixed(2)}</span>
+              <span className={styles.semibold}>S/. {total.toFixed(2)}</span>
             </div>
           </section>
-          <Divider className="my-2" />
-          <section className="flex flex-col justify-center gap-0.5 text-center text-xs">
+          <Divider className={styles.divider} />
+          <section className={styles.stackCenter}>
             <span>Representacion del Comprobante Electrónico</span>
             <span>Autorizacion Nro. 0340050004781/SUNAT</span>
             <span>Consulta en sfe.bizlinks.com.pe</span>
           </section>
-          <Divider className="my-2" />
-          <div className="flex flex-col gap-0.5 text-xs">
+          <Divider className={styles.divider} />
+          <div className={styles.stackLeft}>
             <span>
               Fecha y Hora Emisión:{" "}
               {new Date(data?.response?.fechaRegistro ?? 0).toLocaleString(
@@ -156,15 +148,15 @@ const TravelTicketPrint = forwardRef<HTMLDivElement, { id: string }>(
               Usuario: {data?.response?.usuario?.nombres} | Operacion: Venta
             </span>
           </div>
-          <Divider className="my-2" />
-          <div className="space-y-4 text-xs">
-            <p className="  text-sm text-gray-500">Términos y Condiciones</p>
+          <Divider className={styles.divider} />
+          <div className={styles.termsBlock}>
+            <p className={styles.termsTitle}>Términos y Condiciones</p>
 
-            <p className="text-black">
+            <p>
               Al utilizar este boleto, usted acepta los siguientes términos y
               condiciones:
             </p>
-            <ul className="mt-4  list-disc pl-6 text-black">
+            <ul className={styles.termsList}>
               <li>
                 El pasajero debe llegar al terminal al menos 1 hora antes de la
                 salida y para postergaciones comunicar 6 horas antes.
@@ -183,13 +175,13 @@ const TravelTicketPrint = forwardRef<HTMLDivElement, { id: string }>(
             </ul>
           </div>
         </div>
-        <Divider dashed className="page-break my-2" />
-        <footer className="flex flex-col justify-center rounded-lg p-4  text-black">
-          <div className="flex flex-col justify-around rounded-l-lg">
-            <div className="flex items-start justify-between ">
+        <Divider dashed className={`page-break ${styles.divider}`} />
+        <footer className={styles.footer}>
+          <div className={styles.footerInner}>
+            <div className={styles.footerTop}>
               <div>
-                <p className="font-medium ">Fecha de Embarque</p>
-                <h1 className="font-mono text-4xl font-bold">
+                <p className={styles.medium}>Fecha de Embarque</p>
+                <h1 className={styles.footerNumber}>
                   {new Date(
                     data?.response?.viaje.salida ?? 0
                   ).toLocaleDateString("es-PE", {
@@ -200,41 +192,32 @@ const TravelTicketPrint = forwardRef<HTMLDivElement, { id: string }>(
                 </h1>
               </div>
             </div>
-            <Divider className="my-2" />
+            <Divider className={styles.divider} />
             <p>
-              <span className=" ">Pasajero : </span>
-              <span className="font-bold capitalize  ">
+              <span>Pasajero : </span>
+              <span className={styles.capitalize}>
                 {data?.response?.pasajeroNombres}{" "}
                 {data?.response?.pasajeroApellidos}
               </span>
             </p>
             <p>
-              <span className=" ">Destino : </span>
-              <span className="font-bold capitalize  ">
-                {data?.response?.destino}
-              </span>
+              <span>Destino : </span>
+              <span className={styles.capitalize}>{data?.response?.destino}</span>
             </p>
             <p>
-              <span className="">Asiento : </span>
-
-              <span className="font-bold capitalize  ">
-                {data?.response?.asiento}
-              </span>
+              <span>Asiento : </span>
+              <span className={styles.capitalize}>{data?.response?.asiento}</span>
             </p>
           </div>
           <p>
-            <span className=" ">Codigo : </span>
-            <span className="font-bold capitalize  ">
-              {data?.response?.codigo}
-            </span>
+            <span>Codigo : </span>
+            <span className={styles.capitalize}>{data?.response?.codigo}</span>
           </p>
-          <Divider className="my-2" />
+          <Divider className={styles.divider} />
           <div>
-            <section className="flex items-center justify-between ">
+            <section className={styles.row}>
               <span>Importe Total</span>
-              <span className="font-mono text-3xl font-bold">
-                S/. {total.toFixed(2)}
-              </span>
+              <span className={styles.footerTotal}>S/. {total.toFixed(2)}</span>
             </section>
           </div>
         </footer>

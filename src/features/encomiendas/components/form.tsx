@@ -18,6 +18,7 @@ import {
   Select,
   Switch,
   Typography,
+  theme,
 } from "antd";
 import { useMessageStore } from "@/stores/message-store";
 // eslint-disable-next-line @typescript-eslint/consistent-type-imports
@@ -29,6 +30,7 @@ import { useValidarDni } from "@/shared/api/clientes/queries";
 import { useEffect, useState } from "react";
 import type { z } from "zod";
 import { customAlphabet } from "nanoid";
+import styles from "./form.module.css";
 const { Title, Text } = Typography;
 
 export function EncomiendasForm({
@@ -43,6 +45,7 @@ export function EncomiendasForm({
   setIsModalOpen: (value: boolean) => void;
 }) {
   const [form] = Form.useForm();
+  const { token } = theme.useToken();
   const { data: session } = useSession();
 
   const nanoid = customAlphabet("0123456789abcdef", 6);
@@ -258,7 +261,7 @@ export function EncomiendasForm({
         // eslint-disable-next-line @typescript-eslint/no-misused-promises
         onFinish={onFinish}
         scrollToFirstError
-        className="flex flex-col gap-4"
+        className={styles.form}
       >
         <Form.Item
           name="remitenteDni"
@@ -305,7 +308,7 @@ export function EncomiendasForm({
             }}
             type="number"
             maxLength={8}
-            className="w-full"
+            className={styles.full}
           />
         </Form.Item>
 
@@ -354,7 +357,7 @@ export function EncomiendasForm({
             }}
             type="number"
             maxLength={8}
-            className="w-full"
+            className={styles.full}
           />
         </Form.Item>
         <Form.Item
@@ -365,7 +368,7 @@ export function EncomiendasForm({
           <DatePicker
             onChange={(date) => setDateQuery(date)}
             placeholder=""
-            className="w-full"
+            className={styles.full}
           />
         </Form.Item>
         <Form.Item
@@ -383,7 +386,7 @@ export function EncomiendasForm({
           <Select
             status="warning"
             loading={isLoadingViajesDiariosDisponibles}
-            className="w-full"
+            className={styles.full}
           >
             {viajesDiariosDisponibles?.response?.map(
               (viaje: {
@@ -418,14 +421,14 @@ export function EncomiendasForm({
             },
           ]}
         >
-          <Input addonBefore="S/." type="number" className="w-full" />
+          <Input addonBefore="S/." type="number" className={styles.full} />
         </Form.Item>
         <Form.Item
           name="destino"
           label="Destino"
           rules={[{ required: true, message: "Requerido" }]}
         >
-          <Select className="w-full">
+          <Select className={styles.full}>
             <Select.Option value="Huanta">Huanta</Select.Option>
             <Select.Option value="Ayacucho">Ayacucho</Select.Option>
             <Select.Option value="Huancayo">Huancayo</Select.Option>
@@ -455,7 +458,8 @@ export function EncomiendasForm({
           <Switch
             checkedChildren="Sí"
             unCheckedChildren="No"
-            className="bg-red-500 shadow-lg"
+            className={styles.switch}
+            style={{ backgroundColor: token.colorError }}
           />
         </Form.Item>
         <Form.Item name="descripcion" label="Descripción de la Encomienda">
@@ -474,7 +478,7 @@ export function EncomiendasForm({
                 },
               ]}
             >
-              <Input className="w-full" addonBefore={<Building />} />
+              <Input className={styles.full} addonBefore={<Building />} />
             </Form.Item>
             <Form.Item
               name="ruc"
@@ -485,13 +489,13 @@ export function EncomiendasForm({
                 type="number"
                 addonBefore={<Building2 />}
                 maxLength={11}
-                className="w-full"
+                className={styles.full}
               />
             </Form.Item>
           </>
         ) : null}
 
-        <div className="flex w-full items-end justify-end gap-3">
+        <div className={styles.actions}>
           <Button
             htmlType="submit"
             type="primary"

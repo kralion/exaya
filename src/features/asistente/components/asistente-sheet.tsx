@@ -9,10 +9,12 @@ import {
   Input,
   Spin,
   Typography,
+  theme,
 } from "antd";
 import { Mic, MicOff, Sparkles, Trash2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useAudioRecorder } from "react-audio-voice-recorder";
+import styles from "./asistente-sheet.module.css";
 
 const { Text } = Typography;
 
@@ -40,6 +42,7 @@ export function AsistenteSheet({
 }) {
   const openMessage = useMessageStore((state) => state.openMessage);
   const screens = Grid.useBreakpoint();
+  const { token } = theme.useToken();
   const [texto, setTexto] = useState("");
   const [generating, setGenerating] = useState(false);
   const [mensajes, setMensajes] = useState<Mensaje[]>([
@@ -129,7 +132,7 @@ export function AsistenteSheet({
           <Avatar icon={<Sparkles size={18} />} />
           <Flex vertical>
             <Text strong>Asistente Exaya</Text>
-            <Text type="secondary" className="text-xs">
+            <Text type="secondary" className={styles.caption}>
               Boletos y encomiendas con IA
             </Text>
           </Flex>
@@ -149,8 +152,8 @@ export function AsistenteSheet({
         body: { padding: 0, display: "flex", flexDirection: "column" },
       }}
     >
-      <Flex vertical className="min-h-0 flex-1">
-        <div className="flex-1 overflow-y-auto p-4">
+      <Flex vertical className={styles.body}>
+        <div className={styles.messages}>
           <Flex vertical gap={12}>
             {mensajes.map((mensaje) => (
               <Flex
@@ -161,7 +164,7 @@ export function AsistenteSheet({
               >
                 <Card
                   size="small"
-                  className="max-w-[85%]"
+                  className={styles.bubble}
                   styles={{ body: { padding: "8px 12px" } }}
                 >
                   <Flex align="center" gap={8}>
@@ -188,7 +191,7 @@ export function AsistenteSheet({
                   <Button
                     key={ejemplo}
                     type="dashed"
-                    className="h-auto whitespace-normal text-left"
+                    className={styles.example}
                     onClick={() => setTexto(ejemplo)}
                   >
                     {ejemplo}
@@ -199,7 +202,10 @@ export function AsistenteSheet({
           </Flex>
         </div>
 
-        <div className="border-t border-solid border-zinc-200 p-3 dark:border-zinc-800">
+        <div
+          className={styles.composer}
+          style={{ borderColor: token.colorBorderSecondary }}
+        >
           <Flex vertical gap={8}>
             <Input.TextArea
               value={texto}
@@ -225,7 +231,7 @@ export function AsistenteSheet({
                 }
                 icon={
                   isRecording ? (
-                    <Mic className="animate-pulse" size={18} />
+                    <Mic className={styles.pulse} size={18} />
                   ) : (
                     <MicOff size={18} />
                   )
@@ -243,7 +249,7 @@ export function AsistenteSheet({
               </Button>
             </Flex>
             {isRecording && (
-              <Text type="danger" className="text-xs">
+              <Text type="danger" className={styles.caption}>
                 Grabando… vuelve a pulsar el micrófono para enviar.
               </Text>
             )}

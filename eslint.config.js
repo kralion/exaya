@@ -21,9 +21,6 @@ export default tseslint.config(
       "src/types/public.types.ts",
       "coverage/**",
       "eslint.config.js",
-      // Tooling / config files: CommonJS patterns and `any` are intentional
-      "tailwind.config.ts",
-      "postcss.config.cjs",
     ],
   },
   eslint.configs.recommended,

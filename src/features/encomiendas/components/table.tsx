@@ -5,7 +5,7 @@ import {
 } from "@/shared/api/encomiendas/queries";
 
 import React, { useState } from "react";
-import { Tag, Typography, Button } from "antd";
+import { Button, Tag, Typography } from "antd";
 import { DataTable } from "@/components/common/data-table";
 import { TableToolbar } from "@/components/common/table-toolbar";
 import { TableActions } from "@/components/common/table-actions";
@@ -17,6 +17,7 @@ import { useMessageStore } from "@/stores/message-store";
 import { Trash2, Edit, PlusCircle, Info } from "lucide-react";
 import { useSession } from "@/hooks/use-session";
 import type { AnyObject } from "antd/es/_util/type";
+import styles from "./table.module.css";
 
 const { Title } = Typography;
 export function EncomiendasTable({
@@ -154,7 +155,7 @@ export function EncomiendasTable({
   }
 
   return (
-    <div className="space-y-3.5">
+    <div className={styles.wrapper}>
       
       <TableToolbar
         searchPlaceholder="Buscar por DNI o código de rastreo"

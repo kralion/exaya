@@ -2,6 +2,7 @@ import { Calendar, theme, Typography } from "antd";
 import type { CalendarMode } from "antd/es/calendar/generateCalendar";
 import type { Dayjs } from "dayjs";
 import type React from "react";
+import styles from "./calendar.module.css";
 
 const onPanelChange = (value: Dayjs, mode: CalendarMode) => {
   console.log(value.format("YYYY-MM-DD"), mode);
@@ -18,17 +19,17 @@ export function AvailableCalendar() {
   };
 
   return (
-    <div className="space-y-3.5">
+    <div className={styles.wrapper}>
       <Title level={5}>Checker de Disponibilidad </Title>
       <Calendar
         cellRender={(value) => {
           return (
-            <div className="flex items-center justify-center">
-              <div className="h-1 w-1 rounded-full bg-blue-500"></div>
+            <div className={styles.dot}>
+              <div className={styles.dotInner} style={{ backgroundColor: token.colorInfo }}></div>
             </div>
           );
         }}
-        className="hidden duration-300 hover:scale-105  hover:shadow-lg lg:block"
+        className={styles.calendar}
         style={wrapperStyle}
         fullscreen={false}
         onSelect={(value: Dayjs) => alert(value.format("YYYY-MM-DD"))}

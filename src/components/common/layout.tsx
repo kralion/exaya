@@ -2,7 +2,7 @@ import React from "react";
 import AppHeader from "@/components/common/appheader";
 import { MenuFoldOutlined, MenuUnfoldOutlined } from "@ant-design/icons";
 import type { MenuProps } from "antd";
-import { Layout, Menu, FloatButton } from "antd";
+import { Button, Layout, Menu, FloatButton } from "antd";
 import { useMenuStore } from "@/stores/menu-store";
 import { esAdministrador } from "@/lib/auth/roles";
 import { useSession } from "@/hooks/use-session";
@@ -11,6 +11,8 @@ import { useEffect, useState } from "react";
 import { AsistenteFab, AsistenteSheet } from "@/features/asistente";
 import { PerfilDrawer } from "@/features/perfil";
 import { SoporteFab, SoporteDrawer } from "@/features/soporte";
+import styles from "./layout.module.css";
+
 import {
   ArrowUp,
   Bus,
@@ -131,16 +133,14 @@ export default function AppLayout({ children }: LayoutProps) {
       </Sider>
       <Layout>
         <Header style={{ padding: 0 }}>
-          <div className="flex w-full items-center justify-between">
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
+          <div className={styles.headerRow}>
+            <div className={styles.headerTitle}>
+              <Button
+                type="text"
                 onClick={() => setCollapsed((c) => !c)}
-                className="flex items-center justify-center w-8 h-8 rounded hover:bg-gray-100"
-              >
-                {collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
-              </button>
-              <h3 className="text-xl font-bold">{pageTitle}</h3>
+                icon={collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
+              />
+              <h3 className={styles.pageTitle}>{pageTitle}</h3>
             </div>
           </div>
         </Header>

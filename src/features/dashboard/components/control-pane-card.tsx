@@ -1,7 +1,8 @@
 import type React from "react";
-import { Card, Typography } from "antd";
+import { Card, Typography, theme } from "antd";
 import { Link } from "@tanstack/react-router";
 import { ExternalLink } from "lucide-react";
+import styles from "./control-pane-card.module.css";
 const { Title } = Typography;
 type Card = {
   cardTitle: string;
@@ -17,21 +18,22 @@ export const ControlPaneCard = ({
   cardDescription,
   href,
 }: Card) => {
+  const { token } = theme.useToken();
+
   return (
     <Card
-      className="h-fit cursor-pointer border-1 backdrop-blur-3xl  duration-200 hover:shadow-xl dark:border-zinc-800   dark:hover:bg-black/50 lg:h-auto"
+      className={styles.card}
+      style={{ borderColor: token.colorBorderSecondary }}
       type="inner"
       bordered={false}
       title={
-        <Link
-          to={href}
-          className="group flex items-center justify-between duration-100"
-        >
-          <Title level={4} className="pt-2 group-hover:opacity-70 ">
+        <Link to={href} className={styles.link}>
+          <Title level={4} className={styles.linkTitle}>
             {cardTitle}
           </Title>
           <ExternalLink
-            className="text-black group-hover:opacity-70 dark:text-white"
+            className={styles.icon}
+            style={{ color: token.colorText }}
             aria-label="Ver más"
           />
         </Link>

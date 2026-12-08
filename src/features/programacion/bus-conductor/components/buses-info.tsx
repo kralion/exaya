@@ -6,6 +6,8 @@ import { TableActions } from "@/components/common/table-actions";
 import { confirmDelete } from "@/components/common/confirm-delete";
 import type { ColumnsType } from "antd/es/table";
 import { Edit, PlusCircle, Trash2 } from "lucide-react";
+import layout from "@/styles/stack.module.css";
+import styles from "./bus-conductor.module.css";
 import { BusForm } from "./bus-form";
 import { useBuses, useDeleteBus } from "@/shared/api/bus-conductor/queries";
 import type { BusRow } from "@/shared/api/bus-conductor/types";
@@ -29,7 +31,7 @@ export function BusesInformacion() {
       title: "Placa",
       dataIndex: "placa",
       key: "placa",
-      render: (placa: string) => <Tag className="font-semibold">{placa}</Tag>,
+      render: (placa: string) => <Tag className={styles.plate}>{placa}</Tag>,
     },
     {
       title: "Modelo",
@@ -75,7 +77,7 @@ export function BusesInformacion() {
   ];
 
   return (
-    <div className="space-y-3.5">
+    <div className={layout.stackTight}>
       <TableToolbar
         searchPlaceholder="Buscar por placa"
         actions={

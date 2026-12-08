@@ -1,0 +1,33 @@
+.wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.dot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dotInner {
+  width: 4px;
+  height: 4px;
+  border-radius: 9999px;
+}
+
+.calendar {
+  display: none;
+  transition: transform 300ms, box-shadow 300ms;
+}
+
+.calendar:hover {
+  transform: scale(1.05);
+  box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+}
+
+@media (min-width: 1024px) {
+  .calendar {
+    display: block;
+  }
+}

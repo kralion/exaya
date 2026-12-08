@@ -9,6 +9,7 @@ import { useMessageStore } from "@/stores/message-store";
 import { Button, Modal, Popconfirm, Tag } from "antd";
 import { useRef } from "react";
 import { useReactToPrint } from "react-to-print";
+import styles from "./detalles-encomienda.module.css";
 
 type Props = {
   id: string;
@@ -57,8 +58,8 @@ export default function EncomiendaDetails({ id, open, onClose }: Props) {
     <Modal
       width={600}
       title={
-        <div className="mr-5 flex items-center justify-between">
-          <div className="flex items-center gap-3">
+        <div className={styles.titleRow}>
+          <div className={styles.statusRow}>
             {encomienda?.response?.pagado === true ? "Pagado" : "Por pagar"}
             <Popconfirm
               title="¿Esto se cambiará a PAGADO"
@@ -67,9 +68,9 @@ export default function EncomiendaDetails({ id, open, onClose }: Props) {
               cancelText="No"
             >
               <Tag
-                className={` cursor-pointer rounded-full font-semibold  hover:opacity-80
-                ${encomienda?.response?.pagado === true ? "" : "animate-pulse"}
-                  `}
+                className={`${styles.statusTag} ${
+                  encomienda?.response?.pagado === true ? "" : styles.pulse
+                }`}
                 color={
                   encomienda?.response?.pagado === true
                     ? "green-inverse"
@@ -82,7 +83,7 @@ export default function EncomiendaDetails({ id, open, onClose }: Props) {
           </div>
           <Button
             type="primary"
-            className="hidden lg:block"
+            className={styles.printButton}
             onClick={handlePrint}
           >
             Imprimir

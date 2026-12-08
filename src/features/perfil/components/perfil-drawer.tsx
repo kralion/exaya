@@ -5,6 +5,7 @@ import { LogOut } from "lucide-react";
 
 import { CambiarPasswordForm } from "./cambiar-password-form";
 import { PerfilForm } from "./perfil-form";
+import styles from "./perfil-drawer.module.css";
 
 export function PerfilDrawer({
   open,
@@ -14,10 +15,10 @@ export function PerfilDrawer({
   onClose: () => void;
 }) {
   const screens = Grid.useBreakpoint();
-  const theme = useThemeStore((state) => state.theme);
-  const setTheme = useThemeStore((state) => state.setTheme);
+  const mode = useThemeStore((state) => state.mode);
+  const setMode = useThemeStore((state) => state.setMode);
   const signOut = useSignOut();
-  const isDark = theme === "dark";
+  const isDark = mode === "dark";
 
   const handleSignOut = () => {
     void signOut();
@@ -37,27 +38,25 @@ export function PerfilDrawer({
             key: "perfil",
             label: "Perfil",
             children: (
-              <Space direction="vertical" className="w-full p-4" size="middle">
+              <Space direction="vertical" className={styles.panel} size="middle">
                 <PerfilForm />
                 <Divider />
                 <Space
                   direction="horizontal"
                   align="center"
-                  className="w-full"
-                  size='large'
+                  className={styles.fullWidth}
+                  size="large"
                 >
                   <span>{isDark ? "Tema Claro" : "Tema Oscuro"}</span>
                   <Switch
                     checked={isDark}
-                    onChange={(checked) =>
-                      setTheme(checked ? "dark" : "defaultAlgorithm")
-                    }
+                    onChange={(checked) => setMode(checked ? "dark" : "light")}
                   />
                 </Space>
                 <Button
-                  type='primary'
+                  type="primary"
                   danger
-                  className="w-full text-left"
+                  className={styles.signOut}
                   onClick={handleSignOut}
                 >
                   <LogOut size={16} />

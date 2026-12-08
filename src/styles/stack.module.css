@@ -1,0 +1,11 @@
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.stackTight {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}

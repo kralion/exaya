@@ -1,7 +1,8 @@
 import { useMenuStore } from "@/stores/menu-store";
 import { esAdministrador } from "@/lib/auth/roles";
-import { Avatar, Space, Tag, Typography } from "antd";
+import { Avatar, Space, Tag, Typography, theme } from "antd";
 import { useSession } from "@/hooks/use-session";
+import styles from "./session-info.module.css";
 const { Text } = Typography;
 
 export default function SessionInfo({
@@ -10,6 +11,7 @@ export default function SessionInfo({
   onOpenPerfil?: () => void;
 }) {
   const isCollapsed = useMenuStore((state) => state.isCollapsed);
+  const { token } = theme.useToken();
   // The /_app guard guarantees a session here, so there is no loading state.
   const { data: sessionData } = useSession();
 
@@ -26,22 +28,19 @@ export default function SessionInfo({
 
   return (
     <div
-      className={
-        onOpenPerfil
-          ? "flex w-full cursor-pointer justify-center"
-          : "flex w-full justify-center"
-      }
+      className={onOpenPerfil ? `${styles.row} ${styles.clickable}` : styles.row}
       title={onOpenPerfil ? "Mi perfil" : undefined}
       onClick={onOpenPerfil}
     >
-      <Space wrap size={1} className="my-14 flex flex-col items-center">
+      <Space wrap size={1} className={styles.info}>
         <Avatar
-          className="motion-preset-shrink rounded-full border-4 border-yellow-400 "
+          className={styles.avatar}
+          style={{ borderColor: token.colorPrimary }}
           size={isCollapsed ? 35 : 80}
           src={sessionData?.user.foto}
         />
         {!isCollapsed && (
-          <Space direction="vertical" className="items-center gap-1">
+          <Space direction="vertical" className={styles.name}>
             <Text>
               {capitalizeFirstLetter(sessionData?.user.nombres.split(" ")[0])}{" "}
               {capitalizeFirstLetter(sessionData?.user.apellidos.split(" ")[0])}
@@ -55,7 +54,7 @@ export default function SessionInfo({
                     ? "gold-inverse"
                     : "volcano-inverse"
                 }
-                className="w-16 rounded-md text-center text-xs font-semibold"
+                className={styles.roleTag}
               >
                 {sessionData?.user.rol}
               </Tag>

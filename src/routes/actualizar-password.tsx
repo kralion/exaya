@@ -13,12 +13,13 @@ import {
   Result,
   Spin,
   Typography,
-  message,
 } from "antd";
 import { Lock } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { useSupabaseBrowser } from "@/stores/supabase-store";
+import { useMessageStore } from "@/stores/message-store";
+import styles from "@/styles/auth.module.css";
 
 /**
  * Step 2 of the password recovery: the emailed link lands here with a PKCE code.
@@ -38,6 +39,7 @@ function UpdatePasswordPage() {
   const supabase = useSupabaseBrowser();
   const router = useRouter();
   const navigate = useNavigate();
+  const openMessage = useMessageStore((state) => state.openMessage);
   const [status, setStatus] = useState<LinkStatus>("checking");
   const [loading, setLoading] = useState(false);
 
@@ -80,7 +82,7 @@ function UpdatePasswordPage() {
 
     if (error) {
       setLoading(false);
-      void message.error(error.message);
+      openMessage({ type: "error", content: error.message });
       return;
     }
 
@@ -89,7 +91,10 @@ function UpdatePasswordPage() {
     await supabase.auth.signOut();
     await router.invalidate();
     setLoading(false);
-    void message.success("Contraseña actualizada. Inicia sesión con ella.");
+    openMessage({
+      type: "success",
+      content: "Contraseña actualizada. Inicia sesión con ella.",
+    });
     await navigate({ to: "/login" });
   };
 
@@ -117,8 +122,8 @@ function UpdatePasswordPage() {
           />
         ) : (
           <>
-            <div className="mb-6 text-center">
-              <Typography.Title level={3} className="!mb-1">
+            <div className={styles.header}>
+              <Typography.Title level={3} className={styles.tightTitle}>
                 Nueva contraseña
               </Typography.Title>
               <Typography.Text type="secondary">
@@ -168,7 +173,7 @@ function UpdatePasswordPage() {
                   autoComplete="new-password"
                 />
               </Form.Item>
-              <Form.Item className="!mb-0">
+              <Form.Item className={styles.noMargin}>
                 <Button
                   type="primary"
                   htmlType="submit"

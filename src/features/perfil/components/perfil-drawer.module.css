@@ -1,0 +1,13 @@
+.panel {
+  width: 100%;
+  padding: 16px;
+}
+
+.fullWidth {
+  width: 100%;
+}
+
+.signOut {
+  width: 100%;
+  text-align: left;
+}

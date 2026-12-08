@@ -1,0 +1,84 @@
+.desktopOnly {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .desktopOnly {
+    display: block;
+  }
+}
+
+.dividerNoTop {
+  margin-top: 0;
+}
+
+.topRow {
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.seatGrid {
+  display: flex;
+  width: 300px;
+  flex-wrap: wrap;
+}
+
+.seat {
+  cursor: pointer;
+  transition: all 100ms;
+}
+
+.seat:hover {
+  transform: scale(1.05);
+}
+
+.seat:active {
+  transform: scale(1.25);
+}
+
+.seatGap {
+  margin-right: 44px;
+}
+
+.seatTight {
+  margin-right: 4px;
+}
+
+.seatLabel {
+  font-size: 7px;
+  font-weight: 700;
+}
+
+.sideColumn {
+  gap: 16px;
+  padding-block: 8px;
+}
+
+.legendRow {
+  display: flex;
+  margin-left: 12px;
+  gap: 16px;
+}
+
+.legendItem {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.legendText {
+  font-weight: 400;
+}
+
+.titleLeft {
+  text-align: left;
+}
+
+.end {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.full {
+  width: 100%;
+}

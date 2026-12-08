@@ -11,15 +11,17 @@ import {
   Form,
   Input,
   Row,
-  message,
   Typography,
+  theme,
 } from "antd";
 
 import { useState } from "react";
 
 import { useSupabaseBrowser } from "@/stores/supabase-store";
+import { useMessageStore } from "@/stores/message-store";
 import { refreshAuth } from "@/auth/auth-lifecycle";
 import { useAuth } from "@/hooks/use-auth";
+import styles from "@/styles/auth.module.css";
 
 /** Foto de Pexels (licencia libre). */
 const loginImage =
@@ -33,6 +35,8 @@ function LoginPage() {
   const navigate = useNavigate();
   const supabase = useSupabaseBrowser();
   const { status } = useAuth();
+  const { token } = theme.useToken();
+  const openMessage = useMessageStore((state) => state.openMessage);
   const [loading, setLoading] = useState(false);
 
   const onFinish = async (values: { email: string; password: string }) => {
@@ -44,7 +48,7 @@ function LoginPage() {
 
     if (error) {
       setLoading(false);
-      void message.error(error.message);
+      openMessage({ type: "error", content: error.message });
       return;
     }
 
@@ -58,11 +62,13 @@ function LoginPage() {
       // access; sign it back out instead of bouncing between "/" and "/login".
       await supabase.auth.signOut();
       setLoading(false);
-      void message.error(
-        result.reason === "denied"
-          ? "Tu cuenta no tiene acceso habilitado. Contacta con un administrador."
-          : "No se pudo iniciar sesión. Inténtalo de nuevo."
-      );
+      openMessage({
+        type: "error",
+        content:
+          result.reason === "denied"
+            ? "Tu cuenta no tiene acceso habilitado. Contacta con un administrador."
+            : "No se pudo iniciar sesión. Inténtalo de nuevo.",
+      });
       return;
     }
 
@@ -76,7 +82,7 @@ function LoginPage() {
   return (
     <Row style={{ minHeight: "100vh" }}>
       <Col xs={0} md={12} style={{ display: "flex" }}>
-        <img src={loginImage} alt="" className="h-full w-full object-cover" />
+        <img src={loginImage} alt="" className={styles.heroImage} />
       </Col>
 
       <Col xs={24} md={12} style={{ display: "flex" }}>
@@ -84,73 +90,67 @@ function LoginPage() {
           vertical
           align="center"
           justify="center"
-          className="bg-white dark:bg-black"
-          style={{ flex: 1, padding: 16 }}
+          style={{
+            flex: 1,
+            padding: 16,
+            backgroundColor: token.colorBgContainer,
+          }}
         >
-          <div className="mb-6 text-center">
-              <Typography.Title
-                level={2}
-                className="font-['Black_Ops_One',sans-serif]"
-              >
-                Exaya
-              </Typography.Title>
-              <Typography.Text type="secondary">
-                Ingresa para gestionar tu operación
-              </Typography.Text>
-            </div>
-            <Form
-              layout="vertical"
-              onFinish={onFinish}
-              requiredMark={false}
-              className="w-full max-w-md"
+          <div className={styles.header}>
+            <Typography.Title level={2} className={styles.brandTitle}>
+              Exaya
+            </Typography.Title>
+            <Typography.Text type="secondary">
+              Ingresa para gestionar tu operación
+            </Typography.Text>
+          </div>
+          <Form
+            layout="vertical"
+            onFinish={onFinish}
+            requiredMark={false}
+            className={styles.formWide}
+          >
+            <Form.Item
+              label="Correo"
+              name="email"
+              rules={[
+                { required: true, message: "Ingresa tu correo" },
+                { type: "email", message: "Correo inválido" },
+              ]}
             >
-              <Form.Item
-                label="Correo"
-                name="email"
-                rules={[
-                  { required: true, message: "Ingresa tu correo" },
-                  { type: "email", message: "Correo inválido" },
-                ]}
-              >
-                <Input
-                  placeholder="tu@correo.com"
-                  type="email"
-                  autoComplete="email"
-                />
-              </Form.Item>
-              <Form.Item
-                label="Contraseña"
-                name="password"
-                rules={[{ required: true, message: "Ingresa tu contraseña" }]}
-                extra={
-                  <div className="text-right">
-                    <Link to="/recuperar-password">
-                      ¿Olvidaste tu contraseña?
-                    </Link>
-                  </div>
-                }
-              >
-                <Input.Password
-                  placeholder="Tu contraseña"
-                  autoComplete="current-password"
-                />
-              </Form.Item>
-              <Form.Item >
-                <Button
-                  type="primary"
-                  htmlType="submit"
-                  loading={loading}
-                  block
-                >
-                  Ingresar
-                </Button>
-              </Form.Item>
-            </Form>
-            <Typography.Paragraph className="!mb-0 text-center">
-              ¿No tienes cuenta?{" "}
-              <Link to="/registro">Crear cuenta</Link>
-            </Typography.Paragraph>
-          
+              <Input
+                placeholder="tu@correo.com"
+                type="email"
+                autoComplete="email"
+              />
+            </Form.Item>
+            <Form.Item
+              label="Contraseña"
+              name="password"
+              rules={[{ required: true, message: "Ingresa tu contraseña" }]}
+              extra={
+                <div className={styles.forgotLink}>
+                  <Link to="/recuperar-password">
+                    ¿Olvidaste tu contraseña?
+                  </Link>
+                </div>
+              }
+            >
+              <Input.Password
+                placeholder="Tu contraseña"
+                autoComplete="current-password"
+              />
+            </Form.Item>
+            <Form.Item>
+              <Button type="primary" htmlType="submit" loading={loading} block>
+                Ingresar
+              </Button>
+            </Form.Item>
+          </Form>
+          <Typography.Paragraph className={styles.centeredNoMargin}>
+            ¿No tienes cuenta?{" "}
+            <Link to="/registro">Crear cuenta</Link>
+          </Typography.Paragraph>
         </Flex>
       </Col>
     </Row>

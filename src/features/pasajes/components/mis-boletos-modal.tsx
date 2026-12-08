@@ -5,6 +5,7 @@ import { Modal, Space, Tag, Typography } from "antd";
 import { useSession } from "@/hooks/use-session";
 import { useState } from "react";
 import { MisBoletosVendidosTable } from "./mis-pasajes-table";
+import styles from "./mis-boletos-modal.module.css";
 const { Title, Text } = Typography;
 
 export const MisBoletos = ({ viajeId }: { viajeId: string }) => {
@@ -22,10 +23,10 @@ export const MisBoletos = ({ viajeId }: { viajeId: string }) => {
       <Typography onClick={() => setOpen(true)}>Mis Boletos</Typography>
       <Modal
         title={
-          <Space direction="vertical" className="mb-2 gap-1">
+          <Space direction="vertical" className={styles.titleStack}>
             <Title level={4}>Mis Boletos Vendidos</Title>
-            <Space className="flex items-center gap-2">
-              <Text className=" font-light ">
+            <Space className={styles.titleRow}>
+              <Text className={styles.light}>
                 {viaje?.response?.ruta.ciudadOrigen} -{" "}
                 {viaje?.response?.ruta.ciudadDestino}
               </Text>{" "}

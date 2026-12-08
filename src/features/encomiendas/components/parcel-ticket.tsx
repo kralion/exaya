@@ -2,6 +2,7 @@ import { useEncomienda } from "@/shared/api/encomiendas/queries";
 
 import { Divider, Tag } from "antd";
 import { forwardRef } from "react";
+import styles from "@/styles/ticket.module.css";
 
 const ParcelTicketPrint = forwardRef<HTMLDivElement, { id: string }>(
   function TravelTicketPrint({ id }, ref) {
@@ -17,40 +18,40 @@ const ParcelTicketPrint = forwardRef<HTMLDivElement, { id: string }>(
     const total = data?.response?.precio ?? 0 + pricewithIgv;
 
     return (
-      <div ref={ref} className="text-black">
-        <header className=" flex flex-col items-center  justify-center overflow-hidden rounded-t-lg bg-yellow-400 px-4 pt-2 text-center ">
-          <div className="flex flex-col items-center justify-center gap-3   text-black">
+      <div ref={ref} className={styles.printable}>
+        <header className={styles.parcelHeader}>
+          <div className={styles.center}>
             <img
               alt="Logo"
               src="https://img.icons8.com/?size=50&id=9351&format=png"
             />
-            <div className="flex flex-col items-center justify-center  text-black">
-              <h2 className="text-lg font-bold">Expreso Ayacucho</h2>
+            <div className={styles.center}>
+              <h2 className={styles.parcelTitle}>Expreso Ayacucho</h2>
 
-              <h4 className="text-xs">RUC: 20605475427</h4>
-              <h4 className=" text-center text-xs">
+              <h4 className={styles.xs}>RUC: 20605475427</h4>
+              <h4 className={styles.xs}>
                 Jr. Angaraes Nro. 223 Int 002 Sec. Huancayo Sec 15(Esquina de
                 Ancash y Angaraes) Junín - Huancayo - Huancayo
               </h4>
             </div>
-            <span className="font-mono text-lg font-semibold uppercase">
+            <span className={styles.identifier}>
               Identificador {data?.response?.serie} - 000
               {data?.response?.numero}
             </span>
           </div>
         </header>
-        <Divider className="my-2 dark:bg-black/70" />
-        <div className=" bg-white px-4">
+        <Divider className={styles.divider} />
+        <div className={styles.body}>
           <p>
             <span>Remitente : </span>
-            <span className="font-mono font-bold capitalize">
+            <span className={styles.monoCapitalize}>
               {data?.response?.remitenteNombres}{" "}
               {data?.response?.remitenteApellidos}
             </span>
           </p>
           <p>
             <span>Destinatario : </span>
-            <span className="font-mono font-bold capitalize">
+            <span className={styles.monoCapitalize}>
               {data?.response?.destinatarioNombres}{" "}
               {data?.response?.destinatarioApellidos}
             </span>
@@ -67,52 +68,52 @@ const ParcelTicketPrint = forwardRef<HTMLDivElement, { id: string }>(
           </p>
           <p>
             <span>Descripción : </span>
-            <span className="  ">{data?.response?.descripcion}</span>
+            <span>{data?.response?.descripcion}</span>
           </p>
           {data?.response?.factura && (
             <p>
               <span>Razón Social : </span>
-              <span className="  ">{data?.response?.razonSocial}</span>
+              <span>{data?.response?.razonSocial}</span>
             </p>
           )}
           {data?.response?.factura && (
             <p>
               <span>RUC : </span>
-              <span className="  ">{data?.response?.ruc}</span>
+              <span>{data?.response?.ruc}</span>
             </p>
           )}
           <p>
             <span>Codigo de Rastreo : </span>
-            <span className="font-mono">{data?.response?.codigoRastreo}</span>
+            <span className={styles.mono}>{data?.response?.codigoRastreo}</span>
           </p>
 
-          <Divider className="my-2" />
-          <section className="flex items-center justify-between  text-xs">
-            <div className="flex flex-col gap-0.5">
+          <Divider className={styles.divider} />
+          <section className={styles.row}>
+            <div className={styles.stackLeft}>
               <span>OP.NO Gravada</span>
               <span>IGV</span>
               <span>Importe Total</span>
             </div>
-            <div className="flex flex-col justify-end gap-0.5 text-right">
+            <div className={styles.rowValues}>
               <span>S/. {data?.response?.precio.toFixed(2)}</span>
               <span>S/. {pricewithIgv.toFixed(2)}</span>
-              <span className="font-semibold">S/. {total.toFixed(2)}</span>
+              <span className={styles.semibold}>S/. {total.toFixed(2)}</span>
             </div>
           </section>
-          <Divider className="my-2" />
-          <span className="text-xs">
+          <Divider className={styles.divider} />
+          <span className={styles.xs}>
             Usuario: {data?.response?.usuario?.nombres} | Operacion: Venta
           </span>
-          <Divider className="my-2" />
+          <Divider className={styles.divider} />
 
-          <div className="space-y-4 text-xs">
-            <p className="font-medium  text-gray-500">Términos y Condiciones</p>
+          <div className={styles.termsBlock}>
+            <p className={styles.termsTitle}>Términos y Condiciones</p>
 
-            <p className="text-black">
+            <p>
               Al utilizar este boleto, usted acepta los siguientes términos y
               condiciones:
             </p>
-            <ul className="mt-4 list-disc pl-6 text-black">
+            <ul className={styles.termsList}>
               <li>El boleto no es reembolsable ni transferible.</li>
               <li>
                 El unico ha recoger la encomienda es el destinatario con su DNI
@@ -131,17 +132,17 @@ const ParcelTicketPrint = forwardRef<HTMLDivElement, { id: string }>(
                 días calendario.
               </li>
             </ul>
-            <p className="pt-1">
+            <p className={styles.termsNote}>
               Para rastrear su encomienda, scanee el código QR e ingrese su
               codigo de rastreo
             </p>
           </div>
         </div>
-        <div className="flex justify-center bg-white">
-          <div className="flex h-40 w-40  items-center justify-center rounded-lg bg-white shadow-md">
+        <div className={styles.qrWrap}>
+          <div className={styles.qrBox}>
             <img
               alt="Código QR"
-              className="h-full w-full object-contain"
+              className={styles.qrImage}
               height="150"
               src="https://i.ibb.co/cY401Fy/frame.png"
               style={{
@@ -153,56 +154,54 @@ const ParcelTicketPrint = forwardRef<HTMLDivElement, { id: string }>(
           </div>
         </div>
 
-        <Divider dashed className="page-break" />
-        <footer className="mt-4 flex  flex-col justify-center rounded-lg bg-white  p-4  ">
-          <div className="flex flex-col justify-around rounded-l-lg">
-            <div className="flex items-start justify-between ">
+        <Divider dashed className={`page-break ${styles.divider}`} />
+        <footer className={`${styles.footer} ${styles.footerSpaced}`}>
+          <div className={styles.footerInner}>
+            <div className={styles.footerTop}>
               <div>
-                <p className="font-medium ">Ticket de Seguimiento</p>
-                <h1 className="font-mono text-5xl font-bold">
+                <p className={styles.medium}>Ticket de Seguimiento</p>
+                <h1 className={styles.footerNumberLarge}>
                   {data?.response?.serie} - 000
                   {data?.response?.numero}
                 </h1>
               </div>
-              <Tag className="rounded-full px-2.5 pb-0.5 text-lg font-semibold lowercase">
+              <Tag className={styles.statusTag}>
                 {data?.response?.pagado ? "Pagado" : "Por Pagar"}
               </Tag>
             </div>
-            <Divider className="my-2" />
+            <Divider className={styles.divider} />
             <p>
-              <span className=" ">Remitente : </span>
-              <span className="font-bold capitalize  ">
+              <span>Remitente : </span>
+              <span className={styles.capitalize}>
                 {data?.response?.remitenteNombres}{" "}
                 {data?.response?.remitenteApellidos}
               </span>
               <div></div>
             </p>
             <p>
-              <span className="">Destinatario : </span>
+              <span>Destinatario : </span>
 
-              <span className="font-bold capitalize  ">
+              <span className={styles.capitalize}>
                 {data?.response?.destinatarioNombres}{" "}
                 {data?.response?.destinatarioApellidos}
               </span>
             </p>
             <p>
               <span>Descripción : </span>
-              <span className="font-bold  ">{data?.response?.descripcion}</span>
+              <span className={styles.bold}>{data?.response?.descripcion}</span>
             </p>
             {data?.response?.factura && (
               <p>
                 <span>Razón Social : </span>
-                <span className="  ">{data?.response?.razonSocial}</span>
+                <span>{data?.response?.razonSocial}</span>
               </p>
             )}
           </div>
           <Divider />
           <div>
-            <section className="flex items-center justify-between ">
+            <section className={styles.row}>
               <span>Importe Total</span>
-              <span className="font-mono text-3xl font-bold">
-                S/. {total.toFixed(2)}
-              </span>
+              <span className={styles.footerTotal}>S/. {total.toFixed(2)}</span>
             </section>
           </div>
         </footer>

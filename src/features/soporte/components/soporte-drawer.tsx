@@ -5,12 +5,13 @@ import {
   Form,
   Grid,
   Input,
-  message,
   Space,
   Typography,
 } from "antd";
 import { Headset } from "lucide-react";
 import type React from "react";
+import { useMessageStore } from "@/stores/message-store";
+import styles from "./soporte-drawer.module.css";
 
 const WHATSAPP_PHONE = "+51914019629";
 
@@ -25,6 +26,7 @@ export function SoporteDrawer({
 }) {
   const screens = Grid.useBreakpoint();
   const [form] = Form.useForm();
+  const openMessage = useMessageStore((state) => state.openMessage);
 
   const handleFinish = (values: Record<string, string>) => {
     const text = [
@@ -46,7 +48,11 @@ export function SoporteDrawer({
     window.open(url, "_blank");
     form.resetFields();
     onClose();
-    message.success("Mensaje listo para enviar por WhatsApp", 3);
+    openMessage({
+      type: "success",
+      content: "Mensaje listo para enviar por WhatsApp",
+      duration: 3,
+    });
   };
 
   return (
@@ -66,7 +72,7 @@ export function SoporteDrawer({
         form={form}
         layout="vertical"
         onFinish={handleFinish}
-        className="w-full p-4"
+        className={styles.form}
       >
         <Form.Item
           name="nombre"

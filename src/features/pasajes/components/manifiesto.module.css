@@ -1,0 +1,28 @@
+.titleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.titleStack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.bold {
+  font-weight: 700;
+}
+
+.sectionGap {
+  gap: 32px;
+}
+
+.fullStack {
+  width: 100%;
+  gap: 8px;
+}
+
+.sectionTitle {
+  margin-top: 28px;
+}

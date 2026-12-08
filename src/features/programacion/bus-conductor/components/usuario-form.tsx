@@ -23,12 +23,14 @@ import {
   Switch,
   Typography,
   Upload,
+  theme,
 } from "antd";
 import type { CascaderProps } from "antd/lib/cascader";
 import type { UploadProps } from "antd";
 import { useEffect, useState } from "react";
 import { uploadFileToCloudinary } from "@/utils/cloudinary";
 import { Phone, FileText } from "lucide-react";
+import styles from "./bus-conductor.module.css";
 import type { z } from "zod";
 
 // eslint-disable-next-line @typescript-eslint/consistent-type-imports
@@ -85,6 +87,7 @@ export function UsuarioForm({
   const [source, setSource] = useState<string>();
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const [form] = Form.useForm();
+  const { token } = theme.useToken();
   const { data: reniecResponse, error: errorValidacionDNI } = useValidarDni(
     (form.getFieldValue("usuarioDni") as string) ?? "",
     { enabled: usuarioDni?.length === 8 }
@@ -264,7 +267,7 @@ export function UsuarioForm({
     <Modal
       centered
       title={
-        <Space direction="vertical" size={0} className="mb-7">
+        <Space direction="vertical" size={0} className={styles.titleSpace}>
           <Title level={3}>
             {usuarioIdToEdit ? "Editar Usuario" : "Agregar Usuario"}
           </Title>
@@ -285,7 +288,7 @@ export function UsuarioForm({
         name="register"
         onFinish={onFinish}
         scrollToFirstError
-        className="grid grid-flow-row grid-cols-2 gap-x-3.5 "
+        className={styles.grid}
       >
         <Form.Item
           name="usuarioDni"
@@ -454,13 +457,14 @@ export function UsuarioForm({
                 height={100}
                 src={source}
                 alt="Imagen"
-                className="border-rounded mt-2 rounded-lg border border-dashed"
+                className={styles.photo}
+                style={{ borderColor: token.colorBorder }}
               />
             ) : null}
           </div>
         </Form.Item>
 
-        <Space className="col-span-2 mt-10 flex  justify-end">
+        <Space className={styles.gridFull}>
           {usuarioIdToEdit && (
             <Button danger onClick={() => handleDisableUser(usuarioIdToEdit)}>
               Deshabilitar
