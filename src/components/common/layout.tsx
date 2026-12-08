@@ -1,6 +1,6 @@
 import React from "react";
 import AppHeader from "@/components/common/appheader";
-import { MenuFoldOutlined, MenuUnfoldOutlined } from "@ant-design/icons";
+import { CloseOutlined, MenuFoldOutlined, MenuOutlined, MenuUnfoldOutlined } from "@ant-design/icons";
 import type { MenuProps } from "antd";
 import { Button, Layout, Menu, FloatButton } from "antd";
 import { useMenuStore } from "@/stores/menu-store";
@@ -11,6 +11,7 @@ import { useEffect, useState } from "react";
 import { AsistenteFab, AsistenteSheet } from "@/features/asistente";
 import { PerfilDrawer } from "@/features/perfil";
 import { SoporteFab, SoporteDrawer } from "@/features/soporte";
+import { ThemeToggleFab } from "@/components/common/theme-toggle-fab";
 import styles from "./layout.module.css";
 
 import {
@@ -77,6 +78,7 @@ export default function AppLayout({ children }: LayoutProps) {
   const [perfilOpen, setPerfilOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const [soporteOpen, setSoporteOpen] = useState(false);
+  const [floatOpen, setFloatOpen] = useState(false);
 
   useEffect(() => {
     if (pathname.startsWith("/viaje/")) {
@@ -97,7 +99,7 @@ export default function AppLayout({ children }: LayoutProps) {
       : "";
 
   return (
-    <Layout hasSider>
+    <Layout hasSider style={{ height: "100vh" }}>
       <Sider
         className="app-sider-overlay"
         breakpoint="lg"
@@ -131,7 +133,7 @@ export default function AppLayout({ children }: LayoutProps) {
           }}
         />
       </Sider>
-      <Layout>
+      <Layout style={{ height: "100%" }}>
         <Header style={{ padding: 0 }}>
           <div className={styles.headerRow}>
             <div className={styles.headerTitle}>
@@ -147,13 +149,22 @@ export default function AppLayout({ children }: LayoutProps) {
         <Content style={{ margin: "24px 16px 0", overflow: "initial" }}>
           {children}
         </Content>
-        <FloatButton.Group shape="circle">
-          <FloatButton.BackTop
-            visibilityHeight={0}
-            icon={<ArrowUp size={20} />}
-          />
+        <FloatButton.Group
+          open={floatOpen}
+          trigger="click"
+          shape="circle"
+          icon={floatOpen ? <CloseOutlined /> : <MenuOutlined />}
+          onOpenChange={setFloatOpen}
+        >
           <AsistenteFab onClick={() => setAsistenteOpen(true)} />
+          <ThemeToggleFab />
           <SoporteFab onClick={() => setSoporteOpen(true)} />
+          <FloatButton
+            type="primary"
+            icon={<ArrowUp size={20} />}
+            tooltip="Subir"
+            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+          />
         </FloatButton.Group>
         <AsistenteSheet
           open={asistenteOpen}

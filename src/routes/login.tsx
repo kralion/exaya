@@ -15,7 +15,7 @@ import {
   theme,
 } from "antd";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 import { useSupabaseBrowser } from "@/stores/supabase-store";
 import { useMessageStore } from "@/stores/message-store";
@@ -26,6 +26,14 @@ import styles from "@/styles/auth.module.css";
 /** Foto de Pexels (licencia libre). */
 const loginImage =
   "https://images.pexels.com/photos/1426516/pexels-photo-1426516.jpeg?auto=compress&cs=tinysrgb&w=1200";
+
+const slogans = [
+  "Gestiona tus rutas, asigna conductores y controla a tus pasajeros en tiempo real.",
+  "Optimiza cada viaje: programa rutas, conductores y pasajeros desde un solo lugar.",
+  "Lleva el control total de tu flota de transporte y sus pasajeros.",
+  "Coordina conductores y rutas eficientemente para un servicio de calidad.",
+  "Administra tu empresa de transporte de pasajeros con precisión y facilidad.",
+];
 
 export const Route = createFileRoute("/login")({
   component: LoginPage,
@@ -38,6 +46,17 @@ function LoginPage() {
   const { token } = theme.useToken();
   const openMessage = useMessageStore((state) => state.openMessage);
   const [loading, setLoading] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const check = () => setIsMobile(window.innerWidth < 768);
+    check();
+    window.addEventListener("resize", check);
+    return () => window.removeEventListener("resize", check);
+  }, []);
+
+  const randomSlogan =
+    slogans[Math.floor(Math.random() * slogans.length)];
 
   const onFinish = async (values: { email: string; password: string }) => {
     setLoading(true);
@@ -80,10 +99,12 @@ function LoginPage() {
   }
 
   return (
-    <Row style={{ minHeight: "100vh" }}>
-      <Col xs={0} md={12} style={{ display: "flex" }}>
-        <img src={loginImage} alt="" className={styles.heroImage} />
-      </Col>
+    <Row style={{ minHeight: "100vh" }} gutter={[0, 0]}>
+      {!isMobile && (
+        <Col xs={0} md={12} style={{ display: "flex" }}>
+          <img src={loginImage} alt="" className={styles.heroImage} />
+        </Col>
+      )}
 
       <Col xs={24} md={12} style={{ display: "flex" }}>
         <Flex
@@ -97,11 +118,18 @@ function LoginPage() {
           }}
         >
           <div className={styles.header}>
+            <img
+              src="https://cdn-icons-png.flaticon.com/128/10351/10351661.png"
+              width={80}
+              height={80}
+              alt="logo"
+              className={styles.logo}
+            />
             <Typography.Title level={2} className={styles.brandTitle}>
               Exaya
             </Typography.Title>
-            <Typography.Text type="secondary">
-              Ingresa para gestionar tu operación
+            <Typography.Text type="secondary" className={styles.slogan}>
+              "{randomSlogan}"
             </Typography.Text>
           </div>
           <Form
