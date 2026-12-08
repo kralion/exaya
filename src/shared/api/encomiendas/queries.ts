@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { qk } from "@/lib/supabase/keys";
 import { apiOk } from "@/lib/supabase/shapes";
+import { apiGet, type ApiOk } from "@/shared/api/http";
 
 import {
   fetchEncomiendaById,
@@ -25,6 +26,22 @@ import {
   updatedEstadoEncomienda,
 } from "./services";
 import type { EncomiendaInput, EncomiendaPage } from "./types";
+import type { EncomiendaRastreo } from "./types";
+
+/**
+ * Rastreo público sin sesión: reemplaza
+ * `encomiendas.getEncomiendaByTrackingCode`.
+ */
+export function useRastreoEncomienda(codigo: string) {
+  return useQuery({
+    queryKey: qk.encomiendas.rastreo(codigo),
+    queryFn: () =>
+      apiGet<ApiOk<EncomiendaRastreo | null>>(
+        `/encomiendas/rastreo/${encodeURIComponent(codigo)}`
+      ),
+    enabled: Boolean(codigo),
+  });
+}
 
 export function useEncomiendas(params: EncomiendaPage) {
   return useQuery({

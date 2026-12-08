@@ -4,7 +4,6 @@ import { useViajeCompleto } from "@/shared/api/viajes/queries";
 import { useMessageStore } from "@/stores/message-store";
 // eslint-disable-next-line @typescript-eslint/consistent-type-imports
 import { viajeSchema } from "@/schemas";
-import { api } from "@/utils/api";
 import { useRutas } from "@/shared/api/rutas/queries";
 import {
   useBuses,

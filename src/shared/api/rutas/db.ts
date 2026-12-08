@@ -10,7 +10,7 @@ import type { Ruta } from "./types";
  * `authenticated` y la policy decide el resto. No `service_role` aquí.
  */
 const COLUMNS =
-  "id,ciudadOrigen,ciudadDestino,terminalOrigen,terminalDestino,duracionEstimada";
+  "id,tenantId,ciudadOrigen,ciudadDestino,terminalOrigen,terminalDestino,duracionEstimada";
 
 export async function fetchRutas(): Promise<Ruta[]> {
   const { data, error } = await getSupabase()

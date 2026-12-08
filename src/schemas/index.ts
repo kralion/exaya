@@ -102,7 +102,22 @@ export const createUsuarioSchema = usuarioSchema.extend({
 
 // Sign up Schema (invite-only self-registration)
 export const signUpSchema = z.object({
-  inviteCode: z.string().trim().min(1, "Ingresa el código de invitación"),
+  // Datos de la empresa (tenant). El slug es la identidad pública: en minúsculas, sin
+  // acentos y sin espacios. La misma regla que el CHECK de la tabla.
+  empresaNombre: z.string().trim().min(1, "Ingresa el nombre de tu empresa"),
+  empresaSlug: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .regex(
+      /^[a-z0-9][a-z0-9-]{1,30}[a-z0-9]$/,
+      "Solo minúsculas, números y guiones (3 a 32)"
+    ),
+  // Primera sede de la empresa. Sus series son obligatorias y no cambian después.
+  sedeAgencia: z.string().trim().min(1, "Ingresa el nombre de la sede"),
+  sedeUbicacion: z.string().trim().min(1, "Ingresa la ubicación de la sede"),
+  serieBoleto: z.enum(["B001", "B002", "B003", "B004"]),
+  serieFactura: z.enum(["F001", "F002", "F003", "F004"]),
   email: z.string().trim().email("Correo inválido").max(255),
   password: z
     .string()
@@ -112,7 +127,6 @@ export const signUpSchema = z.object({
   apellidos: z.string().trim().min(1, "Ingresa tus apellidos"),
   usuarioDni: z.string().regex(/^\d{8}$/, "El DNI debe tener 8 dígitos"),
   telefono: z.string().regex(/^\d{9}$/, "El teléfono debe tener 9 dígitos"),
-  sedeId: z.string().min(1, "Selecciona una sede"),
 });
 
 // Perfil Schema (self-service profile update)

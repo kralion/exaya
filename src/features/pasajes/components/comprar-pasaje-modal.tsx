@@ -1,5 +1,10 @@
 import { asAppError } from "@/lib/supabase/errors";
-import { api } from "@/utils/api";
+import { useViajePublico } from "@/shared/api/viajes/queries";
+import {
+  useAsientosOcupados,
+  useCrearBoletoPublico,
+} from "@/shared/api/boletos/queries";
+import { useValidarDni } from "@/shared/api/clientes/queries";
 import {
   Button,
   Divider,
@@ -31,45 +36,23 @@ export const ComprarPasajeModal = ({ viajeId }: { viajeId: string }) => {
   const openMessage = useMessageStore((state) => state.openMessage);
   const [form] = Form.useForm();
   const [selectedSeat, setSelectedSeat] = useState(1);
-  const { data: viaje } = api.shared.getViajeById.useQuery(
-    {
-      id: viajeId,
-    },
-    { enabled: open }
-  );
+  const { data: viaje } = useViajePublico(viajeId, { enabled: open });
 
   const { data: boletosVendidos, refetch: refetchBoletosVendidos } =
-    api.boletos.getBoletosByStatusAndViajeId.useQuery(
-      {
-        status: "PAGADO",
-        viajeId,
-      },
-      { enabled: open }
-    );
+    useAsientosOcupados(viajeId, "PAGADO", { enabled: open });
 
   const { data: boletosReservados, refetch: refetchBoletosReservados } =
-    api.boletos.getBoletosByStatusAndViajeId.useQuery(
-      {
-        status: "RESERVADO",
-        viajeId,
-      },
-      { enabled: open }
-    );
+    useAsientosOcupados(viajeId, "RESERVADO", { enabled: open });
   const { mutateAsync: createBoletoMutation, isLoading } =
-    api.boletos.createBoleto.useMutation();
+    useCrearBoletoPublico();
   const selectedBoleto = viaje?.response?.boletos.find(
     (boleto) => boleto.asiento === selectedSeat
   );
 
-  const { data: reniecResponse, error: errorValidacionDNI } =
-    api.clientes.validateDni.useQuery(
-      {
-        dni: pasajeroDNI,
-      },
-      {
-        enabled: pasajeroDNI?.length === 8,
-      }
-    );
+  const { data: reniecResponse, error: errorValidacionDNI } = useValidarDni(
+    pasajeroDNI ?? "",
+    { enabled: pasajeroDNI?.length === 8 }
+  );
   const seats = Array.from(
     { length: viaje?.response?.bus.asientos || 40 },
     (_, i) => i + 1
@@ -110,7 +93,7 @@ export const ComprarPasajeModal = ({ viajeId }: { viajeId: string }) => {
           pasajeroDni: values.pasajeroDni.toString(),
           asiento: selectedSeat,
           viajeId,
-          pasajeroNombres: reniecResponse?.data?.nombres,
+          pasajeroNombres: reniecResponse?.data?.nombres ?? "",
           pasajeroApellidos: apellidosCliente,
         },
         {

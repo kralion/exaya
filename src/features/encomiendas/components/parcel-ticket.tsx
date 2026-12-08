@@ -1,6 +1,5 @@
 import { useEncomienda } from "@/shared/api/encomiendas/queries";
 
-import { api } from "@/utils/api";
 import { Divider, Tag } from "antd";
 import { forwardRef } from "react";
 

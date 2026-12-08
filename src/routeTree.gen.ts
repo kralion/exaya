@@ -9,44 +9,27 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as RegistroRouteImport } from './routes/registro'
-import { Route as RecuperarPasswordRouteImport } from './routes/recuperar-password'
-import { Route as LoginRouteImport } from './routes/login'
-import { Route as ContactoRouteImport } from './routes/contacto'
-import { Route as ActualizarPasswordRouteImport } from './routes/actualizar-password'
 import { Route as AppRouteImport } from './routes/_app'
-import { Route as BoletosIndexRouteImport } from './routes/boletos/index'
+import { Route as ActualizarPasswordRouteImport } from './routes/actualizar-password'
+import { Route as ContactoRouteImport } from './routes/contacto'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as RecuperarPasswordRouteImport } from './routes/recuperar-password'
+import { Route as RegistroRouteImport } from './routes/registro'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
-import { Route as EncomiendasRastreoRouteImport } from './routes/encomiendas/rastreo'
-import { Route as AppPasajesRouteImport } from './routes/_app/pasajes'
-import { Route as AppEncomiendasRouteImport } from './routes/_app/encomiendas'
-import { Route as AppContableRouteImport } from './routes/_app/contable'
 import { Route as AppAdministracionRouteImport } from './routes/_app/administracion'
-import { Route as BoletosViajeViajeIdRouteImport } from './routes/boletos/viaje/$viajeId'
-import { Route as ApiTrpcSplatRouteImport } from './routes/api/trpc.$'
-import { Route as AppViajeViajeIdRouteImport } from './routes/_app/viaje/$viajeId'
-import { Route as AppProgramacionViajesRouteImport } from './routes/_app/programacion/viajes'
-import { Route as AppProgramacionComprobantesRouteImport } from './routes/_app/programacion/comprobantes'
+import { Route as AppContableRouteImport } from './routes/_app/contable'
+import { Route as AppEncomiendasRouteImport } from './routes/_app/encomiendas'
+import { Route as AppPasajesRouteImport } from './routes/_app/pasajes'
+import { Route as BoletosIndexRouteImport } from './routes/boletos/index'
+import { Route as EncomiendasRastreoRouteImport } from './routes/encomiendas/rastreo'
 import { Route as AppProgramacionBusConductorRouteImport } from './routes/_app/programacion/bus-conductor'
+import { Route as AppProgramacionComprobantesRouteImport } from './routes/_app/programacion/comprobantes'
+import { Route as AppProgramacionViajesRouteImport } from './routes/_app/programacion/viajes'
+import { Route as AppViajeViajeIdRouteImport } from './routes/_app/viaje/$viajeId'
+import { Route as BoletosViajeViajeIdRouteImport } from './routes/boletos/viaje/$viajeId'
 
-const RegistroRoute = RegistroRouteImport.update({
-  id: '/registro',
-  path: '/registro',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const RecuperarPasswordRoute = RecuperarPasswordRouteImport.update({
-  id: '/recuperar-password',
-  path: '/recuperar-password',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LoginRoute = LoginRouteImport.update({
-  id: '/login',
-  path: '/login',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ContactoRoute = ContactoRouteImport.update({
-  id: '/contacto',
-  path: '/contacto',
+const AppRoute = AppRouteImport.update({
+  id: '/_app',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ActualizarPasswordRoute = ActualizarPasswordRouteImport.update({
@@ -54,13 +37,24 @@ const ActualizarPasswordRoute = ActualizarPasswordRouteImport.update({
   path: '/actualizar-password',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AppRoute = AppRouteImport.update({
-  id: '/_app',
+const ContactoRoute = ContactoRouteImport.update({
+  id: '/contacto',
+  path: '/contacto',
   getParentRoute: () => rootRouteImport,
 } as any)
-const BoletosIndexRoute = BoletosIndexRouteImport.update({
-  id: '/boletos/',
-  path: '/boletos/',
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RecuperarPasswordRoute = RecuperarPasswordRouteImport.update({
+  id: '/recuperar-password',
+  path: '/recuperar-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RegistroRoute = RegistroRouteImport.update({
+  id: '/registro',
+  path: '/registro',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppIndexRoute = AppIndexRouteImport.update({
@@ -68,19 +62,9 @@ const AppIndexRoute = AppIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AppRoute,
 } as any)
-const EncomiendasRastreoRoute = EncomiendasRastreoRouteImport.update({
-  id: '/encomiendas/rastreo',
-  path: '/encomiendas/rastreo',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AppPasajesRoute = AppPasajesRouteImport.update({
-  id: '/pasajes',
-  path: '/pasajes',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppEncomiendasRoute = AppEncomiendasRouteImport.update({
-  id: '/encomiendas',
-  path: '/encomiendas',
+const AppAdministracionRoute = AppAdministracionRouteImport.update({
+  id: '/administracion',
+  path: '/administracion',
   getParentRoute: () => AppRoute,
 } as any)
 const AppContableRoute = AppContableRouteImport.update({
@@ -88,9 +72,46 @@ const AppContableRoute = AppContableRouteImport.update({
   path: '/contable',
   getParentRoute: () => AppRoute,
 } as any)
-const AppAdministracionRoute = AppAdministracionRouteImport.update({
-  id: '/administracion',
-  path: '/administracion',
+const AppEncomiendasRoute = AppEncomiendasRouteImport.update({
+  id: '/encomiendas',
+  path: '/encomiendas',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPasajesRoute = AppPasajesRouteImport.update({
+  id: '/pasajes',
+  path: '/pasajes',
+  getParentRoute: () => AppRoute,
+} as any)
+const BoletosIndexRoute = BoletosIndexRouteImport.update({
+  id: '/boletos/',
+  path: '/boletos/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EncomiendasRastreoRoute = EncomiendasRastreoRouteImport.update({
+  id: '/encomiendas/rastreo',
+  path: '/encomiendas/rastreo',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppProgramacionBusConductorRoute =
+  AppProgramacionBusConductorRouteImport.update({
+    id: '/programacion/bus-conductor',
+    path: '/programacion/bus-conductor',
+    getParentRoute: () => AppRoute,
+  } as any)
+const AppProgramacionComprobantesRoute =
+  AppProgramacionComprobantesRouteImport.update({
+    id: '/programacion/comprobantes',
+    path: '/programacion/comprobantes',
+    getParentRoute: () => AppRoute,
+  } as any)
+const AppProgramacionViajesRoute = AppProgramacionViajesRouteImport.update({
+  id: '/programacion/viajes',
+  path: '/programacion/viajes',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppViajeViajeIdRoute = AppViajeViajeIdRouteImport.update({
+  id: '/viaje/$viajeId',
+  path: '/viaje/$viajeId',
   getParentRoute: () => AppRoute,
 } as any)
 const BoletosViajeViajeIdRoute = BoletosViajeViajeIdRouteImport.update({
@@ -98,33 +119,6 @@ const BoletosViajeViajeIdRoute = BoletosViajeViajeIdRouteImport.update({
   path: '/boletos/viaje/$viajeId',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiTrpcSplatRoute = ApiTrpcSplatRouteImport.update({
-  id: '/api/trpc/$',
-  path: '/api/trpc/$',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AppViajeViajeIdRoute = AppViajeViajeIdRouteImport.update({
-  id: '/viaje/$viajeId',
-  path: '/viaje/$viajeId',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppProgramacionViajesRoute = AppProgramacionViajesRouteImport.update({
-  id: '/programacion/viajes',
-  path: '/programacion/viajes',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppProgramacionComprobantesRoute =
-  AppProgramacionComprobantesRouteImport.update({
-    id: '/programacion/comprobantes',
-    path: '/programacion/comprobantes',
-    getParentRoute: () => AppRoute,
-  } as any)
-const AppProgramacionBusConductorRoute =
-  AppProgramacionBusConductorRouteImport.update({
-    id: '/programacion/bus-conductor',
-    path: '/programacion/bus-conductor',
-    getParentRoute: () => AppRoute,
-  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
@@ -143,7 +137,6 @@ export interface FileRoutesByFullPath {
   '/programacion/comprobantes': typeof AppProgramacionComprobantesRoute
   '/programacion/viajes': typeof AppProgramacionViajesRoute
   '/viaje/$viajeId': typeof AppViajeViajeIdRoute
-  '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/boletos/viaje/$viajeId': typeof BoletosViajeViajeIdRoute
 }
 export interface FileRoutesByTo {
@@ -163,7 +156,6 @@ export interface FileRoutesByTo {
   '/programacion/comprobantes': typeof AppProgramacionComprobantesRoute
   '/programacion/viajes': typeof AppProgramacionViajesRoute
   '/viaje/$viajeId': typeof AppViajeViajeIdRoute
-  '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/boletos/viaje/$viajeId': typeof BoletosViajeViajeIdRoute
 }
 export interface FileRoutesById {
@@ -185,7 +177,6 @@ export interface FileRoutesById {
   '/_app/programacion/comprobantes': typeof AppProgramacionComprobantesRoute
   '/_app/programacion/viajes': typeof AppProgramacionViajesRoute
   '/_app/viaje/$viajeId': typeof AppViajeViajeIdRoute
-  '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/boletos/viaje/$viajeId': typeof BoletosViajeViajeIdRoute
 }
 export interface FileRouteTypes {
@@ -207,7 +198,6 @@ export interface FileRouteTypes {
     | '/programacion/comprobantes'
     | '/programacion/viajes'
     | '/viaje/$viajeId'
-    | '/api/trpc/$'
     | '/boletos/viaje/$viajeId'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -227,7 +217,6 @@ export interface FileRouteTypes {
     | '/programacion/comprobantes'
     | '/programacion/viajes'
     | '/viaje/$viajeId'
-    | '/api/trpc/$'
     | '/boletos/viaje/$viajeId'
   id:
     | '__root__'
@@ -248,7 +237,6 @@ export interface FileRouteTypes {
     | '/_app/programacion/comprobantes'
     | '/_app/programacion/viajes'
     | '/_app/viaje/$viajeId'
-    | '/api/trpc/$'
     | '/boletos/viaje/$viajeId'
   fileRoutesById: FileRoutesById
 }
@@ -261,38 +249,16 @@ export interface RootRouteChildren {
   RegistroRoute: typeof RegistroRoute
   EncomiendasRastreoRoute: typeof EncomiendasRastreoRoute
   BoletosIndexRoute: typeof BoletosIndexRoute
-  ApiTrpcSplatRoute: typeof ApiTrpcSplatRoute
   BoletosViajeViajeIdRoute: typeof BoletosViajeViajeIdRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/registro': {
-      id: '/registro'
-      path: '/registro'
-      fullPath: '/registro'
-      preLoaderRoute: typeof RegistroRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/recuperar-password': {
-      id: '/recuperar-password'
-      path: '/recuperar-password'
-      fullPath: '/recuperar-password'
-      preLoaderRoute: typeof RecuperarPasswordRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/login': {
-      id: '/login'
-      path: '/login'
-      fullPath: '/login'
-      preLoaderRoute: typeof LoginRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/contacto': {
-      id: '/contacto'
-      path: '/contacto'
-      fullPath: '/contacto'
-      preLoaderRoute: typeof ContactoRouteImport
+    '/_app': {
+      id: '/_app'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AppRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/actualizar-password': {
@@ -302,18 +268,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ActualizarPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_app': {
-      id: '/_app'
-      path: ''
-      fullPath: '/'
-      preLoaderRoute: typeof AppRouteImport
+    '/contacto': {
+      id: '/contacto'
+      path: '/contacto'
+      fullPath: '/contacto'
+      preLoaderRoute: typeof ContactoRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/boletos/': {
-      id: '/boletos/'
-      path: '/boletos'
-      fullPath: '/boletos/'
-      preLoaderRoute: typeof BoletosIndexRouteImport
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/recuperar-password': {
+      id: '/recuperar-password'
+      path: '/recuperar-password'
+      fullPath: '/recuperar-password'
+      preLoaderRoute: typeof RecuperarPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/registro': {
+      id: '/registro'
+      path: '/registro'
+      fullPath: '/registro'
+      preLoaderRoute: typeof RegistroRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_app/': {
@@ -323,25 +303,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppIndexRouteImport
       parentRoute: typeof AppRoute
     }
-    '/encomiendas/rastreo': {
-      id: '/encomiendas/rastreo'
-      path: '/encomiendas/rastreo'
-      fullPath: '/encomiendas/rastreo'
-      preLoaderRoute: typeof EncomiendasRastreoRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_app/pasajes': {
-      id: '/_app/pasajes'
-      path: '/pasajes'
-      fullPath: '/pasajes'
-      preLoaderRoute: typeof AppPasajesRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/encomiendas': {
-      id: '/_app/encomiendas'
-      path: '/encomiendas'
-      fullPath: '/encomiendas'
-      preLoaderRoute: typeof AppEncomiendasRouteImport
+    '/_app/administracion': {
+      id: '/_app/administracion'
+      path: '/administracion'
+      fullPath: '/administracion'
+      preLoaderRoute: typeof AppAdministracionRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/contable': {
@@ -351,39 +317,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppContableRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/administracion': {
-      id: '/_app/administracion'
-      path: '/administracion'
-      fullPath: '/administracion'
-      preLoaderRoute: typeof AppAdministracionRouteImport
+    '/_app/encomiendas': {
+      id: '/_app/encomiendas'
+      path: '/encomiendas'
+      fullPath: '/encomiendas'
+      preLoaderRoute: typeof AppEncomiendasRouteImport
       parentRoute: typeof AppRoute
     }
-    '/boletos/viaje/$viajeId': {
-      id: '/boletos/viaje/$viajeId'
-      path: '/boletos/viaje/$viajeId'
-      fullPath: '/boletos/viaje/$viajeId'
-      preLoaderRoute: typeof BoletosViajeViajeIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/trpc/$': {
-      id: '/api/trpc/$'
-      path: '/api/trpc/$'
-      fullPath: '/api/trpc/$'
-      preLoaderRoute: typeof ApiTrpcSplatRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_app/viaje/$viajeId': {
-      id: '/_app/viaje/$viajeId'
-      path: '/viaje/$viajeId'
-      fullPath: '/viaje/$viajeId'
-      preLoaderRoute: typeof AppViajeViajeIdRouteImport
+    '/_app/pasajes': {
+      id: '/_app/pasajes'
+      path: '/pasajes'
+      fullPath: '/pasajes'
+      preLoaderRoute: typeof AppPasajesRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/programacion/viajes': {
-      id: '/_app/programacion/viajes'
-      path: '/programacion/viajes'
-      fullPath: '/programacion/viajes'
-      preLoaderRoute: typeof AppProgramacionViajesRouteImport
+    '/boletos/': {
+      id: '/boletos/'
+      path: '/boletos'
+      fullPath: '/boletos/'
+      preLoaderRoute: typeof BoletosIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/encomiendas/rastreo': {
+      id: '/encomiendas/rastreo'
+      path: '/encomiendas/rastreo'
+      fullPath: '/encomiendas/rastreo'
+      preLoaderRoute: typeof EncomiendasRastreoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_app/programacion/bus-conductor': {
+      id: '/_app/programacion/bus-conductor'
+      path: '/programacion/bus-conductor'
+      fullPath: '/programacion/bus-conductor'
+      preLoaderRoute: typeof AppProgramacionBusConductorRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/programacion/comprobantes': {
@@ -393,12 +359,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppProgramacionComprobantesRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/programacion/bus-conductor': {
-      id: '/_app/programacion/bus-conductor'
-      path: '/programacion/bus-conductor'
-      fullPath: '/programacion/bus-conductor'
-      preLoaderRoute: typeof AppProgramacionBusConductorRouteImport
+    '/_app/programacion/viajes': {
+      id: '/_app/programacion/viajes'
+      path: '/programacion/viajes'
+      fullPath: '/programacion/viajes'
+      preLoaderRoute: typeof AppProgramacionViajesRouteImport
       parentRoute: typeof AppRoute
+    }
+    '/_app/viaje/$viajeId': {
+      id: '/_app/viaje/$viajeId'
+      path: '/viaje/$viajeId'
+      fullPath: '/viaje/$viajeId'
+      preLoaderRoute: typeof AppViajeViajeIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/boletos/viaje/$viajeId': {
+      id: '/boletos/viaje/$viajeId'
+      path: '/boletos/viaje/$viajeId'
+      fullPath: '/boletos/viaje/$viajeId'
+      preLoaderRoute: typeof BoletosViajeViajeIdRouteImport
+      parentRoute: typeof rootRouteImport
     }
   }
 }
@@ -438,18 +418,8 @@ const rootRouteChildren: RootRouteChildren = {
   RegistroRoute: RegistroRoute,
   EncomiendasRastreoRoute: EncomiendasRastreoRoute,
   BoletosIndexRoute: BoletosIndexRoute,
-  ApiTrpcSplatRoute: ApiTrpcSplatRoute,
   BoletosViajeViajeIdRoute: BoletosViajeViajeIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { createStart } from '@tanstack/react-start'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-  }
-}

@@ -1,8 +1,7 @@
 import { asAppError } from "@/lib/supabase/errors";
-import { useUsuarios } from "@/shared/api/usuarios/queries";
+import { useDeleteUsuario, useUsuarios } from "@/shared/api/usuarios/queries";
 
 import { useMessageStore } from "@/stores/message-store";
-import { api } from "@/utils/api";
 import { Trash2, PlusCircle, Edit } from "lucide-react";
 
 import { Alert, Avatar, Button, Space, Tag, Typography } from "antd";
@@ -39,7 +38,7 @@ export default function UsuariosTable({
     pageSize,
     search: search || undefined,
   });
-  const usuarioDeleteMutation = api.usuarios.deleteUser.useMutation();
+  const usuarioDeleteMutation = useDeleteUsuario();
   const openMessage = useMessageStore((state) => state.openMessage);
   function capitalizeFirstLetter(string: string | undefined) {
     if (string === undefined) {

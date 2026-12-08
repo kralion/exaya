@@ -10,7 +10,6 @@ import {
   Legend,
   ResponsiveContainer,
 } from "recharts";
-import { api } from "@/utils/api";
 
 export default function ControlPaneGraph() {
   const { data: boletos } =

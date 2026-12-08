@@ -1,4 +1,5 @@
 import { useMenuStore } from "@/stores/menu-store";
+import { esAdministrador } from "@/lib/auth/roles";
 import { Avatar, Space, Tag, Typography } from "antd";
 import { useSession } from "@/hooks/use-session";
 const { Text } = Typography;
@@ -48,7 +49,7 @@ export default function SessionInfo({
             {sessionData?.user && (
               <Tag
                 color={
-                  sessionData?.user.rol === "ADMIN"
+                  esAdministrador(sessionData?.user.rol)
                     ? "cyan-inverse"
                     : sessionData?.user.rol === "USER"
                     ? "gold-inverse"

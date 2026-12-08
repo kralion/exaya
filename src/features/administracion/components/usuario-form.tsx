@@ -2,10 +2,17 @@ import { asAppError } from "@/lib/supabase/errors";
 import { useQueryClient } from "@tanstack/react-query";
 import { qk } from "@/lib/supabase/keys";
 import { useUsuario } from "@/shared/api/usuarios/queries";
+import {
+  useCreateUsuario,
+  useDisableUsuario,
+  useUpdateUsuario,
+  type UsuarioMutationResult,
+} from "@/shared/api/usuarios/queries";
+import { useValidarDni } from "@/shared/api/clientes/queries";
 
 import { useMessageStore } from "@/stores/message-store";
-import { api, type RouterOutputs } from "@/utils/api";
 import { useSedes } from "@/shared/api/sedes/queries";
+import type { Sede } from "@/shared/api/sedes/types";
 import {
   Button,
   Form,
@@ -55,7 +62,7 @@ const rolesSistema: CascaderProps["options"] = [
   },
 ];
 
-type SedeRow = RouterOutputs["sedes"]["getAllSedes"][number];
+type SedeRow = Sede;
 
 const formItemLayout = {
   labelCol: {
@@ -78,20 +85,15 @@ export function UsuarioForm({
   const [source, setSource] = useState<string>();
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const [form] = Form.useForm();
-  const { data: reniecResponse, error: errorValidacionDNI } =
-    api.clientes.validateDni.useQuery(
-      {
-        dni: form.getFieldValue("usuarioDni") as string,
-      },
-      {
-        enabled: usuarioDni?.length === 8,
-      }
-    );
+  const { data: reniecResponse, error: errorValidacionDNI } = useValidarDni(
+    (form.getFieldValue("usuarioDni") as string) ?? "",
+    { enabled: usuarioDni?.length === 8 }
+  );
   const queryClient = useQueryClient();
-  const createUsuarioMutation = api.usuarios.createUser.useMutation();
-  const usuarioDisableMutation = api.usuarios.disableUser.useMutation();
+  const createUsuarioMutation = useCreateUsuario();
+  const usuarioDisableMutation = useDisableUsuario();
 
-  const updateUserMutation = api.usuarios.updateUser.useMutation();
+  const updateUserMutation = useUpdateUsuario();
   const { data: sedes, isLoading: isLoadingSedes } = useSedes({
     enabled: isModalOpen,
   });
@@ -111,7 +113,7 @@ export function UsuarioForm({
       { id },
 
       {
-        onSuccess: (response: RouterOutputs["usuarios"]["disableUser"]) => {
+        onSuccess: (response: UsuarioMutationResult) => {
           openMessage({
             content: response.message,
             type: "success",
@@ -146,7 +148,7 @@ export function UsuarioForm({
       {
         // eslint-disable-next-line @typescript-eslint/no-misused-promises
         onSuccess: async (
-          response: RouterOutputs["usuarios"]["updateUser"]
+          response: UsuarioMutationResult
         ) => {
           openMessage({
             content: response.message,
@@ -197,7 +199,7 @@ export function UsuarioForm({
       {
         // eslint-disable-next-line @typescript-eslint/no-misused-promises
         onSuccess: async (
-          response: RouterOutputs["usuarios"]["createUser"]
+          response: UsuarioMutationResult
         ) => {
           openMessage({
             content: response.message,

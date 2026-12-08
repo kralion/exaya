@@ -4,6 +4,9 @@ import { AppError } from "@/lib/supabase/errors";
 import { toWallClock } from "@/lib/supabase/dates";
 import { qk } from "@/lib/supabase/keys";
 import { useAuthStore } from "@/stores/auth";
+import { esAdministrador } from "@/lib/auth/roles";
+import { apiGet, type ApiOk } from "@/shared/api/http";
+import type { ViajePublicoApi } from "./types";
 
 import {
   contarDependenciasDelViaje,
@@ -124,7 +127,7 @@ export function useDeleteViaje() {
     mutationFn: async ({ id }: { id: string }) => {
       // El router viejo exigía ADMIN; RLS no distingue roles, así que el guard se queda
       // en el cliente hasta que la base tenga la policy por rol (§5.1).
-      if (useAuthStore.getState().user?.rol !== "ADMIN") {
+      if (!esAdministrador(useAuthStore.getState().user?.rol)) {
         throw new AppError(
           "FORBIDDEN",
           "No tienes permisos para realizar esta acción"
@@ -144,5 +147,24 @@ export function useDeleteViaje() {
       return deletedViaje();
     },
     onSuccess: invalidate,
+  });
+}
+
+/**
+ * Viaje público para el mapa de asientos (`/boletos`, `/boletos/viaje/$viajeId`).
+ *
+ * Sin sesión: `anon` no tiene grants en `public`, así que va por
+ * `/api/shared/viaje/:id` (Netlify Function con service role) y no por PostgREST.
+ * El calendario del día ya no se expone sin sesión: `/pasajes` usa
+ * `useViajesPorFechaCompleto`, que va por PostgREST y RLS lo acota a la empresa.
+ */
+export function useViajePublico(id: string, options?: { enabled?: boolean }) {
+  return useQuery({
+    queryKey: qk.viajes.publico(id),
+    queryFn: () =>
+      apiGet<ApiOk<ViajePublicoApi | null>>(
+        `/shared/viaje/${encodeURIComponent(id)}`
+      ),
+    enabled: (options?.enabled ?? true) && Boolean(id),
   });
 }

@@ -8,6 +8,7 @@ import {
 import { getSupabase } from "@/lib/supabase/browser";
 import { toAppError } from "@/lib/supabase/errors";
 import { qk } from "@/lib/supabase/keys";
+import { apiAdmin } from "@/shared/api/http";
 import { apiDone, apiOk } from "@/lib/supabase/shapes";
 import { useAuthStore } from "@/stores/auth";
 import type { Database } from "@/types/public.types";
@@ -79,5 +80,30 @@ export function useUpdateMiPerfil(
       await queryClient.invalidateQueries({ queryKey: qk.perfil.all });
       await options?.onSuccess?.(data, variables, context);
     },
+  });
+}
+
+type CambiarPasswordInput = {
+  currentPassword: string;
+  newPassword: string;
+};
+
+/**
+ * Reemplaza `perfil.cambiarPassword`.
+ *
+ * Sigue en el servidor (Edge Function `admin`) porque verifica la contraseña actual
+ * iniciando sesión y luego la cambia con `auth.admin.updateUserById`.
+ */
+export function useCambiarPassword(
+  options?: UseMutationOptions<
+    { status: string; message: string },
+    unknown,
+    CambiarPasswordInput
+  >
+) {
+  return useMutation({
+    mutationFn: (input: CambiarPasswordInput) =>
+      apiAdmin<{ status: string; message: string }>("password.change", input),
+    ...options,
   });
 }

@@ -1,9 +1,10 @@
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { getSupabase } from "@/lib/supabase/browser";
 import { toAppError } from "@/lib/supabase/errors";
 import { qk } from "@/lib/supabase/keys";
 import { apiOk } from "@/lib/supabase/shapes";
+import { apiAdmin } from "@/shared/api/http";
 import type { Database } from "@/types/public.types";
 
 type Usuario = Database["public"]["Tables"]["Usuario"]["Row"];
@@ -77,5 +78,52 @@ export function useUsuario(id: string, options?: { enabled?: boolean }) {
       return apiOk({ ...usuario, sede: Sede });
     },
     enabled: (options?.enabled ?? true) && Boolean(id),
+  });
+}
+
+/** Lo que devuelven las escrituras de administración. */
+export type UsuarioMutationResult = { status: string; message: string };
+
+/**
+ * Escrituras de administración: necesitan `auth.admin` (service role), así que van a la
+ * Edge Function `admin` y no a PostgREST. Reemplazan `usuarios.*` de tRPC.
+ */
+export function useCreateUsuario() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (input: Record<string, unknown>) =>
+      apiAdmin<UsuarioMutationResult>("usuario.create", input),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: qk.usuarios.all }),
+  });
+}
+
+export function useUpdateUsuario() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (input: Record<string, unknown>) =>
+      apiAdmin<UsuarioMutationResult>("usuario.update", input),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: qk.usuarios.all }),
+  });
+}
+
+export function useDisableUsuario() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (input: { id: string }) =>
+      apiAdmin<UsuarioMutationResult>("usuario.disable", input),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: qk.usuarios.all }),
+  });
+}
+
+export function useDeleteUsuario() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (input: { id: string }) =>
+      apiAdmin<UsuarioMutationResult>("usuario.delete", input),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: qk.usuarios.all }),
   });
 }

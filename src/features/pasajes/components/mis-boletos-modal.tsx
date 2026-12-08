@@ -1,6 +1,6 @@
 import { useMisBoletos } from "@/shared/api/boletos/queries";
+import { useViajePublico } from "@/shared/api/viajes/queries";
 
-import { api } from "@/utils/api";
 import { Modal, Space, Tag, Typography } from "antd";
 import { useSession } from "@/hooks/use-session";
 import { useState } from "react";
@@ -12,10 +12,7 @@ export const MisBoletos = ({ viajeId }: { viajeId: string }) => {
   const { data: session } = useSession();
   const usuarioId = session?.user.id;
   const { data: misBoletos, isLoading } = useMisBoletos(viajeId, usuarioId ?? "");
-  const { data: viaje } = api.shared.getViajeById.useQuery(
-    { id: viajeId },
-    { enabled: open }
-  );
+  const { data: viaje } = useViajePublico(viajeId, { enabled: open });
 
   return (
     <div>

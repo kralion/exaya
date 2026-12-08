@@ -14,9 +14,11 @@ export const Route = createFileRoute("/_app")({
 });
 
 function AppShellLayout() {
-  const { isAuthenticated, isLoading } = useAuth();
+  const { isAuthenticated, isLoading, user } = useAuth();
 
-  if (isLoading) {
+  // A background refresh (e.g. Supabase recovering the session on tab focus)
+  // must not tear the shell down: keep rendering while a user is already known.
+  if (isLoading && !user) {
     return (
       <Flex align="center" justify="center" style={{ minHeight: "100vh" }}>
         <Spin size="large" />
@@ -24,7 +26,7 @@ function AppShellLayout() {
     );
   }
 
-  if (!isAuthenticated) {
+  if (!isAuthenticated && !user) {
     return <Navigate to="/login" replace />;
   }
 

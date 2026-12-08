@@ -9,7 +9,6 @@ import { Tag, Typography, Button, Space } from "antd";
 import { DataTable } from "@/components/common/data-table";
 import { TableToolbar } from "@/components/common/table-toolbar";
 import { confirmDelete } from "@/components/common/confirm-delete";
-import { api } from "@/utils/api";
 import { useAjustarContadorSede } from "@/shared/api/sedes/queries";
 import EncomiendaDetails from "./detalles-encomienda";
 import type { ColumnsType } from "antd/es/table";

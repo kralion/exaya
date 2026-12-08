@@ -1,20 +1,16 @@
 import React from "react";
 import AppHeader from "@/components/common/appheader";
 import type { MenuProps } from "antd";
-import { Layout, Menu, theme, FloatButton } from "antd";
+import { Layout, Menu, FloatButton } from "antd";
 import { useMenuStore } from "@/stores/menu-store";
+import { esAdministrador } from "@/lib/auth/roles";
 import { useSession } from "@/hooks/use-session";
 import { useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { AsistenteFab, AsistenteSheet } from "@/features/asistente";
 import { PerfilDrawer } from "@/features/perfil";
 import { SoporteFab, SoporteDrawer } from "@/features/soporte";
-import { AccountingIcon } from "../ui/icons/accounting-icons";
-import { ChartIcon } from "../ui/icons/chart-icon";
-import { HomeIcon } from "../ui/icons/home-icon";
-import { LuggageIcon } from "../ui/icons/luggage-icon";
-import { TicketIcon } from "../ui/icons/ticker-icon";
-import { ArrowUp, Bus, FileText, Map } from "lucide-react";
+import { ArrowUp, Bus, Calculator, ChartColumn, FileText, Home, Luggage, Map, Ticket } from "lucide-react";
 
 const { Header, Sider, Content, Footer } = Layout;
 
@@ -46,14 +42,14 @@ function getItem(
 }
 
 const items: MenuItem[] = [
-  getItem("Dashboard", "dashboard", <HomeIcon />),
-  getItem("Pasajes", "pasajes", <TicketIcon />),
-  getItem("Encomiendas", "encomiendas", <LuggageIcon />),
+  getItem("Dashboard", "dashboard", <Home size={16} />),
+  getItem("Pasajes", "pasajes", <Ticket size={16} />),
+  getItem("Encomiendas", "encomiendas", <Luggage size={16} />),
   getItem("Bus Conductor", "programacion/bus-conductor", <Bus size={16} />),
   getItem("Comprobantes", "programacion/comprobantes", <FileText size={16} />),
   getItem("Viajes", "programacion/viajes", <Map size={16} />),
-  getItem("Contable", "contable", <AccountingIcon />),
-  getItem("Administración", "administracion", <ChartIcon />),
+  getItem("Contable", "contable", <Calculator size={16} />),
+  getItem("Administración", "administracion", <ChartColumn size={16} />),
 ];
 
 export default function AppLayout({ children }: LayoutProps) {
@@ -72,14 +68,8 @@ export default function AppLayout({ children }: LayoutProps) {
       return;
     }
     const seg = pathname.replace(/^\//, "");
-    if (seg) {
-      setSelectedKey(seg);
-    }
+    setSelectedKey(seg || "dashboard");
   }, [pathname, setSelectedKey]);
-  const {
-    token: { colorBgContainer },
-  } = theme.useToken();
-
   const currentItem = items.find(
     (item) => item !== null && item.key === selectedKey,
   );
@@ -97,7 +87,7 @@ export default function AppLayout({ children }: LayoutProps) {
           selectable={true}
           selectedKeys={[selectedKey]}
           items={
-            session?.user?.rol === "ADMIN"
+            esAdministrador(session?.user?.rol)
               ? items
               : items.filter(
                   (item) =>
@@ -106,28 +96,32 @@ export default function AppLayout({ children }: LayoutProps) {
           }
           onSelect={(item) => {
             setSelectedKey(String(item.key));
-            void navigate({ to: `/${String(item.key)}` });
+            const key = String(item.key);
+            void navigate({ to: key === "dashboard" ? "/" : `/${key}` });
           }}
         />
       </Sider>
       <Layout>
-        <Header style={{ padding: 0, background: colorBgContainer }}>
+        <Header style={{ padding: 0 }}>
           <div className="flex w-full items-center justify-between">
-            <h3 className="text-xl font-bold text-primary">{pageTitle}</h3>
+            <h3 className="text-xl font-bold">{pageTitle}</h3>
           </div>
         </Header>
         <Content style={{ margin: "24px 16px 0", overflow: "initial" }}>
           {children}
         </Content>
-        <FloatButton.BackTop
-          icon={<ArrowUp size={20} />}
-        />
-        <AsistenteFab onClick={() => setAsistenteOpen(true)} />
+        <FloatButton.Group shape="circle">
+          <FloatButton.BackTop
+            visibilityHeight={0}
+            icon={<ArrowUp size={20} />}
+          />
+          <AsistenteFab onClick={() => setAsistenteOpen(true)} />
+          <SoporteFab onClick={() => setSoporteOpen(true)} />
+        </FloatButton.Group>
         <AsistenteSheet
           open={asistenteOpen}
           onClose={() => setAsistenteOpen(false)}
         />
-        <SoporteFab onClick={() => setSoporteOpen(true)} />
         <SoporteDrawer
           open={soporteOpen}
           onClose={() => setSoporteOpen(false)}

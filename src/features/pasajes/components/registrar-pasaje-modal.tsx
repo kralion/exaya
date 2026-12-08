@@ -8,7 +8,12 @@ import {
 
 import TravelTicketPrint from "./travel-ticket";
 import { useMessageStore } from "@/stores/message-store";
-import { api } from "@/utils/api";
+import { useViajePublico } from "@/shared/api/viajes/queries";
+import {
+  useAsientosOcupados,
+  useCrearBoletoPublico,
+} from "@/shared/api/boletos/queries";
+import { useValidarDni } from "@/shared/api/clientes/queries";
 import { useSede, useAjustarContadorSede } from "@/shared/api/sedes/queries";
 import {
   Button,
@@ -43,13 +48,9 @@ export const RegistrarPasajeModal = ({ viajeId }: { viajeId: string }) => {
   const [openRegister, setOpenRegister] = useState(false);
   const [form] = Form.useForm();
   const [selectedSeat, setSelectedSeat] = useState(1);
-  const { data: viaje, isLoading: isLoadingViaje } =
-    api.shared.getViajeById.useQuery(
-      {
-        id: viajeId,
-      },
-      { enabled: open }
-    );
+  const { data: viaje, isLoading: isLoadingViaje } = useViajePublico(viajeId, {
+    enabled: open,
+  });
 
   const { data: session } = useSession();
   const { data: sede, refetch: refetchSede } = useSede(
@@ -57,26 +58,14 @@ export const RegistrarPasajeModal = ({ viajeId }: { viajeId: string }) => {
     { enabled: open }
   );
   const { data: boletosVendidos, refetch: refetchBoletosVendidos } =
-    api.boletos.getBoletosByStatusAndViajeId.useQuery(
-      {
-        status: "PAGADO",
-        viajeId,
-      },
-      { enabled: open }
-    );
+    useAsientosOcupados(viajeId, "PAGADO", { enabled: open });
   const [codigoOperacion, setCodigoOperacion] = useState("");
   const [boletoStatus, setBoletoStatus] =
     useState<z.infer<typeof boletoSchema>["estado"]>("DISPONIBLE");
   const { data: boletosReservados, refetch: refetchBoletosReservados } =
-    api.boletos.getBoletosByStatusAndViajeId.useQuery(
-      {
-        status: "RESERVADO",
-        viajeId,
-      },
-      { enabled: open }
-    );
+    useAsientosOcupados(viajeId, "RESERVADO", { enabled: open });
   const { mutateAsync: createBoletoMutation, isLoading } =
-    api.boletos.createBoleto.useMutation();
+    useCrearBoletoPublico();
   const { mutateAsync: incrementBoletoCounter } = useAjustarContadorSede();
   const { mutateAsync: decreaseBoletoCounter } = useAjustarContadorSede();
   const selectedBoleto = viaje?.response?.boletos.find(
@@ -94,15 +83,10 @@ export const RegistrarPasajeModal = ({ viajeId }: { viajeId: string }) => {
     isLoading: isLoadingUpdateBoleto,
   } = useUpdateBoleto();
 
-  const { data: reniecResponse, error: errorValidacionDNI } =
-    api.clientes.validateDni.useQuery(
-      {
-        dni: pasajeroDNI,
-      },
-      {
-        enabled: pasajeroDNI?.length === 8,
-      }
-    );
+  const { data: reniecResponse, error: errorValidacionDNI } = useValidarDni(
+    pasajeroDNI ?? "",
+    { enabled: pasajeroDNI?.length === 8 }
+  );
   const seats = Array.from(
     { length: viaje?.response?.bus.asientos || 40 },
     (_, i) => i + 1

@@ -9,14 +9,14 @@ import type { AppSessionUser } from "@/shared/auth/session";
  */
 export type InitializeSessionPayload = Pick<
   Database["public"]["Tables"]["Usuario"]["Row"],
-  "id" | "email" | "nombres" | "apellidos" | "foto" | "rol" | "sedeId"
+  "id" | "email" | "nombres" | "apellidos" | "foto" | "rol" | "sedeId" | "tenantId"
 >;
 
 export type AuthRefreshResult =
   | { ok: true }
   | { ok: false; reason: "unauthenticated" | "denied" | "error" | "stale" };
 
-const ROLES: ReadonlyArray<string> = ["ADMIN", "USER", "GUEST"];
+const ROLES: ReadonlyArray<string> = ["OWNER", "ADMIN", "USER", "GUEST"];
 
 /**
  * The RPC returns `Json`, so its payload is validated at the boundary instead of
@@ -32,6 +32,7 @@ export function toAppUser(payload: unknown): AppSessionUser | null {
     typeof row.nombres !== "string" ||
     typeof row.apellidos !== "string" ||
     typeof row.sedeId !== "string" ||
+    typeof row.tenantId !== "string" ||
     typeof row.rol !== "string" ||
     !ROLES.includes(row.rol)
   ) {
@@ -46,5 +47,6 @@ export function toAppUser(payload: unknown): AppSessionUser | null {
     foto: row.foto ?? "",
     rol: row.rol as Rol,
     sedeId: row.sedeId,
+    tenantId: row.tenantId,
   };
 }

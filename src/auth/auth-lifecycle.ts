@@ -99,7 +99,7 @@ export function startAuthLifecycle(): () => void {
 
   const {
     data: { subscription },
-  } = supabase.auth.onAuthStateChange((event) => {
+  } = supabase.auth.onAuthStateChange((event, session) => {
     if (event === "SIGNED_OUT") {
       useAuthStore.getState().reset();
       return;
@@ -108,6 +108,13 @@ export function startAuthLifecycle(): () => void {
     if (event === "INITIAL_SESSION") return;
     // A rotated token does not change the user or their application data.
     if (event === "TOKEN_REFRESHED") return;
+    // Supabase re-emits SIGNED_IN every time a hidden tab becomes visible
+    // (`_recoverAndRefresh` in GoTrueClient). Same user → same profile, so
+    // reloading it would blank the shell and refetch every query.
+    if (event === "SIGNED_IN") {
+      const current = useAuthStore.getState();
+      if (current.user && current.session?.user.id === session?.user.id) return;
+    }
 
     // SIGNED_IN, USER_UPDATED, PASSWORD_RECOVERY
     scheduleRefresh();

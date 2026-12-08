@@ -111,3 +111,25 @@ export type ViajeDiaCompleto = Viaje & {
   boletos: Tables["Boleto"]["Row"][];
   encomiendas: Tables["Encomienda"]["Row"][];
 };
+
+/**
+ * Forma pública del viaje: mapa de asientos y calendario de `/boletos`, sin sesión.
+ *
+ * `ruta`/`bus` no son null porque `rutaId`/`busId` son NOT NULL, y la pantalla del mapa
+ * de asientos accede directo (`v.ruta.ciudadOrigen`). La arma `/api/shared/viaje/:id`.
+ */
+export type ViajePublicoApi = {
+  id: string;
+  salida: string;
+  estado: string;
+  tarifas: number[] | null;
+  ruta: { ciudadOrigen: string; ciudadDestino: string };
+  bus: { placa: string; asientos: number; foto: string };
+  boletos: {
+    id: string;
+    asiento: number;
+    estado: string;
+    codigo: string;
+    metodoPago: string;
+  }[];
+};

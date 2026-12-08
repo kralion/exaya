@@ -3,38 +3,21 @@ import { NotificationHolder } from "@/components/common/notification-holder";
 import { useThemeStore } from "@/stores/theme-store";
 import { ThemeSync } from "@/utils/theme-sync";
 import EmptyCustomized from "@/components/common/empty";
-import { TrpcProvider } from "@/utils/trpc-provider";
+import { QueryProvider } from "@/utils/query-provider";
 import { AuthProvider } from "@/auth/auth-provider";
 import "../styles/globals.css";
 import {
   Outlet,
   Link,
   createRootRoute,
-  HeadContent,
-  Scripts,
 } from "@tanstack/react-router";
 import { ConfigProvider, Result, Button, theme } from "antd";
 import locale from "antd/locale/es_ES";
 import dayjs from "dayjs";
 import "dayjs/locale/es";
 import type { ReactNode } from "react";
+import { useMemo } from "react";
 dayjs.locale("es");
-
-function RootDocument({ children }: { children: ReactNode }) {
-  return (
-    <html lang="es">
-      <head>
-        <meta charSet="utf-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <HeadContent />
-      </head>
-      <body>
-        {children}
-        <Scripts />
-      </body>
-    </html>
-  );
-}
 
 function RootLayout({ children }: { children: ReactNode }) {
   return <ThemedRoot>{children}</ThemedRoot>;
@@ -43,6 +26,23 @@ function RootLayout({ children }: { children: ReactNode }) {
 function ThemedRoot({ children }: { children: ReactNode }) {
   const { defaultAlgorithm, darkAlgorithm } = theme;
   const theming = useThemeStore((state) => state.theme);
+  const isDark = theming === "dark";
+
+  // App chrome (header + sider) follows the algorithm: one step above black in
+  // dark mode, the layout gray in light mode. Values come from the design
+  // tokens, not hand-picked colors. Menu paints its own `itemBg` on top of the
+  // sider, so it has to match or the nav items float on a lighter panel.
+  const { layout: layoutTokens, menu: menuTokens } = useMemo(() => {
+    const { colorBgElevated, colorBgLayout } = theme.getDesignToken({
+      algorithm: isDark ? darkAlgorithm : defaultAlgorithm,
+      token: { colorPrimary: "#FAAD14" },
+    });
+    const bg = isDark ? colorBgElevated : colorBgLayout;
+    return {
+      layout: { headerBg: bg, siderBg: bg },
+      menu: { itemBg: bg, subMenuItemBg: bg },
+    };
+  }, [isDark, darkAlgorithm, defaultAlgorithm]);
 
   return (
     <ConfigProvider
@@ -50,6 +50,8 @@ function ThemedRoot({ children }: { children: ReactNode }) {
       renderEmpty={() => <EmptyCustomized />}
       theme={{
         components: {
+          Layout: layoutTokens,
+          Menu: menuTokens,
           Slider: {
             handleColor: "#d9d9d9",
             handleActiveColor: "#8c8c8c",
@@ -66,7 +68,7 @@ function ThemedRoot({ children }: { children: ReactNode }) {
       <AuthProvider />
       <MessageHolder />
       <NotificationHolder />
-      <TrpcProvider>{children}</TrpcProvider>
+      <QueryProvider>{children}</QueryProvider>
     </ConfigProvider>
   );
 }
@@ -87,50 +89,6 @@ function NotFound() {
 }
 
 export const Route = createRootRoute({
-  head: () => ({
-    meta: [
-      {
-        title: "Exaya - Tu Solución Integral de Gestión de Transportes",
-      },
-      {
-        name: "description",
-        content:
-          "Optimiza la gestión de transporte de tu empresa con Exaya. Analíticas en tiempo real, seguridad, actualizaciones, soporte de primera e integrado con Inteligencia Artificial",
-      },
-      {
-        property: "og:title",
-        content: "Exaya - Solución de Gestión Empresarial a Medida",
-      },
-      {
-        property: "og:description",
-        content:
-          "Optimiza la gestión de transporte de pasajeros con Exaya. Analíticas en tiempo real, seguridad, actualizaciones y soporte de primera.",
-      },
-      { property: "og:type", content: "website" },
-      {
-        property: "og:image",
-        content: "https://i.ibb.co/MftqMm5/Exaya-OG-Image.jpg",
-      },
-      { property: "og:url", content: "https://exaya.vercel.app" },
-    ],
-    links: [
-      {
-        rel: "icon",
-        href: "https://cdn-icons-png.flaticon.com/128/10351/10351661.png",
-      },
-      { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      {
-        rel: "preconnect",
-        href: "https://fonts.gstatic.com",
-        crossOrigin: "anonymous",
-      },
-      {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Dancing+Script:wght@700&family=Inter:wght@300;600;800&display=swap",
-      },
-    ],
-  }),
-  shellComponent: RootDocument,
   notFoundComponent: NotFound,
   component: () => (
     <RootLayout>

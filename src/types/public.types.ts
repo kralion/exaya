@@ -27,6 +27,7 @@ export type Database = {
           pasajeroDni: string
           pasajeroNombres: string
           precio: number
+          tenantId: string
           usuarioId: string
           viajeId: string
         }
@@ -43,6 +44,7 @@ export type Database = {
           pasajeroDni: string
           pasajeroNombres: string
           precio: number
+          tenantId?: string
           usuarioId: string
           viajeId: string
         }
@@ -58,10 +60,18 @@ export type Database = {
           pasajeroDni?: string
           pasajeroNombres?: string
           precio?: number
+          tenantId?: string
           usuarioId?: string
           viajeId?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "Boleto_tenantId_fkey"
+            columns: ["tenantId"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "Boleto_usuarioId_fkey"
             columns: ["usuarioId"]
@@ -86,6 +96,7 @@ export type Database = {
           id: string
           modelo: string
           placa: string
+          tenantId: string
         }
         ComputedFields: never
         Insert: {
@@ -95,6 +106,7 @@ export type Database = {
           id: string
           modelo?: string
           placa: string
+          tenantId?: string
         }
         Update: {
           asientos?: number
@@ -103,8 +115,17 @@ export type Database = {
           id?: string
           modelo?: string
           placa?: string
+          tenantId?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "Bus_tenantId_fkey"
+            columns: ["tenantId"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       Conductor: {
         Row: {
@@ -117,6 +138,7 @@ export type Database = {
           nombres: string
           numeroLicencia: string
           telefono: string
+          tenantId: string
           viajeId: string | null
         }
         ComputedFields: never
@@ -130,6 +152,7 @@ export type Database = {
           nombres: string
           numeroLicencia: string
           telefono: string
+          tenantId?: string
           viajeId?: string | null
         }
         Update: {
@@ -142,9 +165,17 @@ export type Database = {
           nombres?: string
           numeroLicencia?: string
           telefono?: string
+          tenantId?: string
           viajeId?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "Conductor_tenantId_fkey"
+            columns: ["tenantId"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "Conductor_viajeId_fkey"
             columns: ["viajeId"]
@@ -175,6 +206,7 @@ export type Database = {
           remitenteNombres: string
           ruc: string | null
           serie: Database["public"]["Enums"]["SerieEncomienda"]
+          tenantId: string
           usuarioId: string
           viajeId: string
         }
@@ -199,6 +231,7 @@ export type Database = {
           remitenteNombres: string
           ruc?: string | null
           serie: Database["public"]["Enums"]["SerieEncomienda"]
+          tenantId?: string
           usuarioId: string
           viajeId: string
         }
@@ -222,10 +255,18 @@ export type Database = {
           remitenteNombres?: string
           ruc?: string | null
           serie?: Database["public"]["Enums"]["SerieEncomienda"]
+          tenantId?: string
           usuarioId?: string
           viajeId?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "Encomienda_tenantId_fkey"
+            columns: ["tenantId"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "Encomienda_usuarioId_fkey"
             columns: ["usuarioId"]
@@ -248,6 +289,7 @@ export type Database = {
           ciudadOrigen: string
           duracionEstimada: number
           id: string
+          tenantId: string
           terminalDestino: string
           terminalOrigen: string
         }
@@ -257,6 +299,7 @@ export type Database = {
           ciudadOrigen: string
           duracionEstimada: number
           id?: string
+          tenantId?: string
           terminalDestino: string
           terminalOrigen: string
         }
@@ -265,10 +308,19 @@ export type Database = {
           ciudadOrigen?: string
           duracionEstimada?: number
           id?: string
+          tenantId?: string
           terminalDestino?: string
           terminalOrigen?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "Ruta_tenantId_fkey"
+            columns: ["tenantId"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       Sede: {
         Row: {
@@ -279,6 +331,7 @@ export type Database = {
           id: string
           serieBoleto: Database["public"]["Enums"]["SerieBoleto"]
           serieFactura: Database["public"]["Enums"]["SerieFactura"]
+          tenantId: string
         }
         ComputedFields: never
         Insert: {
@@ -289,6 +342,7 @@ export type Database = {
           id: string
           serieBoleto: Database["public"]["Enums"]["SerieBoleto"]
           serieFactura: Database["public"]["Enums"]["SerieFactura"]
+          tenantId?: string
         }
         Update: {
           agencia?: string
@@ -298,6 +352,46 @@ export type Database = {
           id?: string
           serieBoleto?: Database["public"]["Enums"]["SerieBoleto"]
           serieFactura?: Database["public"]["Enums"]["SerieFactura"]
+          tenantId?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "Sede_tenantId_fkey"
+            columns: ["tenantId"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tenants: {
+        Row: {
+          created_at: string
+          estado: string
+          id: string
+          nombre: string
+          plan_id: string | null
+          slug: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          estado?: string
+          id: string
+          nombre: string
+          plan_id?: string | null
+          slug: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          estado?: string
+          id?: string
+          nombre?: string
+          plan_id?: string | null
+          slug?: string
+          updated_at?: string
         }
         Relationships: []
       }
@@ -313,6 +407,7 @@ export type Database = {
           rol: Database["public"]["Enums"]["Rol"]
           sedeId: string
           telefono: string
+          tenantId: string
           usuarioDni: string
         }
         ComputedFields: never
@@ -327,6 +422,7 @@ export type Database = {
           rol?: Database["public"]["Enums"]["Rol"]
           sedeId: string
           telefono: string
+          tenantId?: string
           usuarioDni: string
         }
         Update: {
@@ -340,6 +436,7 @@ export type Database = {
           rol?: Database["public"]["Enums"]["Rol"]
           sedeId?: string
           telefono?: string
+          tenantId?: string
           usuarioDni?: string
         }
         Relationships: [
@@ -348,6 +445,13 @@ export type Database = {
             columns: ["sedeId"]
             isOneToOne: false
             referencedRelation: "Sede"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "Usuario_tenantId_fkey"
+            columns: ["tenantId"]
+            isOneToOne: false
+            referencedRelation: "tenants"
             referencedColumns: ["id"]
           },
         ]
@@ -361,6 +465,7 @@ export type Database = {
           salida: string
           tarifaGeneral: number
           tarifas: number[] | null
+          tenantId: string
           usuarioId: string
         }
         ComputedFields: never
@@ -372,6 +477,7 @@ export type Database = {
           salida: string
           tarifaGeneral: number
           tarifas?: number[] | null
+          tenantId?: string
           usuarioId: string
         }
         Update: {
@@ -382,6 +488,7 @@ export type Database = {
           salida?: string
           tarifaGeneral?: number
           tarifas?: number[] | null
+          tenantId?: string
           usuarioId?: string
         }
         Relationships: [
@@ -400,6 +507,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "Viaje_tenantId_fkey"
+            columns: ["tenantId"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "Viaje_usuarioId_fkey"
             columns: ["usuarioId"]
             isOneToOne: false
@@ -413,6 +527,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      current_tenant_id: { Args: Record<PropertyKey, never>; Returns: string }
       initialize_session: { Args: Record<PropertyKey, never>; Returns: Json }
       sede_contador_ajustar: {
         Args: { p_campo: string; p_delta: number; p_sede_id: string }
@@ -421,7 +536,7 @@ export type Database = {
     }
     Enums: {
       BoletoEstado: "DISPONIBLE" | "RESERVADO" | "PAGADO"
-      Rol: "ADMIN" | "USER" | "GUEST"
+      Rol: "ADMIN" | "USER" | "GUEST" | "OWNER"
       SerieBoleto: "B001" | "B002" | "B003" | "B004"
       SerieEncomienda: "B001" | "F001"
       SerieFactura: "F001" | "F002" | "F003" | "F004"
@@ -554,7 +669,7 @@ export const Constants = {
   public: {
     Enums: {
       BoletoEstado: ["DISPONIBLE", "RESERVADO", "PAGADO"],
-      Rol: ["ADMIN", "USER", "GUEST"],
+      Rol: ["ADMIN", "USER", "GUEST", "OWNER"],
       SerieBoleto: ["B001", "B002", "B003", "B004"],
       SerieEncomienda: ["B001", "F001"],
       SerieFactura: ["F001", "F002", "F003", "F004"],

@@ -6,7 +6,6 @@ import {
 
 import ParcelTicketPrint from "./parcel-ticket";
 import { useMessageStore } from "@/stores/message-store";
-import { api } from "@/utils/api";
 import { Button, Modal, Popconfirm, Tag } from "antd";
 import { useRef, useState } from "react";
 import { Info } from "lucide-react";

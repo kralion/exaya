@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { api } from "@/utils/api";
+import { useRastreoEncomienda } from "@/shared/api/encomiendas/queries";
 import { Button, Flex, Form, Input, Typography } from "antd";
 import { useState } from "react";
 
@@ -15,11 +15,7 @@ function RastreoPage() {
   const { codigo: codigoParam } = Route.useSearch();
   const [codigo, setCodigo] = useState<string | null>(codigoParam ?? null);
 
-  const { data, isFetching, isError } =
-    api.encomiendas.getEncomiendaByTrackingCode.useQuery(
-      { codigoRastreo: codigo ?? "" },
-      { enabled: Boolean(codigo && codigo.length > 0) }
-    );
+  const { data, isFetching, isError } = useRastreoEncomienda(codigo ?? "");
 
   const onFinish = (values: { codigo: string }) => {
     setCodigo(values.codigo.trim());

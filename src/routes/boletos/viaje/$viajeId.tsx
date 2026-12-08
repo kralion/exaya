@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { ComprarPasajeModal } from "@/features/pasajes";
-import { api } from "@/utils/api";
+import { useViajePublico } from "@/shared/api/viajes/queries";
 import { Flex, Spin, Typography } from "antd";
 
 export const Route = createFileRoute("/boletos/viaje/$viajeId")({
@@ -9,9 +9,7 @@ export const Route = createFileRoute("/boletos/viaje/$viajeId")({
 
 function BoletosViajePage() {
   const { viajeId } = Route.useParams();
-  const { data: viaje, isLoading } = api.shared.getViajeById.useQuery({
-    id: viajeId,
-  });
+  const { data: viaje, isLoading } = useViajePublico(viajeId);
 
   if (isLoading) {
     return (

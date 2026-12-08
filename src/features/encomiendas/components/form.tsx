@@ -25,7 +25,7 @@ import { encomiendaSchema } from "@/schemas";
 import dayjs, { type Dayjs } from "dayjs";
 import { useSession } from "@/hooks/use-session";
 import { Building, Building2 } from "lucide-react";
-import { api } from "@/utils/api";
+import { useValidarDni } from "@/shared/api/clientes/queries";
 import { useEffect, useState } from "react";
 import type { z } from "zod";
 import { customAlphabet } from "nanoid";
@@ -72,20 +72,13 @@ export function EncomiendasForm({
     isLoading: isLoadingUpdateEncomienda,
   } = useUpdateEncomienda();
 
-  const { data: receptorInformacion } = api.clientes.validateDni.useQuery(
-    {
-      dni: destinatarioDNI,
-    },
-    {
-      enabled:
-        destinatarioDNI.length === 8 &&
-        destinatarioDNI !== singleEncomienda?.response?.destinatarioDni,
-    }
-  );
-  const { data: remitenteInformacion } = api.clientes.validateDni.useQuery(
-    {
-      dni: form.getFieldValue("remitenteDni") as string,
-    },
+  const { data: receptorInformacion } = useValidarDni(destinatarioDNI, {
+    enabled:
+      destinatarioDNI.length === 8 &&
+      destinatarioDNI !== singleEncomienda?.response?.destinatarioDni,
+  });
+  const { data: remitenteInformacion } = useValidarDni(
+    form.getFieldValue("remitenteDni") as string,
     {
       enabled:
         remitenteDNI.length === 8 &&

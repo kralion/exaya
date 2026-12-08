@@ -12,6 +12,10 @@ export default tseslint.config(
       ".output/**",
       "dist/**",
       "src/routeTree.gen.ts",
+      // Serverless: corren fuera de Vite (Node en Netlify, Deno en Supabase) y
+      // dependen de `process.env`/`Deno`, que las reglas de este config no conocen.
+      "netlify/functions/**",
+      "supabase/functions/**",
       "src/server/generated/**",
       // Generado por el script de tipos de la Data API: no se edita ni se lintea
       "src/types/public.types.ts",

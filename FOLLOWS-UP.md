@@ -52,7 +52,6 @@ Fill in `.env` (it is gitignored):
 | `API_RENIEC_TOKEN`           | DNI lookup token (optional).                                         |
 | `VITE_CLOUDINARY_CLOUD_NAME` | Cloudinary cloud name (optional: photo upload).                      |
 | `CLOUDINARY_API_SECRET`      | Cloudinary secret, server only (optional).                           |
-| `SIGNUP_INVITE_CODE`         | Code required by the registration form. Unset disables sign-up.      |
 | `DATABASE_URL`               | **Optional.** Only to run the `sql/` files with `psql`; the runtime never reads it. |
 
 `src/env.mjs` validates these at boot; only `VITE_SUPABASE_URL`,
@@ -111,18 +110,30 @@ CI (`.github/workflows/ci.yml`) runs `format:check`, `lint` and `typecheck` on e
 and pull request to `main`, after `bun install --frozen-lockfile`. A lockfile that
 disagrees with `package.json` fails the job before any check runs.
 
-## 7. Deploying to Netlify
+## 7. Deploying
 
-Set the same variables as `.env` in the site's environment variables
-(`SUPABASE_SERVICE_ROLE_KEY`, `API_RENIEC_*`, `CLOUDINARY_API_SECRET` and
-`SIGNUP_INVITE_CODE` are server-side). No `DATABASE_URL` is needed to build or serve.
+Two targets, one repo:
+
+- **Netlify** builds the SPA (`bun run build` → `dist/`). All routes are client-side; the
+  `/*` → `/index.html` rewrite in `netlify.toml` provides the fallback.
+- **Netlify Functions** (`netlify/functions/api.ts`) serve `/api/*`. They hold
+  `SUPABASE_SERVICE_ROLE_KEY`, `API_RENIEC_*` and answer the unauthenticated public flows.
+- **Supabase Edge Functions** (`supabase/functions/admin`) hold the `auth.admin` operations.
+  `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are injected by the platform. Deploy with
+  `supabase functions deploy admin`. Registration is open: `signup` creates a new tenant,
+  its first `Sede` and the `OWNER` user, so there is no invite-code secret anymore.
+
+`vite dev` mounts the Netlify handler as middleware, so `/api/*` works locally without
+`netlify dev`.
 
 ## 8. How the data layer is organized
 
 ```text
 src/lib/supabase/     browser client, AppError mapping, query keys, ids, date helpers
 src/shared/api/*      one folder per domain: types / db / services / queries
-src/server/api/       the 8 tRPC routers that still need service_role
+src/shared/api/http.ts  fetch() transport for /api/* and the admin Edge Function
+netlify/functions/    public flows without a session (service role, RENIEC proxy)
+supabase/functions/   auth.admin operations (create/ban/delete users, sign up)
 ```
 
 - **`db.ts` is the only file that talks to PostgREST.** `services.ts` shapes rows for the
@@ -138,11 +149,15 @@ src/server/api/       the 8 tRPC routers that still need service_role
 
 ## 9. What changed recently
 
+- **TanStack Start and tRPC removed.** The app is a Vite SPA (`index.html` + `src/main.tsx`,
+  `@tanstack/router-plugin` generates `routeTree.gen.ts`). Data goes straight to PostgREST
+  from `src/shared/api/*`; the few operations that need the service role live in the two
+  function folders above and are called with `fetch`.
 - **Prisma removed.** No `prisma/`, no generated client, no `DATABASE_URL` at runtime. The
   Data API (PostgREST) is the only way to read and write.
 - **Authorization moved to RLS.** `anon` has no grants at all: every public screen
-  (`/registro`, seat map, anonymous purchase, parcel tracking) goes through a server
-  router using the service role with reduced projections.
+  (`/registro`, seat map, anonymous purchase, parcel tracking) goes through the Netlify
+  Function using the service role with reduced projections.
 - **Feature isolation:** `eslint.config.js` blocks a feature importing another feature and
   blocks deep imports into a feature's `components/` or `api/`. Import a feature through
   its `index.tsx` only. Cross-feature catalogs (routes, buses, drivers) live in

@@ -25,6 +25,7 @@ export enum SerieEncomienda {
 }
 
 export enum Rol {
+  OWNER = "OWNER",
   ADMIN = "ADMIN",
   USER = "USER",
   GUEST = "GUEST",

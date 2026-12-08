@@ -36,6 +36,8 @@ export const qk = {
     page: (params: { page: number; pageSize: number; search?: string }) =>
       ["Viaje", "page", params.page, params.pageSize, params.search ?? ""] as const,
     dia: (date: string) => ["Viaje", "dia", date] as const,
+    /** Sin sesión: el viaje que pinta el mapa de asientos (`/boletos`). */
+    publico: (id: string) => ["Viaje", "publico", id] as const,
   },
   conductores: {
     all: ["Conductor"] as const,
@@ -49,6 +51,8 @@ export const qk = {
     mios: (viajeId: string, usuarioId: string) =>
       ["Boleto", "mios", viajeId, usuarioId] as const,
     ultimos6Meses: ["Boleto", "ultimos6Meses"] as const,
+    asientos: (viajeId: string, estado: string) =>
+      ["Boleto", "asientos", viajeId, estado] as const,
   },
   encomiendas: {
     all: ["Encomienda"] as const,
@@ -56,5 +60,9 @@ export const qk = {
     page: (params: { page: number; pageSize: number; search?: string }) =>
       ["Encomienda", "page", params.page, params.pageSize, params.search ?? ""] as const,
     ultimos6Meses: ["Encomienda", "ultimos6Meses"] as const,
+    rastreo: (codigo: string) => ["Encomienda", "rastreo", codigo] as const,
+  },
+  clientes: {
+    dni: (dni: string) => ["Cliente", "dni", dni] as const,
   },
 } as const;

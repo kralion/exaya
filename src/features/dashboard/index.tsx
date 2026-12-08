@@ -3,7 +3,6 @@ import { useViajesPorFechaCompleto } from "@/shared/api/viajes/queries";
 import ControlPaneGraph from "./components/graph";
 
 import { ProgressesCard } from "./components/progresses-card";
-import { api } from "@/utils/api";
 import dayjs from "dayjs";
 import { Col, Row } from "antd";
 

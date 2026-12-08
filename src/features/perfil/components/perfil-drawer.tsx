@@ -1,8 +1,7 @@
 import { Button, Divider, Drawer, Grid, Space, Tabs } from "antd";
 import { useSignOut } from "@/hooks/use-session";
 import { useThemeStore } from "@/stores/theme-store";
-import { Moon, Sun } from "lucide-react";
-import { LogoutIcon } from "@/components/ui/icons/log-out";
+import { LogOut, Moon, Sun } from "lucide-react";
 
 import { CambiarPasswordForm } from "./cambiar-password-form";
 import { PerfilForm } from "./perfil-form";
@@ -48,7 +47,7 @@ export function PerfilDrawer({
           className="w-full text-left"
           onClick={handleSignOut}
         >
-          <LogoutIcon />
+          <LogOut size={16} />
           Salir
         </Button>
       </Space>

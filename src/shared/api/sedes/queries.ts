@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { qk } from "@/lib/supabase/keys";
 
+
 import { ajustarContador, fetchSedeById, fetchSedes } from "./db";
 import { contadorAjustado, shapeSede, shapeSedes } from "./services";
 import type { AjusteContador } from "./types";
@@ -9,10 +10,8 @@ import type { AjusteContador } from "./types";
 /**
  * Reemplaza `api.sedes.*` para las pantallas autenticadas.
  *
- * `getAllSedes` sigue en tRPC **solo** para `/registro`: esa pantalla lista sedes sin
- * sesión y la Data API no tiene (ni debe tener) `SELECT` para `anon`. Cuando la
- * superficie pública se resuelva con server functions (§7 del plan), ese consumidor
- * también migra y el router desaparece.
+ * El listado público de sedes desapareció con el registro multi-tenant: `/registro` ya no
+ * elige una sede existente, crea la primera sede de la empresa nueva en la Edge Function.
  */
 export function useSedes(options?: { enabled?: boolean }) {
   return useQuery({

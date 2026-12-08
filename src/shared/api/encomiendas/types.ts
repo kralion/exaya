@@ -29,4 +29,13 @@ export type EncomiendaPage = {
   search?: string;
 };
 
-export type EncomiendaInput = Omit<Encomienda, "id" | "numero" | "fechaRecepcion">;
+/** La empresa la pone el default de la columna (`current_tenant_id()`), no el formulario. */
+export type EncomiendaInput = Omit<
+  Encomienda,
+  "id" | "numero" | "fechaRecepcion" | "tenantId"
+>;
+
+/** Lo que pinta el rastreo público: la encomienda completa + viaje + ruta. */
+export type EncomiendaRastreo = Encomienda & {
+  viaje: (Tables["Viaje"]["Row"] & { ruta: Tables["Ruta"]["Row"] }) | null;
+};

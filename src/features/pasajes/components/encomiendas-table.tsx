@@ -1,6 +1,5 @@
 import { useEncomiendasPorViaje } from "@/shared/api/encomiendas/queries";
 
-import { api } from "@/utils/api";
 import { Tag } from "antd";
 import { DataTable } from "@/components/common/data-table";
 import type { ColumnsType } from "antd/es/table";

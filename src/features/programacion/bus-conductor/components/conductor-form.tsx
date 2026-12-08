@@ -2,7 +2,7 @@ import type { z } from "zod";
 // eslint-disable-next-line @typescript-eslint/consistent-type-imports
 import { conductorSchema } from "@/schemas";
 import { useMessageStore } from "@/stores/message-store";
-import { api } from "@/utils/api";
+import { useValidarDni } from "@/shared/api/clientes/queries";
 import { asAppError } from "@/lib/supabase/errors";
 import {
   useConductor,
@@ -52,15 +52,10 @@ export function ConductorForm({
   const { data: conductorSingle } = useConductor(conductorIdToEdit, {
     enabled: isModalOpen && !!conductorIdToEdit,
   });
-  const { data: reniecResponse, error: errorValidacionDNI } =
-    api.clientes.validateDni.useQuery(
-      {
-        dni: conductorDNI,
-      },
-      {
-        enabled: conductorDNI?.length === 8,
-      }
-    );
+  const { data: reniecResponse, error: errorValidacionDNI } = useValidarDni(
+    conductorDNI ?? "",
+    { enabled: conductorDNI?.length === 8 }
+  );
   function handleUpdateConductor(values: z.infer<typeof conductorSchema>) {
     if (!reniecResponse?.data) {
       return openMessage({

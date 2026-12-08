@@ -1,6 +1,5 @@
 import { useBoletosPorViajeId } from "@/shared/api/boletos/queries";
 
-import { api } from "@/utils/api";
 import { Tag } from "antd";
 import { DataTable } from "@/components/common/data-table";
 import type { ColumnsType } from "antd/es/table";

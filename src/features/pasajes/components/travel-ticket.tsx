@@ -1,6 +1,5 @@
 import { useBoleto } from "@/shared/api/boletos/queries";
 
-import { api } from "@/utils/api";
 import { Divider } from "antd";
 import { forwardRef, useEffect } from "react";
 

@@ -4,7 +4,6 @@ import { qk } from "@/lib/supabase/keys";
 import { useMiPerfil, useUpdateMiPerfil } from "@/shared/api/perfil/queries";
 
 import { useMessageStore } from "@/stores/message-store";
-import { api } from "@/utils/api";
 import { uploadFileToCloudinary } from "@/utils/cloudinary";
 import {
   Avatar,
