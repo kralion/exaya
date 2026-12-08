@@ -1,3 +1,5 @@
+import { useBoletos } from "@/shared/api/boletos/queries";
+
 import AdministracionSteps from "./components/steps";
 import KpiGraphs from "./components/kpi-graphs";
 import UsuariosTable from "./components/usuarios-table";
@@ -9,7 +11,7 @@ export function Administracion() {
   const [usuarioIdToEdit, setUsuarioIdToEdit] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  const { data: boletos, isLoading } = api.boletos.getAllBoletos.useQuery();
+  const { data: boletos, isLoading } = useBoletos();
 
   const { totalIncomeCurrentViaje, totalVendidos, totalAsientos } =
     useMemo(() => {

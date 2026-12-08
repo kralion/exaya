@@ -1,7 +1,16 @@
+import { asAppError } from "@/lib/supabase/errors";
+import { useViajeCompleto } from "@/shared/api/viajes/queries";
+
 import { useMessageStore } from "@/stores/message-store";
 // eslint-disable-next-line @typescript-eslint/consistent-type-imports
 import { viajeSchema } from "@/schemas";
 import { api } from "@/utils/api";
+import { useRutas } from "@/shared/api/rutas/queries";
+import {
+  useBuses,
+  useConductores,
+} from "@/shared/api/bus-conductor/queries";
+import { useCreateViaje, useUpdateViaje } from "@/shared/api/viajes/queries";
 import {
   Button,
   DatePicker,
@@ -30,23 +39,17 @@ export function ViajesForm({
   setIsModalOpen: (value: boolean) => void;
 }) {
   const [form] = Form.useForm();
-  const utils = api.useUtils();
   const { data: conductoresRegistrados, isLoading: isLoadingConductores } =
-    api.conductores.getAllConductores.useQuery();
-  const createViajeMutation = api.viajes.createViaje.useMutation();
+    useConductores();
+  const createViajeMutation = useCreateViaje();
   const { data: session } = useSession();
-  const { data: rutas, isLoading: isLoadingRutas } =
-    api.rutas.getAllRutas.useQuery();
-  const { data: bus, isLoading: isLoadingBus } =
-    api.buses.getAllBuses.useQuery();
-  const { data: singleViaje } = api.shared.getViajeByIdFull.useQuery(
-    {
-      id: idToEdit,
-    },
-    { enabled: !!idToEdit }
-  );
+  const { data: rutas, isLoading: isLoadingRutas } = useRutas();
+  const { data: bus, isLoading: isLoadingBus } = useBuses();
+  const { data: singleViaje } = useViajeCompleto(idToEdit, {
+    enabled: !!idToEdit,
+  });
   const openMessage = useMessageStore((state) => state.openMessage);
-  const updateViajeMutation = api.viajes.updateViajeById.useMutation();
+  const updateViajeMutation = useUpdateViaje();
 
   function handleCancel() {
     form.resetFields();
@@ -75,12 +78,11 @@ export function ViajesForm({
             duration: 3,
             type: "success",
           });
-          void utils.viajes.getAllViajes.invalidate();
           handleCancel();
         },
-        onError: (error) => {
+        onError: (error: unknown) => {
           openMessage({
-            content: error.message,
+            content: asAppError(error).message,
             duration: 3,
             type: "error",
           });
@@ -109,12 +111,11 @@ export function ViajesForm({
             duration: 3,
             type: "success",
           });
-          void utils.viajes.getAllViajes.invalidate();
           handleCancel();
         },
-        onError: (error) => {
+        onError: (error: unknown) => {
           openMessage({
-            content: error.message,
+            content: asAppError(error).message,
             duration: 3,
             type: "error",
           });
@@ -138,7 +139,7 @@ export function ViajesForm({
         conductores: singleViaje?.response?.conductores.map(
           (conductor) => conductor.id
         ),
-        tarifas: singleViaje?.response?.tarifas,
+        tarifas: singleViaje?.response?.tarifas ?? [],
       });
     }
   }, [singleViaje, form, idToEdit]);

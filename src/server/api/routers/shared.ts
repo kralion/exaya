@@ -1,166 +1,146 @@
 import { z } from "zod";
-import moment from "moment-timezone";
 import { TRPCError } from "@trpc/server";
+import dayjs from "dayjs";
+
 import {
   createTRPCRouter,
   protectedProcedure,
   publicProcedure,
 } from "@/server/api/trpc";
+import { createSupabaseAdminClient } from "@/server/supabase/admin-client";
+import { toAppError } from "@/lib/supabase/errors";
 
 /**
- * Reads shared by more than one feature: viajes are consumed by pasajes,
- * encomiendas, dashboard and the public ticket pages, so they live outside any
- * single feature instead of one feature importing another feature's router.
+ * Lecturas compartidas por más de una feature.
+ *
+ * Las que van sin sesión (`getViajeById`, `getViajesByDate`) usan el cliente con
+ * service role a propósito: `anon` no tiene grants en `public` (§5.1 del plan), y el
+ * sitio público no debe poder listar la tabla completa. La proyección es reducida, sin
+ * datos de pasajeros.
  */
-/** Trips scheduled within one Lima calendar day. */
-const dayRange = (date: string) => {
-  const day = moment.tz(date, "YYYY-MM-DD", "America/Lima");
-  return {
-    gte: day.startOf("day").toDate(),
-    lt: day.clone().add(1, "day").startOf("day").toDate(),
-  };
+
+const SELECT_PUBLICO =
+  "id,salida,estado,tarifas,Ruta(ciudadOrigen,ciudadDestino),Bus(placa,asientos,foto),Boleto(id,asiento,estado,codigo,metodoPago)";
+
+/**
+ * Forma pública del viaje. `ruta`/`bus` no son null: `rutaId`/`busId` son NOT NULL, y la
+ * pantalla del mapa de asientos accede directo (`v.ruta.ciudadOrigen`).
+ */
+export type ViajePublicoApi = {
+  id: string;
+  salida: string;
+  estado: string;
+  tarifas: number[] | null;
+  ruta: { ciudadOrigen: string; ciudadDestino: string };
+  bus: { placa: string; asientos: number; foto: string };
+  boletos: {
+    id: string;
+    asiento: number;
+    estado: string;
+    codigo: string;
+    metodoPago: string;
+  }[];
 };
 
+const toPublico = (row: unknown): ViajePublicoApi => {
+  const { Ruta, Bus, Boleto, ...viaje } = row as {
+    Ruta: ViajePublicoApi["ruta"];
+    Bus: ViajePublicoApi["bus"];
+    Boleto: ViajePublicoApi["boletos"];
+  } & Omit<ViajePublicoApi, "ruta" | "bus" | "boletos">;
+
+  return { ...viaje, ruta: Ruta, bus: Bus, boletos: Boleto ?? [] };
+};
+
+const diaRange = (date: string) => ({
+  start: dayjs(date).startOf("day").format("YYYY-MM-DDTHH:mm:ss"),
+  end: dayjs(date).add(1, "day").startOf("day").format("YYYY-MM-DDTHH:mm:ss"),
+});
+
 export const sharedRouter = createTRPCRouter({
-  /**
-   * Public seat map / ticket purchase: only what /boletos and
-   * /boletos/viaje/$viajeId render. No passenger data, no encomiendas and no
-   * conductores, since this endpoint is reachable without a session.
-   */
+  /** Mapa de asientos / compra: solo lo que pinta `/boletos`. */
   getViajeById: publicProcedure
     .input(z.object({ id: z.string() }))
-    .query(async ({ input, ctx }) => {
-      try {
-        const viaje = await ctx.prisma.viaje.findUnique({
-          where: { id: input.id },
-          select: {
-            id: true,
-            salida: true,
-            estado: true,
-            tarifas: true,
-            ruta: {
-              select: { ciudadOrigen: true, ciudadDestino: true },
-            },
-            bus: {
-              select: { asientos: true, foto: true },
-            },
-            boletos: {
-              select: {
-                id: true,
-                asiento: true,
-                estado: true,
-                codigo: true,
-                metodoPago: true,
-              },
-            },
-          },
-        });
-        return {
-          status: "success",
-          response: viaje,
-        };
-      } catch (error) {
+    .query(async ({ input }) => {
+      const supabase = createSupabaseAdminClient();
+      const { data, error } = await supabase
+        .from("Viaje")
+        .select(SELECT_PUBLICO)
+        .eq("id", input.id)
+        .maybeSingle();
+
+      if (error) {
         throw new TRPCError({
           code: "INTERNAL_SERVER_ERROR",
-          message: "Error al obtener el viaje",
+          message: toAppError(error).message,
         });
       }
+
+      return {
+        status: "success" as const,
+        response: data ? toPublico(data) : null,
+      };
     }),
 
-  /**
-   * Full trip for the authenticated operations UI (manifiesto, edit form):
-   * includes passenger boletos, encomiendas and conductores.
-   */
-  getViajeByIdFull: protectedProcedure
-    .input(z.object({ id: z.string() }))
-    .query(async ({ input, ctx }) => {
-      try {
-        const viaje = await ctx.prisma.viaje.findUnique({
-          where: { id: input.id },
-          include: {
-            bus: true,
-            boletos: true,
-            encomiendas: true,
-            conductores: true,
-            ruta: true,
-          },
-        });
-        return {
-          status: "success",
-          response: viaje,
-        };
-      } catch (error) {
-        throw new TRPCError({
-          code: "INTERNAL_SERVER_ERROR",
-          message: "Error al obtener el viaje",
-        });
-      }
-    }),
-
-  /**
-   * Public schedule for /boletos: only what the table renders.
-   * No passenger data and no encomiendas, since this endpoint is reachable
-   * without a session.
-   */
+  /** Calendario público de viajes del día. */
   getViajesByDate: publicProcedure
     .input(z.object({ date: z.string() }))
-    .query(async ({ input, ctx }) => {
-      try {
-        const viajes = await ctx.prisma.viaje.findMany({
-          where: { salida: dayRange(input.date) },
-          select: {
-            id: true,
-            salida: true,
-            tarifas: true,
-            ruta: {
-              select: { ciudadOrigen: true, ciudadDestino: true },
-            },
-            bus: {
-              select: { placa: true, asientos: true },
-            },
-            boletos: {
-              select: { id: true, asiento: true, estado: true },
-            },
-          },
-        });
-        return {
-          status: "success",
-          response: viajes,
-        };
-      } catch (error) {
+    .query(async ({ input }) => {
+      const supabase = createSupabaseAdminClient();
+      const { start, end } = diaRange(input.date);
+
+      const { data, error } = await supabase
+        .from("Viaje")
+        .select(SELECT_PUBLICO)
+        .gte("salida", start)
+        .lt("salida", end);
+
+      if (error) {
         throw new TRPCError({
           code: "INTERNAL_SERVER_ERROR",
-          message: "Error al obtener los viajes",
+          message: toAppError(error).message,
         });
       }
+
+      return {
+        status: "success" as const,
+        response: (data ?? []).map(toPublico),
+      };
     }),
 
-  /**
-   * Same day of trips with passenger and parcel data, for the authenticated
-   * dashboard and the encomienda form.
-   */
-  getViajesByDateFull: protectedProcedure
-    .input(z.object({ date: z.string() }))
-    .query(async ({ input, ctx }) => {
-      try {
-        const viajes = await ctx.prisma.viaje.findMany({
-          where: { salida: dayRange(input.date) },
-          include: {
-            ruta: true,
-            boletos: true,
-            encomiendas: true,
-            bus: true,
-          },
-        });
-        return {
-          status: "success",
-          response: viajes,
-        };
-      } catch (error) {
+  /** Detalle completo para el manifiesto y la edición (requiere sesión). */
+  getViajeByIdFull: protectedProcedure
+    .input(z.object({ id: z.string() }))
+    .query(async ({ input }) => {
+      const supabase = createSupabaseAdminClient();
+      const { data, error } = await supabase
+        .from("Viaje")
+        .select("*,Ruta(*),Bus(*),Boleto(*),Encomienda(*),Conductor(*)")
+        .eq("id", input.id)
+        .maybeSingle();
+
+      if (error) {
         throw new TRPCError({
           code: "INTERNAL_SERVER_ERROR",
-          message: "Error al obtener los viajes",
+          message: toAppError(error).message,
         });
       }
+
+      const { Ruta, Bus, Boleto, Encomienda, Conductor, ...viaje } =
+        (data ?? {}) as Record<string, unknown>;
+
+      return {
+        status: "success",
+        response: data
+          ? {
+              ...viaje,
+              ruta: Ruta ?? null,
+              bus: Bus ?? null,
+              boletos: Boleto ?? [],
+              encomiendas: Encomienda ?? [],
+              conductores: Conductor ?? [],
+            }
+          : null,
+      };
     }),
 });

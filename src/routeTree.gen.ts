@@ -10,8 +10,10 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as RegistroRouteImport } from './routes/registro'
+import { Route as RecuperarPasswordRouteImport } from './routes/recuperar-password'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as ContactoRouteImport } from './routes/contacto'
+import { Route as ActualizarPasswordRouteImport } from './routes/actualizar-password'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as BoletosIndexRouteImport } from './routes/boletos/index'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
@@ -32,6 +34,11 @@ const RegistroRoute = RegistroRouteImport.update({
   path: '/registro',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RecuperarPasswordRoute = RecuperarPasswordRouteImport.update({
+  id: '/recuperar-password',
+  path: '/recuperar-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
@@ -40,6 +47,11 @@ const LoginRoute = LoginRouteImport.update({
 const ContactoRoute = ContactoRouteImport.update({
   id: '/contacto',
   path: '/contacto',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ActualizarPasswordRoute = ActualizarPasswordRouteImport.update({
+  id: '/actualizar-password',
+  path: '/actualizar-password',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppRoute = AppRouteImport.update({
@@ -116,8 +128,10 @@ const AppProgramacionBusConductorRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
+  '/actualizar-password': typeof ActualizarPasswordRoute
   '/contacto': typeof ContactoRoute
   '/login': typeof LoginRoute
+  '/recuperar-password': typeof RecuperarPasswordRoute
   '/registro': typeof RegistroRoute
   '/administracion': typeof AppAdministracionRoute
   '/contable': typeof AppContableRoute
@@ -133,8 +147,10 @@ export interface FileRoutesByFullPath {
   '/boletos/viaje/$viajeId': typeof BoletosViajeViajeIdRoute
 }
 export interface FileRoutesByTo {
+  '/actualizar-password': typeof ActualizarPasswordRoute
   '/contacto': typeof ContactoRoute
   '/login': typeof LoginRoute
+  '/recuperar-password': typeof RecuperarPasswordRoute
   '/registro': typeof RegistroRoute
   '/administracion': typeof AppAdministracionRoute
   '/contable': typeof AppContableRoute
@@ -153,8 +169,10 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_app': typeof AppRouteWithChildren
+  '/actualizar-password': typeof ActualizarPasswordRoute
   '/contacto': typeof ContactoRoute
   '/login': typeof LoginRoute
+  '/recuperar-password': typeof RecuperarPasswordRoute
   '/registro': typeof RegistroRoute
   '/_app/administracion': typeof AppAdministracionRoute
   '/_app/contable': typeof AppContableRoute
@@ -174,8 +192,10 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/actualizar-password'
     | '/contacto'
     | '/login'
+    | '/recuperar-password'
     | '/registro'
     | '/administracion'
     | '/contable'
@@ -191,8 +211,10 @@ export interface FileRouteTypes {
     | '/boletos/viaje/$viajeId'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/actualizar-password'
     | '/contacto'
     | '/login'
+    | '/recuperar-password'
     | '/registro'
     | '/administracion'
     | '/contable'
@@ -210,8 +232,10 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/_app'
+    | '/actualizar-password'
     | '/contacto'
     | '/login'
+    | '/recuperar-password'
     | '/registro'
     | '/_app/administracion'
     | '/_app/contable'
@@ -230,8 +254,10 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
+  ActualizarPasswordRoute: typeof ActualizarPasswordRoute
   ContactoRoute: typeof ContactoRoute
   LoginRoute: typeof LoginRoute
+  RecuperarPasswordRoute: typeof RecuperarPasswordRoute
   RegistroRoute: typeof RegistroRoute
   EncomiendasRastreoRoute: typeof EncomiendasRastreoRoute
   BoletosIndexRoute: typeof BoletosIndexRoute
@@ -248,6 +274,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RegistroRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/recuperar-password': {
+      id: '/recuperar-password'
+      path: '/recuperar-password'
+      fullPath: '/recuperar-password'
+      preLoaderRoute: typeof RecuperarPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/login': {
       id: '/login'
       path: '/login'
@@ -260,6 +293,13 @@ declare module '@tanstack/react-router' {
       path: '/contacto'
       fullPath: '/contacto'
       preLoaderRoute: typeof ContactoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/actualizar-password': {
+      id: '/actualizar-password'
+      path: '/actualizar-password'
+      fullPath: '/actualizar-password'
+      preLoaderRoute: typeof ActualizarPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_app': {
@@ -391,8 +431,10 @@ const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
+  ActualizarPasswordRoute: ActualizarPasswordRoute,
   ContactoRoute: ContactoRoute,
   LoginRoute: LoginRoute,
+  RecuperarPasswordRoute: RecuperarPasswordRoute,
   RegistroRoute: RegistroRoute,
   EncomiendasRastreoRoute: EncomiendasRastreoRoute,
   BoletosIndexRoute: BoletosIndexRoute,

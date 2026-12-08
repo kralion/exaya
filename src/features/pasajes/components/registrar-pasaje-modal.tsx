@@ -1,6 +1,15 @@
+import { asAppError } from "@/lib/supabase/errors";
+import {
+  useBoleto,
+  useBoletosPorViaje,
+  useDeleteBoleto,
+  useUpdateBoleto,
+} from "@/shared/api/boletos/queries";
+
 import TravelTicketPrint from "./travel-ticket";
 import { useMessageStore } from "@/stores/message-store";
 import { api } from "@/utils/api";
+import { useSede, useAjustarContadorSede } from "@/shared/api/sedes/queries";
 import {
   Button,
   Divider,
@@ -43,10 +52,8 @@ export const RegistrarPasajeModal = ({ viajeId }: { viajeId: string }) => {
     );
 
   const { data: session } = useSession();
-  const { data: sede, refetch: refetchSede } = api.sedes.getSedeById.useQuery(
-    {
-      id: session?.user.sedeId ?? "",
-    },
+  const { data: sede, refetch: refetchSede } = useSede(
+    session?.user.sedeId ?? "",
     { enabled: open }
   );
   const { data: boletosVendidos, refetch: refetchBoletosVendidos } =
@@ -70,32 +77,22 @@ export const RegistrarPasajeModal = ({ viajeId }: { viajeId: string }) => {
     );
   const { mutateAsync: createBoletoMutation, isLoading } =
     api.boletos.createBoleto.useMutation();
-  const { mutateAsync: incrementBoletoCounter } =
-    api.sedes.incrementBoletosCounterBySedeId.useMutation();
-  const { mutateAsync: decreaseBoletoCounter } =
-    api.sedes.decreaseContadorBoletosBySedeId.useMutation();
+  const { mutateAsync: incrementBoletoCounter } = useAjustarContadorSede();
+  const { mutateAsync: decreaseBoletoCounter } = useAjustarContadorSede();
   const selectedBoleto = viaje?.response?.boletos.find(
     (boleto) => boleto.asiento === selectedSeat
   );
   const { data: boletosViaje, refetch: refetchBoletosViaje } =
-    api.boletos.getBoletosByViaje.useQuery(
-      {
-        viajeId,
-      },
-      { enabled: open }
-    );
+    useBoletosPorViaje(viajeId, { enabled: open });
 
-  const { data: boletoSingle } = api.boletos.getBoletosById.useQuery(
-    {
-      id: selectedBoleto?.id as string,
-    },
-    { enabled: open && !!selectedBoleto }
-  );
+  const { data: boletoSingle } = useBoleto(selectedBoleto?.id as string, {
+    enabled: open && !!selectedBoleto,
+  });
 
   const {
     mutateAsync: updateBoletoMutation,
     isLoading: isLoadingUpdateBoleto,
-  } = api.boletos.updateBoletoById.useMutation();
+  } = useUpdateBoleto();
 
   const { data: reniecResponse, error: errorValidacionDNI } =
     api.clientes.validateDni.useQuery(
@@ -114,7 +111,7 @@ export const RegistrarPasajeModal = ({ viajeId }: { viajeId: string }) => {
   const {
     mutateAsync: deleteBoletoMutation,
     isLoading: isLoadingDeleteBoleto,
-  } = api.boletos.deleteBoletosById.useMutation();
+  } = useDeleteBoleto();
 
   async function deleteBoleto(id: string) {
     await deleteBoletoMutation(
@@ -132,16 +129,20 @@ export const RegistrarPasajeModal = ({ viajeId }: { viajeId: string }) => {
           await refetchBoletosReservados();
           await refetchBoletosVendidos();
         },
-        onError: (error) => {
+        onError: (error: unknown) => {
           openMessage({
-            content: error.message,
+            content: asAppError(error).message,
             type: "error",
             duration: 3,
           });
         },
       }
     );
-    await decreaseBoletoCounter({ id: sede?.response?.id ?? "" });
+    await decreaseBoletoCounter({
+      sedeId: sede?.response?.id ?? "",
+      campo: "contadorBoletos",
+      delta: -1,
+    });
   }
 
   const printDocument = useReactToPrint({
@@ -157,7 +158,11 @@ export const RegistrarPasajeModal = ({ viajeId }: { viajeId: string }) => {
 
   async function createBoleto(values: z.infer<typeof boletoSchema>) {
     if (boletoStatus === "PAGADO") {
-      await incrementBoletoCounter({ id: sede?.response?.id ?? "" });
+      await incrementBoletoCounter({
+        sedeId: sede?.response?.id ?? "",
+        campo: "contadorBoletos",
+        delta: 1,
+      });
       await refetchSede();
       setCodigoOperacion(
         `${sede?.response?.serieBoleto || "B001"}-000${
@@ -183,7 +188,8 @@ export const RegistrarPasajeModal = ({ viajeId }: { viajeId: string }) => {
         estado: boletoStatus,
         codigo: codigoOperacion,
         viajeId,
-        pasajeroNombres: reniecResponse?.data?.nombres,
+        pasajeroNombres:
+          reniecResponse?.data?.nombres ?? values.pasajeroNombres,
         pasajeroApellidos: apellidosCliente,
       },
       {
@@ -198,9 +204,9 @@ export const RegistrarPasajeModal = ({ viajeId }: { viajeId: string }) => {
           setPasajeroDNI("");
         },
 
-        onError: (error) => {
+        onError: (error: unknown) => {
           openMessage({
-            content: error.message,
+            content: asAppError(error).message,
             type: "error",
             duration: 3,
           });
@@ -211,7 +217,11 @@ export const RegistrarPasajeModal = ({ viajeId }: { viajeId: string }) => {
 
   async function updateBoleto(values: z.infer<typeof boletoSchema>) {
     if (boletoStatus === "PAGADO") {
-      await incrementBoletoCounter({ id: sede?.response?.id ?? "" });
+      await incrementBoletoCounter({
+        sedeId: sede?.response?.id ?? "",
+        campo: "contadorBoletos",
+        delta: 1,
+      });
       await refetchSede();
       setCodigoOperacion(
         `${sede?.response?.serieBoleto || "B001"}-000${
@@ -238,7 +248,8 @@ export const RegistrarPasajeModal = ({ viajeId }: { viajeId: string }) => {
         asiento: selectedSeat,
         estado: boletoStatus,
         viajeId,
-        pasajeroNombres: reniecResponse?.data?.nombres,
+        pasajeroNombres:
+          reniecResponse?.data?.nombres ?? values.pasajeroNombres,
         pasajeroApellidos: apellidosCliente,
       },
       {
@@ -252,9 +263,9 @@ export const RegistrarPasajeModal = ({ viajeId }: { viajeId: string }) => {
           form.resetFields();
           setPasajeroDNI("");
         },
-        onError: (error) => {
+        onError: (error: unknown) => {
           openMessage({
-            content: error.message,
+            content: asAppError(error).message,
             type: "error",
             duration: 3,
           });
@@ -589,7 +600,7 @@ export const RegistrarPasajeModal = ({ viajeId }: { viajeId: string }) => {
                   loading={isLoadingViaje}
                   allowClear
                 >
-                  {viaje?.response?.tarifas.map(
+                  {(viaje?.response?.tarifas ?? []).map(
                     (tarifa: number, index: number) => (
                       <Select.Option key={index} value={tarifa}>
                         {tarifa}

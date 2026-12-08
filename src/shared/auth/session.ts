@@ -2,6 +2,7 @@ import type { Rol } from "@/types/auth";
 
 export type AppSessionUser = {
   id: string;
+  email: string;
   nombres: string;
   apellidos: string;
   rol: Rol;

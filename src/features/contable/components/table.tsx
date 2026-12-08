@@ -1,4 +1,4 @@
-import { api } from "@/utils/api";
+import { useViajes } from "@/shared/api/viajes/queries";
 import { Tag, Tooltip } from "antd";
 import { DataTable } from "@/components/common/data-table";
 import type { ColumnsType } from "antd/es/table";
@@ -15,7 +15,7 @@ interface IContable {
 }
 
 export default function TableContable() {
-  const { data: contables, isLoading } = api.viajes.getAllViajes.useQuery();
+  const { data: contables, isLoading } = useViajes();
 
   const filterItems = ((contables?.response as IContable[]) || []).map(
     (contable) => ({

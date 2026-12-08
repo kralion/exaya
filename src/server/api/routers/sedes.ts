@@ -1,126 +1,20 @@
-import {
-  createTRPCRouter,
-  protectedProcedure,
-  publicProcedure,
-} from "@/server/api/trpc";
-import { z } from "zod";
+import { createTRPCRouter, publicProcedure } from "@/server/api/trpc";
+import { createSupabaseAdminClient } from "@/server/supabase/admin-client";
 
+/**
+ * Único procedure de `sedes`: `/registro` lista las sedes **sin sesión**, y `anon` no
+ * tiene grants en `public` (§5.1 del plan). El resto del feature usa PostgREST directo
+ * (`src/shared/api/sedes`).
+ */
 export const sedesRouter = createTRPCRouter({
-  getAllSedes: publicProcedure.query(({ ctx }) => {
-    return ctx.prisma.sede.findMany();
+  getAllSedes: publicProcedure.query(async () => {
+    const supabase = createSupabaseAdminClient();
+    const { data, error } = await supabase.from("Sede").select("*");
+
+    if (error) {
+      throw new Error(error.message);
+    }
+
+    return data;
   }),
-  getSedeById: protectedProcedure
-    .input(z.object({ id: z.string() }))
-    .query(async ({ input, ctx }) => {
-      try {
-        const sede = await ctx.prisma.sede.findUnique({
-          where: { id: input.id },
-        });
-        return {
-          status: "success",
-          response: sede,
-        };
-      } catch (error) {
-        return {
-          status: "error",
-          message: "Error al obtener la sede",
-        };
-      }
-    }),
-  incrementBoletosCounterBySedeId: protectedProcedure
-    .input(z.object({ id: z.string() }))
-    .mutation(async ({ input, ctx }) => {
-      try {
-        await ctx.prisma.sede.update({
-          where: { id: input.id },
-          data: {
-            contadorBoletos: {
-              increment: 1,
-            },
-          },
-        });
-
-        return {
-          status: "success",
-          message: "Boletos incrementados",
-        };
-      } catch (error) {
-        return {
-          status: "error",
-          message: "Error al incrementar el boletos",
-        };
-      }
-    }),
-  incrementContadorFacturasBySedeId: protectedProcedure
-    .input(z.object({ id: z.string() }))
-    .mutation(async ({ input, ctx }) => {
-      try {
-        await ctx.prisma.sede.update({
-          where: { id: input.id },
-          data: {
-            contadorFacturas: {
-              increment: 1,
-            },
-          },
-        });
-
-        return {
-          status: "success",
-          message: "Contador de facturas incrementado",
-        };
-      } catch (error) {
-        return {
-          status: "error",
-          message: "Error al incrementar el contador de facturas",
-        };
-      }
-    }),
-  decreaseContadorFacturasBySedeId: protectedProcedure
-    .input(z.object({ id: z.string() }))
-    .mutation(async ({ input, ctx }) => {
-      try {
-        await ctx.prisma.sede.update({
-          where: { id: input.id },
-          data: {
-            contadorFacturas: {
-              decrement: 1,
-            },
-          },
-        });
-
-        return {
-          status: "success",
-          message: "Contador de facturas decrementado",
-        };
-      } catch (error) {
-        return {
-          status: "error",
-          message: "Error al decrementar el contador de facturas",
-        };
-      }
-    }),
-  decreaseContadorBoletosBySedeId: protectedProcedure
-    .input(z.object({ id: z.string() }))
-    .mutation(async ({ input, ctx }) => {
-      try {
-        await ctx.prisma.sede.update({
-          where: { id: input.id },
-          data: {
-            contadorBoletos: {
-              decrement: 1,
-            },
-          },
-        });
-
-        return {
-          status: "success",
-          message: "Contador de boletos decrementado",
-        };
-      } catch (error) {
-        return {
-          status: "error",
-          message: "Error al decrementar el contador de boletos",
-        };
-      }
-    }),
 });

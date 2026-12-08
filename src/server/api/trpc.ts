@@ -7,7 +7,6 @@ import superjson from "superjson";
 import { ZodError } from "zod";
 
 import { getAppSession } from "@/server/auth";
-import { prisma } from "@/server/db";
 import type { AppSession } from "@/shared/auth/session";
 
 type CreateContextOptions = {
@@ -17,7 +16,6 @@ type CreateContextOptions = {
 const createInnerTRPCContext = (opts: CreateContextOptions) => {
   return {
     session: opts.session,
-    prisma,
   };
 };
 

@@ -1,10 +1,12 @@
+import { useEncomienda } from "@/shared/api/encomiendas/queries";
+
 import { api } from "@/utils/api";
 import { Divider, Tag } from "antd";
 import { forwardRef } from "react";
 
 const ParcelTicketPrint = forwardRef<HTMLDivElement, { id: string }>(
   function TravelTicketPrint({ id }, ref) {
-    const { data } = api.encomiendas.getEncomiendaById.useQuery({ id });
+    const { data } = useEncomienda(id);
     if (!id) {
       return null;
     }

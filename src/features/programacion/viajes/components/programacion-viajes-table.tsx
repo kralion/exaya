@@ -1,5 +1,6 @@
+import { asAppError } from "@/lib/supabase/errors";
 import { useMessageStore } from "@/stores/message-store";
-import { api } from "@/utils/api";
+import { useDeleteViaje, useViajes } from "@/shared/api/viajes/queries";
 import { Button, Space, Tag, Tooltip } from "antd";
 import { DataTable } from "@/components/common/data-table";
 import { TableToolbar } from "@/components/common/table-toolbar";
@@ -22,13 +23,12 @@ export function ProgramacionTable({
     data: viajesPage,
     refetch,
     isLoading,
-  } = api.viajes.getAllViajes.useQuery({
+  } = useViajes({
     page,
     pageSize,
     search: search || undefined,
   });
-  const { mutate: deleteViajeMutation } =
-    api.viajes.deleteViajeById.useMutation();
+  const { mutate: deleteViajeMutation } = useDeleteViaje();
   const openMessage = useMessageStore((state) => state.openMessage);
 
   const handleDeleteViaje = (id: string) => {
@@ -43,9 +43,9 @@ export function ProgramacionTable({
           });
           void refetch();
         },
-        onError: (error) => {
+        onError: (error: unknown) => {
           openMessage({
-            content: error.message,
+            content: asAppError(error).message,
             duration: 3,
             type: "error",
           });

@@ -13,14 +13,13 @@ export default tseslint.config(
       "dist/**",
       "src/routeTree.gen.ts",
       "src/server/generated/**",
-      "prisma/migrations/**",
+      // Generado por el script de tipos de la Data API: no se edita ni se lintea
+      "src/types/public.types.ts",
       "coverage/**",
       "eslint.config.js",
       // Tooling / config files: CommonJS patterns and `any` are intentional
       "tailwind.config.ts",
       "postcss.config.cjs",
-      "prisma.config.ts",
-      "prisma/seed.ts",
     ],
   },
   eslint.configs.recommended,

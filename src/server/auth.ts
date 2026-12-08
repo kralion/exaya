@@ -1,17 +1,23 @@
-import { prisma } from "@/server/db";
-import { authEmailToUsername } from "@/shared/auth/auth-email";
 import type { AppSession } from "@/shared/auth/session";
 import { createSupabaseServerClient } from "@/server/supabase/server-client";
+import { createSupabaseAdminClient } from "@/server/supabase/admin-client";
 import type { Rol } from "@/types/auth";
 
 export type { AppSession };
 
+/**
+ * Sesión de servidor para los pocos procedures que quedan (lecturas públicas con service
+ * role, `auth.admin`). La app resuelve su sesión en el cliente con `initialize_session()`
+ * (`sql/05_initialize_session.sql`).
+ *
+ * La fila `Usuario` se lee con el cliente de servicio: es la misma consulta que hacía
+ * Prisma, sin ORM.
+ */
 export async function getAppSession(
   req: Request,
   resHeaders: Headers
 ): Promise<AppSession | null> {
-  // Anonymous request: skip the Supabase round trip (and the DB query) on every
-  // public page render, the session fn runs in the root route `beforeLoad`.
+  // Petición anónima: no hay cookie de Supabase, no hace falta ir a la red.
   const cookieHeader = req.headers.get("cookie") ?? "";
   if (!cookieHeader.includes("-auth-token")) {
     return null;
@@ -27,22 +33,14 @@ export async function getAppSession(
     return null;
   }
 
-  let usuario = await prisma.usuario.findFirst({
-    where: { supabaseUserId: user.id },
-  });
-
-  if (!usuario && user.email) {
-    const username = authEmailToUsername(user.email);
-    const byUsername = await prisma.usuario.findUnique({
-      where: { username },
-    });
-    if (byUsername) {
-      usuario = await prisma.usuario.update({
-        where: { id: byUsername.id },
-        data: { supabaseUserId: user.id },
-      });
-    }
-  }
+  const admin = createSupabaseAdminClient();
+  const { data: usuario } = await admin
+    .from("Usuario")
+    .select(
+      "id,email,nombres,apellidos,foto,rol,sedeId,isDeleted,id_auth"
+    )
+    .eq("id_auth", user.id)
+    .maybeSingle();
 
   if (!usuario || usuario.isDeleted) {
     return null;
@@ -51,6 +49,7 @@ export async function getAppSession(
   return {
     user: {
       id: usuario.id,
+      email: usuario.email,
       nombres: usuario.nombres,
       apellidos: usuario.apellidos,
       rol: usuario.rol as Rol,

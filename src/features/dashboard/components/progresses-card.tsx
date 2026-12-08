@@ -19,7 +19,7 @@ type TViajeDiario = {
     pasajeroDni: string;
   }[];
   bus: { asientos: number };
-  salida: Date;
+  salida: string;
 };
 
 type Props = {
@@ -59,7 +59,7 @@ export const ProgressesCard = ({ viajesDiarios, isLoading }: Props) => {
               asiento: number;
             }[];
             bus: { asientos: number };
-            salida: Date;
+            salida: string;
           }) => {
             const percent =
               (viajeDiario.boletos.length / viajeDiario.bus.asientos) * 100;
@@ -69,7 +69,7 @@ export const ProgressesCard = ({ viajesDiarios, isLoading }: Props) => {
               <Space key={viajeDiario.id} direction="vertical" size={12}>
                 <Text>
                   Turno :{" "}
-                  {viajeDiario.salida.toLocaleTimeString([], {
+                  {new Date(viajeDiario.salida).toLocaleTimeString([], {
                     hour: "2-digit",
                     minute: "2-digit",
                   })}

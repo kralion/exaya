@@ -1,3 +1,8 @@
+import { asAppError } from "@/lib/supabase/errors";
+import { useQueryClient } from "@tanstack/react-query";
+import { qk } from "@/lib/supabase/keys";
+import { useMiPerfil, useUpdateMiPerfil } from "@/shared/api/perfil/queries";
+
 import { useMessageStore } from "@/stores/message-store";
 import { api } from "@/utils/api";
 import { uploadFileToCloudinary } from "@/utils/cloudinary";
@@ -28,19 +33,18 @@ interface PerfilValues {
 export function PerfilForm() {
   const [form] = Form.useForm<PerfilValues>();
   const openMessage = useMessageStore((state) => state.openMessage);
-  const utils = api.useUtils();
-  const perfil = api.perfil.getMiPerfil.useQuery();
+  const queryClient = useQueryClient();
+  const perfil = useMiPerfil();
   const [foto, setFoto] = useState<string | undefined>(undefined);
   const [subiendoFoto, setSubiendoFoto] = useState(false);
 
-  const actualizarPerfil = api.perfil.updateMiPerfil.useMutation({
+  const actualizarPerfil = useUpdateMiPerfil({
     onSuccess: async (response) => {
       openMessage({ content: response.message, type: "success", duration: 3 });
-      await utils.perfil.getMiPerfil.invalidate();
-      await utils.auth.session.invalidate();
+      await queryClient.invalidateQueries({ queryKey: qk.perfil.all });
     },
-    onError: (error) => {
-      openMessage({ content: error.message, type: "error", duration: 3 });
+    onError: (error: unknown) => {
+      openMessage({ content: asAppError(error).message, type: "error", duration: 3 });
     },
   });
 
@@ -155,7 +159,7 @@ export function PerfilForm() {
         column={1}
         bordered
         items={[
-          { key: "username", label: "Usuario", children: usuario.username },
+          { key: "email", label: "Correo", children: usuario.email },
           { key: "dni", label: "DNI", children: usuario.usuarioDni },
           {
             key: "sede",

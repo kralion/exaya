@@ -1,3 +1,5 @@
+import { useMisBoletos } from "@/shared/api/boletos/queries";
+
 import { api } from "@/utils/api";
 import { Modal, Space, Tag, Typography } from "antd";
 import { useSession } from "@/hooks/use-session";
@@ -9,14 +11,7 @@ export const MisBoletos = ({ viajeId }: { viajeId: string }) => {
   const [open, setOpen] = useState(false);
   const { data: session } = useSession();
   const usuarioId = session?.user.id;
-  const { data: misBoletos, isLoading } =
-    api.pasajes.getMisBoletosByViajeId.useQuery(
-      {
-        id: viajeId,
-        userId: usuarioId ?? "",
-      },
-      { enabled: open }
-    );
+  const { data: misBoletos, isLoading } = useMisBoletos(viajeId, usuarioId ?? "");
   const { data: viaje } = api.shared.getViajeById.useQuery(
     { id: viajeId },
     { enabled: open }
@@ -35,7 +30,7 @@ export const MisBoletos = ({ viajeId }: { viajeId: string }) => {
                 {viaje?.response?.ruta.ciudadDestino}
               </Text>{" "}
               <Tag color="blue">
-                {viaje?.response?.salida.toLocaleTimeString([], {
+                {new Date(viaje?.response?.salida ?? 0).toLocaleTimeString([], {
                   hour: "2-digit",
                   minute: "2-digit",
                 })}
@@ -50,7 +45,7 @@ export const MisBoletos = ({ viajeId }: { viajeId: string }) => {
         width={900}
       >
         <MisBoletosVendidosTable
-          data={misBoletos?.response}
+          data={misBoletos}
           isLoading={isLoading}
         />
       </Modal>

@@ -71,31 +71,39 @@ export const rutaSchema = z.object({
 });
 
 // Usuario Schema
+// Auth (email + password) lives in Supabase; `password` is only an input for the
+// Supabase admin API and is never persisted in Prisma.
 export const usuarioSchema = z.object({
-  username: z.string(),
+  email: z.string().trim().email("Correo inválido"),
   isDeleted: z.boolean().optional(),
   nombres: z.string(),
   sedeId: z.string(),
   apellidos: z.string(),
-  password: z.string(),
+  // Optional on edition: the admin form sends an empty string when the password
+  // is left untouched, which must not fail the 8-char rule.
+  password: z.preprocess(
+    (value) => (value === "" ? undefined : value),
+    z
+      .string()
+      .min(8, "Mínimo 8 caracteres")
+      .max(72, "Máximo 72 caracteres")
+      .optional()
+  ),
   usuarioDni: z.string().min(8).max(8),
   rol: z.enum(["USER", "ADMIN", "GUEST"]),
   foto: z.string().optional(),
   telefono: z.string().min(9).max(9),
 });
 
+/** Creation always needs a password, edition does not. */
+export const createUsuarioSchema = usuarioSchema.extend({
+  password: z.string().min(8, "Mínimo 8 caracteres").max(72, "Máximo 72 caracteres"),
+});
+
 // Sign up Schema (invite-only self-registration)
 export const signUpSchema = z.object({
   inviteCode: z.string().trim().min(1, "Ingresa el código de invitación"),
-  username: z
-    .string()
-    .trim()
-    .min(3, "Mínimo 3 caracteres")
-    .max(30, "Máximo 30 caracteres")
-    .regex(
-      /^[a-zA-Z0-9._-]+$/,
-      "Solo letras, números, punto, guion y guion bajo"
-    ),
+  email: z.string().trim().email("Correo inválido").max(255),
   password: z
     .string()
     .min(8, "Mínimo 8 caracteres")
@@ -150,4 +158,5 @@ export type Conductor = z.infer<typeof conductorSchema>;
 export type Encomienda = z.infer<typeof encomiendaSchema>;
 export type Ruta = z.infer<typeof rutaSchema>;
 export type Usuario = z.infer<typeof usuarioSchema>;
+export type CreateUsuario = z.infer<typeof createUsuarioSchema>;
 export type Viaje = z.infer<typeof viajeSchema>;

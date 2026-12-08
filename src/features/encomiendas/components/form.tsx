@@ -1,3 +1,14 @@
+import { toWallClock } from "@/lib/supabase/dates";
+import { qk } from "@/lib/supabase/keys";
+import { useQueryClient } from "@tanstack/react-query";
+import { asAppError } from "@/lib/supabase/errors";
+import {
+  useCreateEncomienda,
+  useEncomienda,
+  useUpdateEncomienda,
+} from "@/shared/api/encomiendas/queries";
+import { useViajesPorFechaCompleto } from "@/shared/api/viajes/queries";
+
 import {
   Button,
   DatePicker,
@@ -37,13 +48,10 @@ export function EncomiendasForm({
   const nanoid = customAlphabet("0123456789abcdef", 6);
 
   const [trackingCode, setTrackingCode] = useState(nanoid());
-  const utils = api.useUtils();
-  const { data: singleEncomienda } = api.encomiendas.getEncomiendaById.useQuery(
-    {
-      id: encomiendaIdToEdit,
-    },
-    { enabled: !!encomiendaIdToEdit }
-  );
+  const queryClient = useQueryClient();
+  const { data: singleEncomienda } = useEncomienda(encomiendaIdToEdit, {
+    enabled: !!encomiendaIdToEdit,
+  });
   const [remitenteDNI, setRemitenteDNI] = useState("");
 
   const [destinatarioDNI, setDestinatarioDNI] = useState("");
@@ -51,20 +59,18 @@ export function EncomiendasForm({
   const {
     data: viajesDiariosDisponibles,
     isLoading: isLoadingViajesDiariosDisponibles,
-  } = api.shared.getViajesByDateFull.useQuery({
-    date: dateQuery.format("YYYY-MM-DD"),
-  });
+  } = useViajesPorFechaCompleto(dateQuery.format("YYYY-MM-DD"));
   const openMessage = useMessageStore((state) => state.openMessage);
   const [facturaUI, setFacturaUI] = useState(false);
 
   const {
     mutateAsync: createEncomiendaMutation,
     isLoading: isLoadingCreateEncomienda,
-  } = api.encomiendas.createEncomienda.useMutation();
+  } = useCreateEncomienda();
   const {
     mutateAsync: updateEncomiendaMutation,
     isLoading: isLoadingUpdateEncomienda,
-  } = api.encomiendas.updateEncomienda.useMutation();
+  } = useUpdateEncomienda();
 
   const { data: receptorInformacion } = api.clientes.validateDni.useQuery(
     {
@@ -100,7 +106,9 @@ export function EncomiendasForm({
         precio: parseFloat(values.precio.toString()),
         id: encomiendaIdToEdit,
         serie,
-        fechaEnvio: new Date(values.fechaEnvio),
+        razonSocial: values.razonSocial ?? null,
+        ruc: values.ruc ?? null,
+        fechaEnvio: toWallClock(values.fechaEnvio),
         remitenteNombres: remitenteInformacion?.data?.nombres
           ? remitenteInformacion?.data?.nombres
           : singleEncomienda?.response?.remitenteNombres || "",
@@ -134,9 +142,9 @@ export function EncomiendasForm({
           setDestinatarioDNI("");
         },
 
-        onError: (error) => {
+        onError: (error: unknown) => {
           openMessage({
-            content: error.message,
+            content: asAppError(error).message,
             type: "error",
             duration: 3,
           });
@@ -170,7 +178,9 @@ export function EncomiendasForm({
         precio: parseFloat(values.precio.toString()),
         codigoRastreo: trackingCode,
         serie,
-        fechaEnvio: new Date(values.fechaEnvio),
+        razonSocial: values.razonSocial ?? null,
+        ruc: values.ruc ?? null,
+        fechaEnvio: toWallClock(values.fechaEnvio),
         remitenteNombres: remitenteInformacion.data.nombres,
         remitenteApellidos: `${remitenteInformacion.data.apellidoPaterno} ${remitenteInformacion.data.apellidoMaterno}`,
         destinatarioNombres: receptorInformacion.data.nombres,
@@ -189,9 +199,9 @@ export function EncomiendasForm({
           });
         },
 
-        onError: (error) => {
+        onError: (error: unknown) => {
           openMessage({
-            content: error.message,
+            content: asAppError(error).message,
             type: "error",
             duration: 3,
           });
@@ -206,7 +216,7 @@ export function EncomiendasForm({
     } else {
       await handleCreateEncomienda(values);
     }
-    await utils.encomiendas.getAllEncomiendas.invalidate();
+    await queryClient.invalidateQueries({ queryKey: qk.encomiendas.all });
   }
 
   useEffect(() => {
@@ -386,7 +396,7 @@ export function EncomiendasForm({
               (viaje: {
                 ruta: { ciudadOrigen: string; ciudadDestino: string };
                 id: string;
-                salida: Date;
+                salida: string;
               }) => (
                 <Select.Option key={viaje.id} value={viaje.id}>
                   {viaje.ruta.ciudadOrigen} - {viaje.ruta.ciudadDestino} -{" "}

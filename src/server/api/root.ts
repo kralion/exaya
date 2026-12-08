@@ -3,37 +3,27 @@ import {
   authRouter,
   boletosRouter,
   clientesRouter,
-  viajesRouter,
-  rutasRouter,
-  busesRouter,
-  usuariosRouter,
-  conductoresRouter,
   encomiendasRouter,
-  pasajesRouter,
-  sedesRouter,
   perfilRouter,
+  sedesRouter,
   sharedRouter,
+  usuariosRouter,
 } from "@/server/api/routers";
 
 /**
- * This is the primary router for your server.
- *
- * All routers added in /api/routers should be manually added here.
+ * Lo que queda en el servidor: operaciones con `service_role` (auth.admin, RENIEC) y la
+ * superficie pública sin sesión. Todo el CRUD autenticado va directo a PostgREST desde
+ * `src/shared/api/*`.
  */
 export const appRouter = createTRPCRouter({
   auth: authRouter,
   boletos: boletosRouter,
-  viajes: viajesRouter,
-  rutas: rutasRouter,
-  usuarios: usuariosRouter,
+  clientes: clientesRouter,
   encomiendas: encomiendasRouter,
-  pasajes: pasajesRouter,
   perfil: perfilRouter,
   sedes: sedesRouter,
   shared: sharedRouter,
-  buses: busesRouter,
-  clientes: clientesRouter,
-  conductores: conductoresRouter,
+  usuarios: usuariosRouter,
 });
 
 // export type definition of API

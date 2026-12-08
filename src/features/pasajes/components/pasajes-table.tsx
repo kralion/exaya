@@ -213,7 +213,7 @@ export function PasajesTable({ dayQuery }: { dayQuery: Dayjs }) {
     <DataTable
       expandable={{
         expandedRowRender: (record: {
-          salida: Date;
+          salida: string;
           bus: { asientos: number };
           boletos: any[];
         }) => (

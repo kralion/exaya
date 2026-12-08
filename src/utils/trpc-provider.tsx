@@ -9,7 +9,6 @@ import { useRouter } from "@tanstack/react-router";
 import superjson from "superjson";
 import { useState, type ReactNode } from "react";
 
-import { AuthStateSync } from "@/utils/auth-state-sync";
 import { api } from "./api";
 
 const getBaseUrl = () => {
@@ -76,10 +75,7 @@ export function TrpcProvider({ children }: { children: ReactNode }) {
 
   return (
     <api.Provider client={trpcClient} queryClient={queryClient}>
-      <QueryClientProvider client={queryClient}>
-        <AuthStateSync />
-        {children}
-      </QueryClientProvider>
+      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
     </api.Provider>
   );
 }

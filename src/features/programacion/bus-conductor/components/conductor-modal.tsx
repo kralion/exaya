@@ -1,7 +1,7 @@
-import { api } from "@/utils/api";
 import { Button, Divider, Modal, Space, Tag, Typography } from "antd";
 import { useState } from "react";
 import { confirmDelete } from "@/components/common/confirm-delete";
+import { useConductor, useDeleteConductor } from "@/shared/api/bus-conductor/queries";
 
 const { Title, Text } = Typography;
 
@@ -18,14 +18,9 @@ export default function ConductorModal({
   setConductorIdToEdit,
   setIsModalOpen,
 }: TProps) {
-  const conductorDeleteMutation = api.conductores.deleteConductor.useMutation();
+  const conductorDeleteMutation = useDeleteConductor();
   const [open, setOpen] = useState(false);
-  const { data: conductorSingle } = api.conductores.getConductorById.useQuery(
-    {
-      id,
-    },
-    { enabled: open }
-  );
+  const { data: conductorSingle } = useConductor(id, { enabled: open });
   const showDeleteConfirm = (id: string) => {
     confirmDelete({
       title: "Estas segur@ de eliminar a este conductor ?",

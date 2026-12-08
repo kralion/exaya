@@ -1,20 +1,18 @@
-import { createBrowserClient } from "@supabase/ssr";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { create } from "zustand";
 
-let browserClient: SupabaseClient | null = null;
+import { getSupabase } from "@/lib/supabase/browser";
+import type { Database } from "@/types/public.types";
 
-/** Creates the browser client on first use, so importing the store is safe. */
-export const getSupabaseBrowser = (): SupabaseClient => {
-  browserClient ??= createBrowserClient(
-    import.meta.env.VITE_SUPABASE_URL,
-    import.meta.env.VITE_SUPABASE_ANON_KEY
-  );
-  return browserClient;
-};
+/**
+ * The client itself lives in `src/lib/supabase/browser.ts` so the data layer (los
+ * `db.ts` de cada feature y los de `src/shared/api`) y este store comparten una sola
+ * instancia. Se mantiene el nombre exportado porque el ciclo de auth lo importa.
+ */
+export const getSupabaseBrowser = (): SupabaseClient<Database> => getSupabase();
 
 interface SupabaseStore {
-  getClient: () => SupabaseClient;
+  getClient: () => SupabaseClient<Database>;
 }
 
 export const useSupabaseStore = create<SupabaseStore>(() => ({

@@ -1,15 +1,19 @@
+import { Navigate, createFileRoute } from "@tanstack/react-router";
+
+import { useAuth } from "@/hooks/use-auth";
 import { Administracion } from "@/features/administracion";
-import { createFileRoute, redirect } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/_app/administracion")({
-  beforeLoad: ({ context }) => {
-    if (context.session?.user.rol !== "ADMIN") {
-      throw redirect({ to: "/" });
-    }
-  },
   component: AdministracionPage,
 });
 
 function AdministracionPage() {
+  // `_app` already guarantees an authenticated user; this narrows the role.
+  const { user } = useAuth();
+
+  if (user?.rol !== "ADMIN") {
+    return <Navigate to="/" replace />;
+  }
+
   return <Administracion />;
 }

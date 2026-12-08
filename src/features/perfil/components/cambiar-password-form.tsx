@@ -1,3 +1,4 @@
+import { asAppError } from "@/lib/supabase/errors";
 import { useMessageStore } from "@/stores/message-store";
 import { api } from "@/utils/api";
 import { Button, Form, Input, Typography } from "antd";
@@ -19,8 +20,8 @@ export function CambiarPasswordForm() {
       openMessage({ content: response.message, type: "success", duration: 3 });
       form.resetFields();
     },
-    onError: (error) => {
-      openMessage({ content: error.message, type: "error", duration: 3 });
+    onError: (error: unknown) => {
+      openMessage({ content: asAppError(error).message, type: "error", duration: 3 });
     },
   });
 

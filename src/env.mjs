@@ -6,7 +6,8 @@ import { z } from "zod";
  */
 const server = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]),
-  DATABASE_URL: z.string().min(1),
+  // Solo para ejecutar los SQL a mano; el runtime ya no la usa.
+  DATABASE_URL: z.string().min(1).optional(),
   // Optional integrations: their absence must not prevent the app from booting.
   API_RENIEC_TOKEN: z.string().min(1).optional(),
   API_RENIEC_URL: z.string().min(1).optional(),

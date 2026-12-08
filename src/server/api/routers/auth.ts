@@ -2,24 +2,18 @@ import { env } from "@/env.mjs";
 import { signUpSchema } from "@/schemas";
 import { createTRPCRouter, publicProcedure } from "@/server/api/trpc";
 import { createSupabaseAdminClient } from "@/server/supabase/admin-client";
-import { usernameToAuthEmail } from "@/shared/auth/auth-email";
 import { TRPCError } from "@trpc/server";
-import { hashSync } from "bcrypt";
+import { nanoid } from "nanoid";
 
-/** Prisma requires a password column; auth is enforced by Supabase only. */
-const PLACEHOLDER_PASSWORD_HASH = hashSync("supabase-auth-only", 10);
-
+/**
+ * Autoregistro por invitación. Las credenciales viven solo en Supabase Auth; la fila
+ * `Usuario` guarda el perfil y el vínculo `id_auth`.
+ */
 export const authRouter = createTRPCRouter({
-  session: publicProcedure.query(({ ctx }) => ctx.session),
-
-  /**
-   * Public self-registration. Mirrors `usuarios.createUser` but always creates
-   * a regular USER and does not accept a role or arbitrary defaults.
-   */
   signUp: publicProcedure
     .input(signUpSchema)
-    .mutation(async ({ input, ctx }) => {
-      // Invite-only: if no code is configured, registration stays closed.
+    .mutation(async ({ input }) => {
+      // Invite-only: si no hay código configurado, el registro queda cerrado.
       const inviteCode = env.SIGNUP_INVITE_CODE;
       if (!inviteCode || input.inviteCode !== inviteCode) {
         throw new TRPCError({
@@ -28,20 +22,20 @@ export const authRouter = createTRPCRouter({
         });
       }
 
-      const existing = await ctx.prisma.usuario.findFirst({
-        where: {
-          OR: [{ username: input.username }, { usuarioDni: input.usuarioDni }],
-        },
-        select: { username: true, usuarioDni: true },
-      });
+      const admin = createSupabaseAdminClient();
 
-      if (existing?.username === input.username) {
+      const { data: existing } = await admin
+        .from("Usuario")
+        .select("email,usuarioDni")
+        .or(`email.eq.${input.email},usuarioDni.eq.${input.usuarioDni}`)
+        .maybeSingle();
+
+      if (existing?.email === input.email) {
         throw new TRPCError({
           code: "BAD_REQUEST",
-          message: "El nombre de usuario ya existe",
+          message: "El correo ya está registrado",
         });
       }
-
       if (existing?.usuarioDni === input.usuarioDni) {
         throw new TRPCError({
           code: "BAD_REQUEST",
@@ -49,10 +43,12 @@ export const authRouter = createTRPCRouter({
         });
       }
 
-      const sede = await ctx.prisma.sede.findUnique({
-        where: { id: input.sedeId },
-        select: { id: true },
-      });
+      const { data: sede } = await admin
+        .from("Sede")
+        .select("id")
+        .eq("id", input.sedeId)
+        .maybeSingle();
+
       if (!sede) {
         throw new TRPCError({
           code: "BAD_REQUEST",
@@ -60,9 +56,8 @@ export const authRouter = createTRPCRouter({
         });
       }
 
-      const admin = createSupabaseAdminClient();
       const { data: created, error } = await admin.auth.admin.createUser({
-        email: usernameToAuthEmail(input.username),
+        email: input.email,
         password: input.password,
         email_confirm: true,
       });
@@ -74,21 +69,19 @@ export const authRouter = createTRPCRouter({
         });
       }
 
-      try {
-        await ctx.prisma.usuario.create({
-          data: {
-            username: input.username,
-            nombres: input.nombres,
-            apellidos: input.apellidos,
-            usuarioDni: input.usuarioDni,
-            telefono: input.telefono,
-            sedeId: input.sedeId,
-            password: PLACEHOLDER_PASSWORD_HASH,
-            supabaseUserId: created.user.id,
-            rol: "USER",
-          },
-        });
-      } catch {
+      const { error: insertError } = await admin.from("Usuario").insert({
+        id: nanoid(),
+        email: input.email,
+        nombres: input.nombres,
+        apellidos: input.apellidos,
+        usuarioDni: input.usuarioDni,
+        telefono: input.telefono,
+        sedeId: input.sedeId,
+        id_auth: created.user.id,
+        rol: "USER",
+      });
+
+      if (insertError) {
         await admin.auth.admin.deleteUser(created.user.id);
         throw new TRPCError({
           code: "INTERNAL_SERVER_ERROR",
@@ -96,9 +89,6 @@ export const authRouter = createTRPCRouter({
         });
       }
 
-      return {
-        status: "success",
-        message: "Cuenta creada",
-      };
+      return { status: "success", message: "Cuenta creada" };
     }),
 });

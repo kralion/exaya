@@ -1,3 +1,4 @@
+import { asAppError } from "@/lib/supabase/errors";
 import { api } from "@/utils/api";
 import {
   Button,
@@ -101,7 +102,7 @@ export const ComprarPasajeModal = ({ viajeId }: { viajeId: string }) => {
         {
           ...values,
           estado: "RESERVADO",
-          precio: viaje?.response?.tarifas[0] ?? 20,
+          precio: viaje?.response?.tarifas?.[0] ?? 20,
           metodoPago: "Tarjeta",
           destino: viaje?.response?.ruta.ciudadDestino ?? "",
           usuarioId: "clxq3f0i70001fn9x87gx9wj3",
@@ -123,9 +124,9 @@ export const ComprarPasajeModal = ({ viajeId }: { viajeId: string }) => {
             setPasajeroDNI("");
             setOpenRegister(false);
           },
-          onError: (error) => {
+          onError: (error: unknown) => {
             openMessage({
-              content: error.message,
+              content: asAppError(error).message,
               type: "error",
               duration: 3,
             });

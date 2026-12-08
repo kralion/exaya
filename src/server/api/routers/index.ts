@@ -1,13 +1,8 @@
 export { authRouter } from "./auth";
-export { boletosRouter } from "@/features/pasajes/api/boletos";
+export { boletosRouter } from "./boletos";
 export { clientesRouter } from "./clientes";
-export { viajesRouter } from "@/features/programacion/viajes/api/viajes";
-export { rutasRouter } from "./rutas";
-export { busesRouter } from "@/features/programacion/bus-conductor/api/buses";
-export { conductoresRouter } from "@/features/programacion/bus-conductor/api/conductores";
-export { usuariosRouter } from "@/features/administracion/api/usuarios";
-export { encomiendasRouter } from "@/features/encomiendas/api/encomiendas";
-export { pasajesRouter } from "@/features/pasajes/api/pasajes";
+export { encomiendasRouter } from "./encomiendas";
+export { perfilRouter } from "./perfil";
 export { sedesRouter } from "./sedes";
-export { perfilRouter } from "@/features/perfil/api/perfil";
 export { sharedRouter } from "./shared";
+export { usuariosRouter } from "./usuarios";

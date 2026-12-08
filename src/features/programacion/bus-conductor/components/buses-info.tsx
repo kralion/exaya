@@ -1,4 +1,3 @@
-import { api, type RouterOutputs } from "@/utils/api";
 import { useState } from "react";
 import { Button, Image, Space, Tag } from "antd";
 import { DataTable } from "@/components/common/data-table";
@@ -7,17 +6,14 @@ import { confirmDelete } from "@/components/common/confirm-delete";
 import type { ColumnsType } from "antd/es/table";
 import { Edit, PlusCircle, Trash2 } from "lucide-react";
 import { BusForm } from "./bus-form";
-
-type BusRow = RouterOutputs["buses"]["getAllBuses"][number];
+import { useBuses, useDeleteBus } from "@/shared/api/bus-conductor/queries";
+import type { BusRow } from "@/shared/api/bus-conductor/types";
 
 export function BusesInformacion() {
-  const { data: buses, isLoading } = api.buses.getAllBuses.useQuery();
+  const { data: buses, isLoading } = useBuses();
   const [busIdToEdit, setBusIdToEdit] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const utils = api.useUtils();
-  const deleteBusMutation = api.buses.deleteBus.useMutation({
-    onSuccess: () => utils.buses.getAllBuses.invalidate(),
-  });
+  const deleteBusMutation = useDeleteBus();
 
   const columns: ColumnsType<BusRow> = [
     {

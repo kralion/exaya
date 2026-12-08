@@ -1,29 +1,24 @@
 import {
   createFileRoute,
   Link,
-  redirect,
+  Navigate,
   useNavigate,
-  useRouter,
 } from "@tanstack/react-router";
 import { Button, Form, Input, message, Select, Typography } from "antd";
 import { useState } from "react";
 
 import { useSupabaseBrowser } from "@/stores/supabase-store";
-import { usernameToAuthEmail } from "@/shared/auth/auth-email";
+import { refreshAuth } from "@/auth/auth-lifecycle";
+import { useAuth } from "@/hooks/use-auth";
 import { api } from "@/utils/api";
 
 export const Route = createFileRoute("/registro")({
-  beforeLoad: ({ context }) => {
-    if (context.session) {
-      throw redirect({ to: "/" });
-    }
-  },
   component: RegisterPage,
 });
 
 type RegisterValues = {
   inviteCode: string;
-  username: string;
+  email: string;
   password: string;
   confirmPassword: string;
   nombres: string;
@@ -35,8 +30,8 @@ type RegisterValues = {
 
 function RegisterPage() {
   const navigate = useNavigate();
-  const router = useRouter();
   const supabase = useSupabaseBrowser();
+  const { status } = useAuth();
   const sedes = api.sedes.getAllSedes.useQuery();
   const signUp = api.auth.signUp.useMutation();
   const [loading, setLoading] = useState(false);
@@ -46,7 +41,7 @@ function RegisterPage() {
     try {
       await signUp.mutateAsync({
         inviteCode: values.inviteCode,
-        username: values.username,
+        email: values.email,
         password: values.password,
         nombres: values.nombres,
         apellidos: values.apellidos,
@@ -56,7 +51,7 @@ function RegisterPage() {
       });
 
       const { error } = await supabase.auth.signInWithPassword({
-        email: usernameToAuthEmail(values.username),
+        email: values.email.trim(),
         password: values.password,
       });
       if (error) {
@@ -64,7 +59,7 @@ function RegisterPage() {
         return;
       }
 
-      await router.invalidate();
+      await refreshAuth();
       await navigate({ to: "/" });
     } catch (error) {
       void message.error(
@@ -74,6 +69,10 @@ function RegisterPage() {
       setLoading(false);
     }
   };
+
+  if (status === "authenticated") {
+    return <Navigate to="/" replace />;
+  }
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center p-6">
@@ -94,18 +93,14 @@ function RegisterPage() {
           <Input autoComplete="off" />
         </Form.Item>
         <Form.Item
-          label="Usuario"
-          name="username"
+          label="Correo"
+          name="email"
           rules={[
-            { required: true, message: "Ingresa un usuario" },
-            { min: 3, message: "Mínimo 3 caracteres" },
-            {
-              pattern: /^[a-zA-Z0-9._-]+$/,
-              message: "Solo letras, números, punto, guion y guion bajo",
-            },
+            { required: true, message: "Ingresa tu correo" },
+            { type: "email", message: "Correo inválido" },
           ]}
         >
-          <Input autoComplete="username" />
+          <Input type="email" autoComplete="email" />
         </Form.Item>
         <Form.Item
           label="Nombres"

@@ -1,3 +1,5 @@
+import { useBoletosPorViajeId } from "@/shared/api/boletos/queries";
+
 import { api } from "@/utils/api";
 import { Tag } from "antd";
 import { DataTable } from "@/components/common/data-table";
@@ -51,10 +53,7 @@ const columns: ColumnsType = [
 ];
 
 export function PasajerosManifiestoTable({ viajeId }: { viajeId: string }) {
-  const { data: pasajeros, isLoading } =
-    api.pasajes.getBoletosByViajeId.useQuery({
-      id: viajeId,
-    });
+  const { data: pasajeros, isLoading } = useBoletosPorViajeId(viajeId);
   interface Pasajero {
     pasajeroNombres: string;
     pasajeroApellidos: string;
@@ -63,12 +62,8 @@ export function PasajerosManifiestoTable({ viajeId }: { viajeId: string }) {
     estado: BoletoEstado;
   }
 
-  interface PasajerosResponse {
-    response: Pasajero[];
-  }
-
-  const filteredPasajeros = (pasajeros as PasajerosResponse)?.response?.filter(
-    (pasajero: Pasajero) => pasajero.estado === ("PAGADO" as BoletoEstado)
+  const filteredPasajeros = pasajeros?.filter(
+    (pasajero) => pasajero.estado === ("PAGADO" as BoletoEstado)
   );
   return (
     <DataTable

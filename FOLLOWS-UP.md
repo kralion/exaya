@@ -1,22 +1,25 @@
 # After the clone: running this locally
 
-Steps to run Exaya on a fresh machine. The repository is on Prisma 7 with a driver
-adapter, so the generated client is not committed and must be built before the app,
-the typecheck or the seed will work.
+Steps to run Exaya on a fresh machine. The repository no longer uses an ORM: the browser
+talks to the Supabase Data API (PostgREST) with the user's JWT and authorization lives in
+RLS policies. The only server code that survives is what needs `service_role` (Supabase
+Auth admin, the RENIEC token and the anonymous public flows).
+
+Design and rationale: [`docs/data-api-migration.md`](docs/data-api-migration.md).
 
 ## 0. Still pending
 
-- **`bun.lock` is out of date.** `package.json` asks for Prisma 7, but the lockfile
-  still pins Prisma 6, so `bun install --frozen-lockfile` (what CI runs) fails.
-  Run `bun install` and commit the updated `bun.lock`.
+- **`bun.lock` may be out of date.** `package.json` dropped Prisma and its adapter; if the
+  lockfile still lists them, `bun install --frozen-lockfile` (what CI runs) fails. Run
+  `bun install` and commit the updated `bun.lock`.
 - **The database password was shared in a chat.** Reset it in Supabase
   (Project Settings > Database > Reset database password) before using the
-  connection strings anywhere.
+  connection string anywhere.
 
 ## 1. Prerequisites
 
 - Bun 1.3.11 (pinned in `package.json` as `packageManager`).
-- A Supabase project with the schema applied, or any Postgres reachable by URL.
+- A Supabase project with the schema applied and the `sql/` scripts run (section 4).
 
 ```bash
 bun --version        # must be 1.3.11
@@ -28,16 +31,8 @@ bun --version        # must be 1.3.11
 bun install
 ```
 
-`bun install` triggers `postinstall`, which runs `prisma generate`. If you skipped
-scripts, or you changed `prisma/schema.prisma`, run it yourself:
-
-```bash
-bunx prisma generate
-```
-
-The client is written to `src/server/generated/prisma/`. That folder is gitignored
-(`.gitignore`, `.prettierignore`, `eslint.config.js` all skip it), so it never
-exists after a fresh clone until this step runs. Typecheck and lint fail without it.
+There is no `postinstall` and nothing to generate before the app boots: the Data API types
+are committed in `src/types/public.types.ts`.
 
 ## 3. Environment variables
 
@@ -47,52 +42,49 @@ cp .env.example .env
 
 Fill in `.env` (it is gitignored):
 
-| Variable                     | Notes                                                               |
-| ---------------------------- | ------------------------------------------------------------------- |
-| `DATABASE_URL`               | Postgres URL. Used by the runtime client **and** by migrations.     |
-| `DIRECT_URL`                 | Session pooler (port 5432). Needed for migrations through a pooler. |
-| `VITE_SUPABASE_URL`          | Supabase project URL.                                               |
-| `VITE_SUPABASE_ANON_KEY`     | Supabase anon key.                                                  |
-| `SUPABASE_SERVICE_ROLE_KEY`  | Supabase service role key. Server only.                             |
-| `API_RENIEC_URL`             | DNI lookup endpoint.                                                |
-| `API_RENIEC_TOKEN`           | DNI lookup token.                                                   |
-| `VITE_CLOUDINARY_CLOUD_NAME` | Cloudinary cloud name.                                              |
-| `SIGNUP_INVITE_CODE`         | Code required by the registration form.                             |
+| Variable                     | Notes                                                                |
+| ---------------------------- | -------------------------------------------------------------------- |
+| `VITE_SUPABASE_URL`          | Supabase project URL. Used by the browser client.                    |
+| `VITE_SUPABASE_ANON_KEY`     | Supabase anon key. Sent as the JWT; RLS is the only authorization.   |
+| `SUPABASE_SERVICE_ROLE_KEY`  | Service role key. **Server only** — bypasses RLS. Never `VITE_`-prefixed. |
+| `VITE_APP_URL`               | Base URL of the app (falls back to Netlify's `URL`/`DEPLOY_PRIME_URL`). |
+| `API_RENIEC_URL`             | DNI lookup endpoint (optional: without it, DNI validation is off).   |
+| `API_RENIEC_TOKEN`           | DNI lookup token (optional).                                         |
+| `VITE_CLOUDINARY_CLOUD_NAME` | Cloudinary cloud name (optional: photo upload).                      |
+| `CLOUDINARY_API_SECRET`      | Cloudinary secret, server only (optional).                           |
+| `SIGNUP_INVITE_CODE`         | Code required by the registration form. Unset disables sign-up.      |
+| `DATABASE_URL`               | **Optional.** Only to run the `sql/` files with `psql`; the runtime never reads it. |
 
-Both connection strings come from Supabase > Project Settings > Database:
-
-```bash
-# Transaction mode pooler (IPv4).
-DATABASE_URL="postgresql://postgres.<project-ref>:<password>@aws-0-sa-east-1.pooler.supabase.com:6543/postgres?pgbouncer=true"
-
-# Session mode pooler, used for migrations.
-DIRECT_URL="postgresql://postgres.<project-ref>:<password>@aws-0-sa-east-1.pooler.supabase.com:5432/postgres"
-```
-
-Prisma 7 changed how SSL certificates are verified. If the connection is refused
-against a Supabase pooler, that check is the first thing to look at.
+`src/env.mjs` validates these at boot; only `VITE_SUPABASE_URL`,
+`VITE_SUPABASE_ANON_KEY`, `VITE_APP_URL` and `SUPABASE_SERVICE_ROLE_KEY` are required.
 
 ## 4. Database
 
-Migrations and the client both need `prisma generate` to have run first.
+There is no migration tool and no seed script. The SQL is applied **by hand**, in order,
+in the Supabase Dashboard SQL Editor (or with `psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f
+sql/<file>`). See [`sql/README.md`](sql/README.md) for what each file does and the checks
+to run after each step.
 
-```bash
-# Apply the existing migrations (non-destructive).
-bunx prisma migrate deploy
+The order for a fresh database:
 
-# Or, during development, create and apply a new migration.
-bunx prisma migrate dev
+```text
+00_preflight_checks.sql   (read-only)
+01_link_auth_users.sql
+02_add_email.sql
+03_drop_legacy_columns.sql   (irreversible)
+04_email_required.sql        (optional, once every row is linked)
+05_initialize_session.sql
+06_rpcs.sql                  (sede_contador_ajustar + unique index on Boleto(viajeId, asiento))
 ```
 
-`prisma.config.ts` reads the datasource URL from `DIRECT_URL` (session pooler,
-port 5432), falling back to `DATABASE_URL` when only one URL is set. Migrations
-behind PgBouncer in transaction mode can fail on DDL, so keep both URLs in `.env`.
+After any schema change, **regenerate `src/types/public.types.ts`** with your own script
+and commit the result. It is generated code: never edit it by hand (`eslint` and
+`.prettierignore` both skip it).
 
-Optional seed (reads user `id = 1`, run with Bun so it needs no extra runner):
-
-```bash
-bun run db-seed
-```
+RLS and grants are **not** in `sql/`: the database is expected to arrive already configured
+with RLS enabled on all tables, one `access` policy per table, `usage` on `public` for
+`authenticated` and `service_role`, and **no** grants for `anon`. The contract those grants
+must satisfy is documented in `docs/data-api-migration.md` §5.
 
 ## 5. Run the app
 
@@ -104,7 +96,7 @@ Other scripts:
 
 ```bash
 bun run build      # vite build
-bun run start      # serve the build (Netlify output)
+bun run start      # serve the build (.output)
 ```
 
 ## 6. Checks before pushing
@@ -115,32 +107,51 @@ bun run lint       # eslint .
 bun run typecheck  # tsc --noEmit
 ```
 
-CI (`.github/workflows/ci.yml`) runs `format:check`, `lint` and `typecheck` on
-every push and pull request to `main`, after `bun install --frozen-lockfile`. A
-lockfile that disagrees with `package.json` fails the job before any check runs.
-Do not `git add` `src/server/generated/`: it is generated, and CI regenerates it.
+CI (`.github/workflows/ci.yml`) runs `format:check`, `lint` and `typecheck` on every push
+and pull request to `main`, after `bun install --frozen-lockfile`. A lockfile that
+disagrees with `package.json` fails the job before any check runs.
 
 ## 7. Deploying to Netlify
 
-Set the same variables as `.env` in the site's environment variables, then run
-`prisma generate` in the build (it already runs on install through
-`postinstall`). `DATABASE_URL` must be the pooler URL there, not the direct one.
+Set the same variables as `.env` in the site's environment variables
+(`SUPABASE_SERVICE_ROLE_KEY`, `API_RENIEC_*`, `CLOUDINARY_API_SECRET` and
+`SIGNUP_INVITE_CODE` are server-side). No `DATABASE_URL` is needed to build or serve.
 
-## 8. What changed recently
+## 8. How the data layer is organized
 
-- **Prisma 7:** `prisma-client` generator with output in `src/server/generated/prisma`,
-  no `url` in the `datasource` block, connection through `@prisma/adapter-pg`
-  (`src/server/db.ts`), `tsconfig.json` target `ES2023`, migrations reading
-  `DIRECT_URL`, and the seed run with `bun prisma/seed.ts`.
-- **Feature isolation:** `eslint.config.js` blocks a feature importing another
-  feature and blocks deep imports into a feature's `components/` or `api/`. Import
-  a feature through its `index.tsx` only. See `src/features/README.md`.
+```text
+src/lib/supabase/     browser client, AppError mapping, query keys, ids, date helpers
+src/shared/api/*      one folder per domain: types / db / services / queries
+src/server/api/       the 8 tRPC routers that still need service_role
+```
+
+- **`db.ts` is the only file that talks to PostgREST.** `services.ts` shapes rows for the
+  UI and never imports `queries.ts`.
+- **Ids are generated client-side** (`newId()`, nanoid): no table has a `DEFAULT` on `id`.
+- **Timestamps are `TIMESTAMP(3)` without time zone.** PostgREST returns
+  `"2025-02-14T13:14:01.611"` (no `Z`). Write with `toWallClock()`, never with
+  `toISOString()` — that would shift the value 5 hours.
+- **Relations that are `NOT NULL` in the database are typed as non-nullable.** PostgREST
+  infers embedded to-one relations as `| null` (it is a left join), so each `db.ts` query
+  narrows once with `as unknown as <Type>` at its single return point. Everything
+  downstream gets clean types.
+
+## 9. What changed recently
+
+- **Prisma removed.** No `prisma/`, no generated client, no `DATABASE_URL` at runtime. The
+  Data API (PostgREST) is the only way to read and write.
+- **Authorization moved to RLS.** `anon` has no grants at all: every public screen
+  (`/registro`, seat map, anonymous purchase, parcel tracking) goes through a server
+  router using the service role with reduced projections.
+- **Feature isolation:** `eslint.config.js` blocks a feature importing another feature and
+  blocks deep imports into a feature's `components/` or `api/`. Import a feature through
+  its `index.tsx` only. Cross-feature catalogs (routes, buses, drivers) live in
+  `src/shared/api/`.
 - **Zustand:** global UI state lives in `src/stores/` (`menu`, `theme`, `message`,
-  `notification`, `supabase`), so no React Context remains in app code.
-  `src/contexts/` and `src/context/` are gone; `theme-store` owns `localStorage`
-  and the `dark` class.
-- **Shared table:** every feature table uses `src/components/common/data-table.tsx`
-  for loading and empty states.
-- **Assistant:** the voice input lives in `src/features/asistente`, opened by a
-  floating button, not in the header.
+  `notification`, `supabase`). `src/contexts/` and `src/context/` are gone;
+  `theme-store` owns `localStorage` and the `dark` class.
+- **Shared table:** every feature table uses `src/components/common/data-table.tsx` for
+  loading and empty states.
+- **Assistant:** the voice input lives in `src/features/asistente`, opened by a floating
+  button, not in the header.
 - **Landing and login:** both use photos from `src/assets/images` (Pexels License).
