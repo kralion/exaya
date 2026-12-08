@@ -91,8 +91,10 @@ export default function AppLayout({ children }: LayoutProps) {
     (item) => item !== null && item.key === selectedKey
   );
   const pageTitle =
-    currentItem && currentItem.type !== "divider"
-      ? String(currentItem.label)
+    currentItem &&
+    currentItem.type !== "divider" &&
+    typeof currentItem.label === "string"
+      ? currentItem.label
       : "";
 
   return (
