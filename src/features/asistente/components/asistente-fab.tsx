@@ -1,11 +1,11 @@
 import { FloatButton } from "antd";
-import { Sparkles } from "lucide-react";
+import { StarOutlined } from "@ant-design/icons";
 
 export function AsistenteFab({ onClick }: { onClick: () => void }) {
   return (
     <FloatButton
       type="primary"
-      icon={<Sparkles size={20} />}
+      icon={<StarOutlined />}
       tooltip="Asistente"
       onClick={onClick}
     />

@@ -18,7 +18,7 @@ import {
 import type { UploadProps } from "antd";
 import { useEffect, useState } from "react";
 import { uploadFileToCloudinary } from "@/utils/cloudinary";
-import { CreditCard } from "lucide-react";
+import { CreditCardOutlined } from "@ant-design/icons";
 import styles from "./bus-conductor.module.css";
 // eslint-disable-next-line @typescript-eslint/consistent-type-imports
 import { busSchema } from "@/schemas";
@@ -160,7 +160,7 @@ export function BusForm({ busIdToEdit, isModalOpen, setIsModalOpen }: Props) {
           ]}
         >
           <Input
-            addonBefore={<CreditCard aria-label="Placa" />}
+            addonBefore={<CreditCardOutlined aria-label="Placa" />}
             placeholder="LXC-48C"
           />
         </Form.Item>

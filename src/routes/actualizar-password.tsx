@@ -14,7 +14,7 @@ import {
   Spin,
   Typography,
 } from "antd";
-import { Lock } from "lucide-react";
+import { LockOutlined } from "@ant-design/icons";
 import { useEffect, useState } from "react";
 
 import { useSupabaseBrowser } from "@/stores/supabase-store";
@@ -146,7 +146,7 @@ function UpdatePasswordPage() {
                 ]}
               >
                 <Input.Password
-                  prefix={<Lock size={16} />}
+                  prefix={<LockOutlined />}
                   autoComplete="new-password"
                 />
               </Form.Item>
@@ -169,7 +169,7 @@ function UpdatePasswordPage() {
                 ]}
               >
                 <Input.Password
-                  prefix={<Lock size={16} />}
+                  prefix={<LockOutlined />}
                   autoComplete="new-password"
                 />
               </Form.Item>

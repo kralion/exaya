@@ -1,7 +1,7 @@
 import type React from "react";
 import { Card, Typography, theme } from "antd";
 import { Link } from "@tanstack/react-router";
-import { ExternalLink } from "lucide-react";
+import { ExportOutlined } from "@ant-design/icons";
 import styles from "./control-pane-card.module.css";
 const { Title } = Typography;
 type Card = {
@@ -31,11 +31,7 @@ export const ControlPaneCard = ({
           <Title level={4} className={styles.linkTitle}>
             {cardTitle}
           </Title>
-          <ExternalLink
-            className={styles.icon}
-            style={{ color: token.colorText }}
-            aria-label="Ver más"
-          />
+          <ExportOutlined className={styles.icon} aria-label="Ver más" />
         </Link>
       }
     >

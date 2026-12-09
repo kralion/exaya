@@ -25,7 +25,7 @@ import { useMessageStore } from "@/stores/message-store";
 import { encomiendaSchema } from "@/schemas";
 import dayjs, { type Dayjs } from "dayjs";
 import { useSession } from "@/hooks/use-session";
-import { Building, Building2 } from "lucide-react";
+import { BankOutlined, ApartmentOutlined } from "@ant-design/icons";
 import { useValidarDni } from "@/shared/api/clientes/queries";
 import { useEffect, useState } from "react";
 import type { z } from "zod";
@@ -478,7 +478,7 @@ export function EncomiendasForm({
                 },
               ]}
             >
-              <Input className={styles.full} addonBefore={<Building />} />
+              <Input className={styles.full} addonBefore={<BankOutlined />} />
             </Form.Item>
             <Form.Item
               name="ruc"
@@ -487,7 +487,7 @@ export function EncomiendasForm({
             >
               <Input
                 type="number"
-                addonBefore={<Building2 />}
+                addonBefore={<ApartmentOutlined />}
                 maxLength={11}
                 className={styles.full}
               />

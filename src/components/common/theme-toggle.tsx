@@ -1,6 +1,6 @@
 import { useThemeStore } from "@/stores/theme-store";
 import { Button } from "antd";
-import { Moon, Sun } from "lucide-react";
+import { MoonOutlined, SunOutlined } from "@ant-design/icons";
 
 /** Toggle button for switching between light and dark themes. */
 export default function ThemeToggle() {
@@ -14,7 +14,7 @@ export default function ThemeToggle() {
       shape="circle"
       aria-label={isDark ? "Activar modo claro" : "Activar modo oscuro"}
       title={isDark ? "Modo claro" : "Modo oscuro"}
-      icon={isDark ? <Sun size={18} /> : <Moon size={18} />}
+      icon={isDark ? <SunOutlined /> : <MoonOutlined />}
       onClick={() => setMode(isDark ? "light" : "dark")}
     />
   );

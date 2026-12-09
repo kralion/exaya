@@ -7,7 +7,7 @@ import { TableToolbar } from "@/components/common/table-toolbar";
 import { TableActions } from "@/components/common/table-actions";
 import { confirmDelete } from "@/components/common/confirm-delete";
 import type { ColumnsType } from "antd/es/table";
-import { Trash2, Edit, Bus, PlusCircle } from "lucide-react";
+import { DeleteOutlined, EditOutlined, CarOutlined, PlusCircleOutlined } from "@ant-design/icons";
 import { useState } from "react";
 import styles from "./programacion-viajes-table.module.css";
 
@@ -76,11 +76,7 @@ export function ProgramacionTable({
 
       render: (bus: { placa: string; id: string }) => (
         <Tooltip className={styles.pointer} key={bus.id} title={bus.placa}>
-          <Bus
-            strokeWidth={1}
-            size={25}
-            style={{ color: token.colorTextSecondary }}
-          />
+          <CarOutlined />
         </Tooltip>
       ),
     },
@@ -141,7 +137,7 @@ export function ProgramacionTable({
             {
               key: "editar",
               label: "Editar",
-              icon: <Edit size={15} />,
+              icon: <EditOutlined />,
               onClick: () => {
                 setIdToEdit(id);
                 setIsModalOpen(true);
@@ -150,7 +146,7 @@ export function ProgramacionTable({
             {
               key: "eliminar",
               label: "Eliminar",
-              icon: <Trash2 size={15} />,
+              icon: <DeleteOutlined />,
               danger: true,
               onClick: () =>
                 confirmDelete({
@@ -175,7 +171,7 @@ export function ProgramacionTable({
         actions={
           <Button
             type="primary"
-            icon={<PlusCircle size={15} />}
+            icon={<PlusCircleOutlined />}
             onClick={() => {
               setIdToEdit("");
               setIsModalOpen(true);

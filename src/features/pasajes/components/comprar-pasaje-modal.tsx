@@ -21,7 +21,7 @@ import {
 import { customAlphabet } from "nanoid";
 import type React from "react";
 import { useState } from "react";
-import { Square } from "lucide-react";
+import { BorderOutlined } from "@ant-design/icons";
 import type { z } from "zod";
 // eslint-disable-next-line @typescript-eslint/consistent-type-imports
 import { boletoSchema } from "@/schemas";
@@ -241,7 +241,7 @@ export const ComprarPasajeModal = ({ viajeId }: { viajeId: string }) => {
                   rootClassName={styles.legendItem}
                   type="success"
                 >
-                  <Square style={{ color: token.colorSuccess }} size={15} />
+                  <BorderOutlined />
                   Vendido
                 </Text>
                 <Text
@@ -249,14 +249,14 @@ export const ComprarPasajeModal = ({ viajeId }: { viajeId: string }) => {
                   rootClassName={styles.legendItem}
                   type="warning"
                 >
-                  <Square style={{ color: token.colorWarning }} size={15} />
+                  <BorderOutlined />
                   Reservado
                 </Text>
                 <Text
                   className={styles.legendText}
                   rootClassName={styles.legendItem}
                 >
-                  <Square style={{ color: token.colorTextTertiary }} size={15} />
+                  <BorderOutlined />
                   Disponible
                 </Text>
               </Space>

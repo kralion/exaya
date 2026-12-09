@@ -3,7 +3,7 @@ import { Tag, Tooltip } from "antd";
 import { DataTable } from "@/components/common/data-table";
 import type { ColumnsType } from "antd/es/table";
 import type { AnyObject } from "antd/lib/_util/type";
-import { Filter } from "lucide-react";
+import { FilterOutlined } from "@ant-design/icons";
 const IGV_RATE = 0.18;
 interface Ruta {
   ciudadOrigen: string;
@@ -33,7 +33,7 @@ export default function TableContable() {
       key: "ruta",
       filters: filterItems,
       filterOnClose: true,
-      filterIcon: <Filter size={16} />,
+      filterIcon: <FilterOutlined />,
       width: "25%",
       render: (ruta: { ciudadOrigen: string; ciudadDestino: string }) =>
         `${ruta.ciudadOrigen} - ${ruta.ciudadDestino}`,

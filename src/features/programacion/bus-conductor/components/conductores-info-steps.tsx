@@ -4,7 +4,7 @@ import { TableToolbar } from "@/components/common/table-toolbar";
 import { TableActions } from "@/components/common/table-actions";
 import { confirmDelete } from "@/components/common/confirm-delete";
 import type { ColumnsType } from "antd/es/table";
-import { CheckCircle, XCircle, Edit, PlusCircle, Trash2 } from "lucide-react";
+import { CheckCircleOutlined, CloseCircleOutlined, EditOutlined, PlusCircleOutlined, DeleteOutlined } from "@ant-design/icons";
 import { useState } from "react";
 import layout from "@/styles/stack.module.css";
 import { ConductorForm } from "./conductor-form";
@@ -59,9 +59,9 @@ export function ConductoresInformacion() {
       key: "disponibilidad",
       render: (disponibilidad: boolean) =>
         disponibilidad ? (
-          <CheckCircle style={{ color: token.colorSuccess }} />
+          <CheckCircleOutlined />
         ) : (
-          <XCircle style={{ color: token.colorError }} />
+          <CloseCircleOutlined />
         ),
     },
     {
@@ -73,7 +73,7 @@ export function ConductoresInformacion() {
             {
               key: "editar",
               label: "Editar",
-              icon: <Edit size={15} />,
+              icon: <EditOutlined />,
               onClick: () => {
                 setConductorIdToEdit(conductor.id);
                 setIsModalOpen(true);
@@ -82,7 +82,7 @@ export function ConductoresInformacion() {
             {
               key: "eliminar",
               label: "Eliminar",
-              icon: <Trash2 size={15} />,
+              icon: <DeleteOutlined />,
               danger: true,
               onClick: () =>
                 confirmDelete({
@@ -105,7 +105,7 @@ export function ConductoresInformacion() {
         actions={
           <Button
             type="primary"
-            icon={<PlusCircle size={15} />}
+            icon={<PlusCircleOutlined />}
             onClick={() => {
               setConductorIdToEdit("");
               setIsModalOpen(true);

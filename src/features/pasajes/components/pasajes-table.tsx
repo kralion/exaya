@@ -3,7 +3,7 @@ import { Button, Space, Tag, Tooltip, Typography, theme } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import { type Dayjs } from "dayjs";
 import { useSession } from "@/hooks/use-session";
-import { Filter, Bus } from "lucide-react";
+import { FilterOutlined, CarOutlined } from "@ant-design/icons";
 import { DataTable } from "@/components/common/data-table";
 import { TableActions } from "@/components/common/table-actions";
 import { ComprarPasajeModal } from "./comprar-pasaje-modal";
@@ -57,7 +57,7 @@ export function PasajesTable({ dayQuery }: { dayQuery: Dayjs }) {
       render: (ruta: { ciudadOrigen: string }) => ruta.ciudadOrigen,
       filterOnClose: true,
       filters: origenFilterItems,
-      filterIcon: <Filter size={16} />,
+      filterIcon: <FilterOutlined />,
       onFilter: (value, record: AnyObject) =>
         (record as Viaje).ruta.ciudadOrigen.includes(value as string),
     },
@@ -68,7 +68,7 @@ export function PasajesTable({ dayQuery }: { dayQuery: Dayjs }) {
       render: (ruta: { ciudadDestino: string }) => ruta.ciudadDestino,
       filterOnClose: true,
       filters: destinoFilterItems,
-      filterIcon: <Filter size={16} />,
+      filterIcon: <FilterOutlined />,
       onFilter: (value, record: AnyObject) =>
         (record as Viaje).ruta?.ciudadDestino?.includes(value as string),
     },
@@ -111,11 +111,7 @@ export function PasajesTable({ dayQuery }: { dayQuery: Dayjs }) {
       key: "placaBus",
       render: (bus: { placa: string }) => (
         <Tooltip className={styles.pointer} title={bus.placa}>
-          <Bus
-            strokeWidth={1}
-            size={25}
-            style={{ color: token.colorTextSecondary }}
-          />
+          <CarOutlined />
         </Tooltip>
       ),
     },

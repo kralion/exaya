@@ -5,7 +5,7 @@ import { TableToolbar } from "@/components/common/table-toolbar";
 import { TableActions } from "@/components/common/table-actions";
 import { confirmDelete } from "@/components/common/confirm-delete";
 import type { ColumnsType } from "antd/es/table";
-import { Edit, PlusCircle, Trash2 } from "lucide-react";
+import { EditOutlined, PlusCircleOutlined, DeleteOutlined } from "@ant-design/icons";
 import layout from "@/styles/stack.module.css";
 import styles from "./bus-conductor.module.css";
 import { BusForm } from "./bus-form";
@@ -53,7 +53,7 @@ export function BusesInformacion() {
             {
               key: "editar",
               label: "Editar",
-              icon: <Edit size={15} />,
+              icon: <EditOutlined />,
               onClick: () => {
                 setBusIdToEdit(bus.id);
                 setIsModalOpen(true);
@@ -62,7 +62,7 @@ export function BusesInformacion() {
             {
               key: "eliminar",
               label: "Eliminar",
-              icon: <Trash2 size={15} />,
+              icon: <DeleteOutlined />,
               danger: true,
               onClick: () =>
                 confirmDelete({
@@ -83,7 +83,7 @@ export function BusesInformacion() {
         actions={
           <Button
             type="primary"
-            icon={<PlusCircle size={15} />}
+            icon={<PlusCircleOutlined />}
             onClick={() => {
               setBusIdToEdit("");
               setIsModalOpen(true);

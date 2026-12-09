@@ -10,8 +10,6 @@ declare module "*.jpg" {
   export default src;
 }
 
-declare module "aos";
-
 interface ImportMetaEnv {
   readonly VITE_APP_URL: string;
   readonly VITE_CLOUDINARY_CLOUD_NAME: string;

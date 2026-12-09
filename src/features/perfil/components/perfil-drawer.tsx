@@ -1,7 +1,6 @@
-import { Button, Divider, Drawer, Grid, Space, Switch, Tabs } from "antd";
+import { Button, Divider, Drawer, Grid, Space, Tabs } from "antd";
 import { useSignOut } from "@/hooks/use-session";
-import { useThemeStore } from "@/stores/theme-store";
-import { LogOut } from "lucide-react";
+import { LogoutOutlined } from "@ant-design/icons";
 
 import { CambiarPasswordForm } from "./cambiar-password-form";
 import { PerfilForm } from "./perfil-form";
@@ -15,10 +14,7 @@ export function PerfilDrawer({
   onClose: () => void;
 }) {
   const screens = Grid.useBreakpoint();
-  const mode = useThemeStore((state) => state.mode);
-  const setMode = useThemeStore((state) => state.setMode);
   const signOut = useSignOut();
-  const isDark = mode === "dark";
 
   const handleSignOut = () => {
     void signOut();
@@ -41,25 +37,13 @@ export function PerfilDrawer({
               <Space direction="vertical" className={styles.panel} size="middle">
                 <PerfilForm />
                 <Divider />
-                <Space
-                  direction="horizontal"
-                  align="center"
-                  className={styles.fullWidth}
-                  size="large"
-                >
-                  <span>{isDark ? "Tema Claro" : "Tema Oscuro"}</span>
-                  <Switch
-                    checked={isDark}
-                    onChange={(checked) => setMode(checked ? "dark" : "light")}
-                  />
-                </Space>
                 <Button
                   type="primary"
                   danger
                   className={styles.signOut}
                   onClick={handleSignOut}
                 >
-                  <LogOut size={16} />
+                  <LogoutOutlined />
                   Salir
                 </Button>
               </Space>
