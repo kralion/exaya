@@ -97,7 +97,7 @@ export default function AppLayout({ children }: LayoutProps) {
       : "";
 
   return (
-    <Layout hasSider style={{ height: "100vh" }}>
+    <Layout hasSider>
       <Sider
         className="app-sider-overlay"
         breakpoint="lg"
@@ -131,7 +131,7 @@ export default function AppLayout({ children }: LayoutProps) {
           }}
         />
       </Sider>
-      <Layout style={{ height: "100%" }}>
+      <Layout>
         <Header style={{ padding: 0 }}>
           <div className={styles.headerRow}>
             <div className={styles.headerTitle}>

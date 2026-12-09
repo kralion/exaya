@@ -17,9 +17,9 @@ import { Route as RecuperarPasswordRouteImport } from './routes/recuperar-passwo
 import { Route as RegistroRouteImport } from './routes/registro'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as AppAdministracionRouteImport } from './routes/_app/administracion'
+import { Route as AppBoletosRouteImport } from './routes/_app/boletos'
 import { Route as AppContableRouteImport } from './routes/_app/contable'
 import { Route as AppEncomiendasRouteImport } from './routes/_app/encomiendas'
-import { Route as AppBoletosRouteImport } from './routes/_app/boletos'
 import { Route as EncomiendasRastreoRouteImport } from './routes/encomiendas/rastreo'
 import { Route as AppProgramacionComprobantesRouteImport } from './routes/_app/programacion/comprobantes'
 import { Route as AppViajeViajeIdRouteImport } from './routes/_app/viaje/$viajeId'
@@ -63,6 +63,11 @@ const AppAdministracionRoute = AppAdministracionRouteImport.update({
   path: '/administracion',
   getParentRoute: () => AppRoute,
 } as any)
+const AppBoletosRoute = AppBoletosRouteImport.update({
+  id: '/boletos',
+  path: '/boletos',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppContableRoute = AppContableRouteImport.update({
   id: '/contable',
   path: '/contable',
@@ -71,11 +76,6 @@ const AppContableRoute = AppContableRouteImport.update({
 const AppEncomiendasRoute = AppEncomiendasRouteImport.update({
   id: '/encomiendas',
   path: '/encomiendas',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppBoletosRoute = AppBoletosRouteImport.update({
-  id: '/boletos',
-  path: '/boletos',
   getParentRoute: () => AppRoute,
 } as any)
 const EncomiendasRastreoRoute = EncomiendasRastreoRouteImport.update({
@@ -103,9 +103,9 @@ export interface FileRoutesByFullPath {
   '/recuperar-password': typeof RecuperarPasswordRoute
   '/registro': typeof RegistroRoute
   '/administracion': typeof AppAdministracionRoute
+  '/boletos': typeof AppBoletosRoute
   '/contable': typeof AppContableRoute
   '/encomiendas': typeof AppEncomiendasRoute
-  '/boletos': typeof AppBoletosRoute
   '/encomiendas/rastreo': typeof EncomiendasRastreoRoute
   '/programacion/comprobantes': typeof AppProgramacionComprobantesRoute
   '/viaje/$viajeId': typeof AppViajeViajeIdRoute
@@ -117,9 +117,9 @@ export interface FileRoutesByTo {
   '/recuperar-password': typeof RecuperarPasswordRoute
   '/registro': typeof RegistroRoute
   '/administracion': typeof AppAdministracionRoute
+  '/boletos': typeof AppBoletosRoute
   '/contable': typeof AppContableRoute
   '/encomiendas': typeof AppEncomiendasRoute
-  '/boletos': typeof AppBoletosRoute
   '/encomiendas/rastreo': typeof EncomiendasRastreoRoute
   '/': typeof AppIndexRoute
   '/programacion/comprobantes': typeof AppProgramacionComprobantesRoute
@@ -134,9 +134,9 @@ export interface FileRoutesById {
   '/recuperar-password': typeof RecuperarPasswordRoute
   '/registro': typeof RegistroRoute
   '/_app/administracion': typeof AppAdministracionRoute
+  '/_app/boletos': typeof AppBoletosRoute
   '/_app/contable': typeof AppContableRoute
   '/_app/encomiendas': typeof AppEncomiendasRoute
-  '/_app/boletos': typeof AppBoletosRoute
   '/encomiendas/rastreo': typeof EncomiendasRastreoRoute
   '/_app/': typeof AppIndexRoute
   '/_app/programacion/comprobantes': typeof AppProgramacionComprobantesRoute
@@ -152,9 +152,9 @@ export interface FileRouteTypes {
     | '/recuperar-password'
     | '/registro'
     | '/administracion'
+    | '/boletos'
     | '/contable'
     | '/encomiendas'
-    | '/boletos'
     | '/encomiendas/rastreo'
     | '/programacion/comprobantes'
     | '/viaje/$viajeId'
@@ -166,9 +166,9 @@ export interface FileRouteTypes {
     | '/recuperar-password'
     | '/registro'
     | '/administracion'
+    | '/boletos'
     | '/contable'
     | '/encomiendas'
-    | '/boletos'
     | '/encomiendas/rastreo'
     | '/'
     | '/programacion/comprobantes'
@@ -182,9 +182,9 @@ export interface FileRouteTypes {
     | '/recuperar-password'
     | '/registro'
     | '/_app/administracion'
+    | '/_app/boletos'
     | '/_app/contable'
     | '/_app/encomiendas'
-    | '/_app/boletos'
     | '/encomiendas/rastreo'
     | '/_app/'
     | '/_app/programacion/comprobantes'
@@ -259,6 +259,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAdministracionRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/boletos': {
+      id: '/_app/boletos'
+      path: '/boletos'
+      fullPath: '/boletos'
+      preLoaderRoute: typeof AppBoletosRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/contable': {
       id: '/_app/contable'
       path: '/contable'
@@ -271,13 +278,6 @@ declare module '@tanstack/react-router' {
       path: '/encomiendas'
       fullPath: '/encomiendas'
       preLoaderRoute: typeof AppEncomiendasRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/boletos': {
-      id: '/_app/boletos'
-      path: '/boletos'
-      fullPath: '/boletos'
-      preLoaderRoute: typeof AppBoletosRouteImport
       parentRoute: typeof AppRoute
     }
     '/encomiendas/rastreo': {
@@ -306,9 +306,9 @@ declare module '@tanstack/react-router' {
 
 interface AppRouteChildren {
   AppAdministracionRoute: typeof AppAdministracionRoute
+  AppBoletosRoute: typeof AppBoletosRoute
   AppContableRoute: typeof AppContableRoute
   AppEncomiendasRoute: typeof AppEncomiendasRoute
-  AppBoletosRoute: typeof AppBoletosRoute
   AppIndexRoute: typeof AppIndexRoute
   AppProgramacionComprobantesRoute: typeof AppProgramacionComprobantesRoute
   AppViajeViajeIdRoute: typeof AppViajeViajeIdRoute
@@ -316,9 +316,9 @@ interface AppRouteChildren {
 
 const AppRouteChildren: AppRouteChildren = {
   AppAdministracionRoute: AppAdministracionRoute,
+  AppBoletosRoute: AppBoletosRoute,
   AppContableRoute: AppContableRoute,
   AppEncomiendasRoute: AppEncomiendasRoute,
-  AppBoletosRoute: AppBoletosRoute,
   AppIndexRoute: AppIndexRoute,
   AppProgramacionComprobantesRoute: AppProgramacionComprobantesRoute,
   AppViajeViajeIdRoute: AppViajeViajeIdRoute,

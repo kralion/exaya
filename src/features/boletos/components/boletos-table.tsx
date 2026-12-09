@@ -12,7 +12,11 @@ import {
   CarOutlined,
   DeleteOutlined,
   EditOutlined,
+  FileTextOutlined,
   FilterOutlined,
+  InboxOutlined,
+  IeOutlined,
+  PlusCircleOutlined,
 } from "@ant-design/icons";
 import { DataTable } from "@/components/common/data-table";
 import { TableActions } from "@/components/common/table-actions";
@@ -190,6 +194,7 @@ export function BoletosTable({
           items={[
             {
               key: "boleto",
+              icon: <PlusCircleOutlined />,
               label: (
                 <div>
                   <RegistrarPasajeModal viajeId={id} />
@@ -209,6 +214,7 @@ export function BoletosTable({
             },
             {
               key: "encomienda",
+              icon: <InboxOutlined />,
               label: "Registrar encomienda",
               onClick: () =>
                 void navigate({
@@ -218,10 +224,12 @@ export function BoletosTable({
             },
             {
               key: "manifiesto",
+              icon: <FileTextOutlined />,
               label: <Manifiesto viajeId={id} />,
             },
             {
               key: "mis-boletos",
+              icon: <IeOutlined />,
               label: <MisBoletos viajeId={id} />,
             },
             {

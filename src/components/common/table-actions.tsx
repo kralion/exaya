@@ -5,7 +5,7 @@ export function TableActions({ items }: { items: MenuProps["items"] }) {
   return (
     <Dropdown menu={{ items }} trigger={["click"]} placement="bottomRight">
       <Button
-        variant="text"
+        type='text'
         icon={<EllipsisOutlined />}
         title="Acciones"
         aria-label="Acciones"
