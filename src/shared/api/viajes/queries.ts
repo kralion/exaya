@@ -157,12 +157,11 @@ export function useDeleteViaje() {
 }
 
 /**
- * Viaje público para el mapa de asientos (`/boletos`, `/boletos/viaje/$viajeId`).
+ * Viaje para el mapa de asientos, en `/api/shared/viaje/:id`.
  *
- * Sin sesión: `anon` no tiene grants en `public`, así que va por
- * `/api/shared/viaje/:id` (Netlify Function con service role) y no por PostgREST.
- * El calendario del día ya no se expone sin sesión: `/pasajes` usa
- * `useViajesPorFechaCompleto`, que va por PostgREST y RLS lo acota a la empresa.
+ * Endpoint de sólo lectura: sirve la proyección reducida del viaje con sus
+ * boletos, sin datos de pasajeros. Lo usan el mapa de asientos y `Mis Boletos`,
+ * ya dentro de la app.
  */
 export function useViajePublico(id: string, options?: { enabled?: boolean }) {
   return useQuery({

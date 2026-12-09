@@ -48,7 +48,7 @@ export const qk = {
         params.search ?? "",
       ] as const,
     dia: (date: string) => ["Viaje", "dia", date] as const,
-    /** Sin sesión: el viaje que pinta el mapa de asientos (`/boletos`). */
+    /** Endpoint de sólo lectura: el viaje que pinta el mapa de asientos. */
     publico: (id: string) => ["Viaje", "publico", id] as const,
   },
   conductores: {

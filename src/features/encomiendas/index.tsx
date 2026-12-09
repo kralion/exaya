@@ -3,9 +3,19 @@ import { EncomiendasTable } from "./components/table";
 import { useState } from "react";
 import layout from "@/styles/stack.module.css";
 
-export function Encomiendas() {
+export function Encomiendas({
+  viajeId,
+  salida,
+}: {
+  viajeId?: string;
+  salida?: string;
+}) {
   const [encomiendaIdToEdit, setEncomiendaIdToEdit] = useState("");
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  // El viaje llega desde la acción "Registrar encomienda" de Boletos.
+  const [viajePreset, setViajePreset] = useState(
+    viajeId ? { viajeId, salida } : undefined
+  );
+  const [isModalOpen, setIsModalOpen] = useState(Boolean(viajeId));
 
   return (
     <div className={layout.stack}>
@@ -17,7 +27,12 @@ export function Encomiendas() {
         encomiendaIdToEdit={encomiendaIdToEdit}
         setEncomiendaIdToEdit={setEncomiendaIdToEdit}
         isModalOpen={isModalOpen}
-        setIsModalOpen={setIsModalOpen}
+        setIsModalOpen={(value) => {
+          setIsModalOpen(value);
+          if (!value) setViajePreset(undefined);
+        }}
+        viajeId={viajePreset?.viajeId}
+        salida={viajePreset?.salida}
       />
     </div>
   );

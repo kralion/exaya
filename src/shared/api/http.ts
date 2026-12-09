@@ -16,14 +16,9 @@ export type ApiOk<T> = { status: "success"; response: T };
 
 type ErrorBody = { code?: AppErrorCode; message?: string };
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
+async function request<T>(path: string): Promise<T> {
   const response = await fetch(`${BASE_URL}${path}`, {
-    ...init,
-    headers: {
-      accept: "application/json",
-      ...(init?.body ? { "content-type": "application/json" } : {}),
-      ...init?.headers,
-    },
+    headers: { accept: "application/json" },
   });
 
   const body = (await response.json().catch(() => null)) as
@@ -45,10 +40,6 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 export function apiGet<T>(path: string, params?: Record<string, string>) {
   const query = params ? `?${new URLSearchParams(params).toString()}` : "";
   return request<T>(`${path}${query}`);
-}
-
-export function apiPost<T>(path: string, body: unknown) {
-  return request<T>(path, { method: "POST", body: JSON.stringify(body) });
 }
 
 /**

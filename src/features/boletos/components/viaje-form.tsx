@@ -21,10 +21,10 @@ import dayjs from "dayjs";
 import { useSession } from "@/hooks/use-session";
 import { useEffect } from "react";
 import type { z } from "zod";
-import styles from "./viajes-form.module.css";
+import styles from "./viaje-form.module.css";
 const { Title, Text } = Typography;
 
-export function ViajesForm({
+export function ViajeForm({
   idToEdit,
   setIdToEdit,
   isModalOpen,

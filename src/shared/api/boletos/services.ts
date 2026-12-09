@@ -40,5 +40,6 @@ export const shapeConteoUltimos6Meses = (fechas: string[]) => {
   return { status: "success" as const, response: meses.map((m) => m.total) };
 };
 
+export const createdBoleto = () => apiDone("Boleto registrado");
 export const updatedBoleto = () => apiDone("Boleto actualizado ");
 export const deletedBoleto = () => apiDone("Boleto eliminado");

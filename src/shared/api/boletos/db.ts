@@ -12,9 +12,9 @@ import type {
 /**
  * Backend de `boletos` para la app autenticada.
  *
- * Quedan fuera de aquí (siguen en el servidor) las operaciones que usan el sitio
- * público sin sesión: `createBoleto`, `getBoletosByStatusAndViajeId` y el mapa de
- * asientos anónimo. `anon` no tiene grants, así que esas van con service role (§7).
+ * El mapa de asientos se arma con el endpoint de sólo lectura
+ * `/api/boletos/asientos`: `anon` no tiene grants en `public`, así que esa lectura
+ * va con service role (§7). Las escrituras pasan por aquí, con la sesión.
  */
 
 const CON_RELACIONES = "*,Viaje(*,Ruta(*),Usuario(*,Sede(*)))";

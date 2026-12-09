@@ -21,7 +21,6 @@ import {
   FileTextOutlined,
   HomeOutlined,
   InboxOutlined,
-  EnvironmentOutlined,
   TagsOutlined,
 } from "@ant-design/icons";
 
@@ -60,10 +59,9 @@ function getItem(
 
 const items: MenuItem[] = [
   getItem("Dashboard", "dashboard", <HomeOutlined />),
-  getItem("Pasajes", "pasajes", <TagsOutlined />),
+  getItem("Boletos", "boletos", <TagsOutlined />),
   getItem("Encomiendas", "encomiendas", <InboxOutlined />),
   getItem("Comprobantes", "programacion/comprobantes", <FileTextOutlined />),
-  getItem("Viajes", "programacion/viajes", <EnvironmentOutlined />),
   getItem("Contable", "contable", <CalculatorOutlined />),
   getItem("Administracion", "administracion", <CarOutlined />),
 ];
@@ -82,7 +80,7 @@ export default function AppLayout({ children }: LayoutProps) {
 
   useEffect(() => {
     if (pathname.startsWith("/viaje/")) {
-      setSelectedKey("pasajes");
+      setSelectedKey("boletos");
       return;
     }
     const seg = pathname.replace(/^\//, "");

@@ -38,11 +38,15 @@ export function EncomiendasForm({
   setEncomiendaIdToEdit,
   isModalOpen,
   setIsModalOpen,
+  viajeId,
+  salida,
 }: {
   encomiendaIdToEdit: string;
   setEncomiendaIdToEdit: (id: string) => void;
   isModalOpen: boolean;
   setIsModalOpen: (value: boolean) => void;
+  viajeId?: string;
+  salida?: string;
 }) {
   const [form] = Form.useForm();
   const { token } = theme.useToken();
@@ -236,6 +240,15 @@ export function EncomiendasForm({
       }
     }
   }, [singleEncomienda, encomiendaIdToEdit, form]);
+
+  // Registro desde una fila de Boletos: la encomienda va para ese viaje.
+  useEffect(() => {
+    if (!isModalOpen || encomiendaIdToEdit || !viajeId) return;
+
+    const fecha = salida ? dayjs(salida) : dayjs().startOf("day");
+    setDateQuery(fecha.startOf("day"));
+    form.setFieldsValue({ viajeId, fechaEnvio: fecha });
+  }, [isModalOpen, encomiendaIdToEdit, viajeId, salida, form]);
 
   function handleCancel() {
     setRemitenteDNI("");

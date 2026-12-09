@@ -1,15 +1,15 @@
 /**
- * Superficie pública sin sesión.
+ * Superficie pública sin sesión (sólo lecturas).
  *
  * Estas operaciones no pueden ir por PostgREST desde el navegador porque `anon` no tiene
  * grants en `public` (§5.1 del plan) y el sitio público no debe poder listar tablas
- * completas. La proyección de `Viaje` es reducida, sin datos de pasajeros.
+ * completas. La proyección de `Viaje` es reducida, sin datos de pasajeros. Las compras y
+ * registros van por PostgREST con la sesión del usuario: aquí no se escribe nada.
  *
  * Las respuestas mantienen el sobre `{ status, response }` que devolvían los procedures
  * de tRPC, para que el cliente sólo cambie de transporte y no de forma.
  */
 import { createClient } from "@supabase/supabase-js";
-import { nanoid } from "nanoid";
 
 type AppErrorCode =
   | "UNAUTHORIZED"
@@ -101,41 +101,6 @@ async function losAsientos(viajeId: string, estado: string) {
   return ok(data);
 }
 
-/**
- * Compra anónima.
- *
- * La fila no viene con `tenantId`: lo hereda del viaje. `service_role` ignora RLS, así
- * que aquí el scoping es explícito — si el viaje no existe, no se inserta nada.
- */
-async function crearBoleto(input: Record<string, unknown>) {
-  const viajeId = typeof input.viajeId === "string" ? input.viajeId : "";
-  if (!viajeId) return fail("VALIDATION", "Falta el viaje");
-
-  const { data: viaje, error: viajeError } = await db()
-    .from("Viaje")
-    .select("id,tenantId")
-    .eq("id", viajeId)
-    .maybeSingle();
-
-  if (viajeError) return fail("UNKNOWN", viajeError.message);
-  if (!viaje) return fail("NOT_FOUND", "El viaje no existe");
-
-  const { id: _id, ...boleto } = input;
-  const { error } = await db()
-    .from("Boleto")
-    .insert({
-      ...boleto,
-      id: nanoid(),
-      tenantId: (viaje as { tenantId: string }).tenantId,
-    });
-
-  if (error) return fail("UNKNOWN", error.message);
-  return ok({
-    status: "success",
-    message: `Asiento : ${String(input.asiento)} registrado `,
-  });
-}
-
 async function elRastreo(codigo: string) {
   const { data, error } = await db()
     .from("Encomienda")
@@ -199,7 +164,6 @@ export default async (request: Request) => {
   // El path configurado es /api/*, así que se quita ese prefijo.
   const path = pathname.replace(/^\/api\/?/, "");
   const segments = path.split("/").filter(Boolean);
-  const method = request.method.toUpperCase();
 
   if (segments[0] === "reniec" && segments[1]) {
     return elDni(segments[1]);
@@ -216,15 +180,6 @@ export default async (request: Request) => {
       return fail("VALIDATION", "Faltan viajeId y estado");
     }
     return losAsientos(viajeId, estado);
-  }
-
-  if (segments[0] === "boletos" && !segments[1] && method === "POST") {
-    const input = (await request.json().catch(() => null)) as Record<
-      string,
-      unknown
-    > | null;
-    if (!input) return fail("VALIDATION", "Cuerpo inválido");
-    return crearBoleto(input);
   }
 
   if (

@@ -1,4 +1,4 @@
-import { Manifiesto } from "@/features/pasajes";
+import { Manifiesto } from "@/features/boletos";
 import { createFileRoute } from "@tanstack/react-router";
 import { Typography } from "antd";
 import layout from "@/styles/stack.module.css";

@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { qk } from "@/lib/supabase/keys";
-import { apiGet, apiPost, type ApiOk } from "@/shared/api/http";
+import { apiGet, type ApiOk } from "@/shared/api/http";
 
 import {
   fetchBoletoById,
@@ -10,10 +10,12 @@ import {
   fetchBoletosPorViajeId,
   fetchFechasUltimos6Meses,
   fetchMisBoletos,
+  insertBoleto,
   patchBoleto,
   removeBoleto,
 } from "./db";
 import {
+  createdBoleto,
   deletedBoleto,
   shapeBoleto,
   shapeBoletos,
@@ -110,7 +112,7 @@ export function useDeleteBoleto() {
 }
 
 /**
- * Asientos de un viaje por estado, para el mapa de asientos sin sesión.
+ * Asientos de un viaje por estado, para el mapa de asientos.
  * Reemplaza `boletos.getBoletosByStatusAndViajeId`.
  */
 export function useAsientosOcupados(
@@ -129,20 +131,15 @@ export function useAsientosOcupados(
   });
 }
 
-/** Compra anónima: reemplaza `boletos.createBoleto`. */
-export function useCrearBoletoPublico() {
+/** Registro de un boleto desde la app: va por PostgREST con la sesión. */
+export function useCreateBoleto() {
   const invalidate = useInvalidateBoletos();
 
   return useMutation({
-    // El endpoint devuelve `{ status, response }`; el consumidor esperaba el cuerpo
-    // interno (`{ status, message }`), así que se desenvuelve aquí una sola vez.
-    mutationFn: async (input: BoletoInput) =>
-      (
-        await apiPost<ApiOk<{ status: string; message: string }>>(
-          "/boletos",
-          input
-        )
-      ).response,
+    mutationFn: async (input: BoletoInput) => {
+      await insertBoleto(input);
+      return createdBoleto();
+    },
     onSuccess: invalidate,
   });
 }

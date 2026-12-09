@@ -11,7 +11,7 @@ features/
 │   ├── api/            # Backend API routers (if needed)
 │   └── index.ts        # Feature exports
 │
-├── pasajes/            # Venta de pasajes
+├── boletos/            # Viajes del día, boletos y encomiendas del viaje
 │   ├── components/     # UI components (tables, modals, tickets)
 │   ├── api/           # boletos router
 │   └── index.ts
@@ -22,10 +22,6 @@ features/
 │   └── index.ts
 │
 ├── programacion/       # Planner (parent feature)
-│   ├── viajes/         # Sub-feature: Viajes
-│   │   ├── components/
-│   │   ├── api/        # viajes router
-│   │   └── index.ts
 │   ├── bus-conductor/  # Sub-feature: Bus y Conductor
 │   │   ├── components/
 │   │   ├── api/        # buses, conductores routers
@@ -67,7 +63,7 @@ Import from a feature only through its index. ESLint blocks deep imports
 from importing another feature:
 
 ```tsx
-import { PasajesTable } from "@/features/pasajes";
+import { BoletosTable } from "@/features/boletos";
 ```
 
 Shared UI (for example `DataTable` in `src/components/common/data-table.tsx`)

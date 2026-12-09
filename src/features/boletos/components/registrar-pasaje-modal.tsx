@@ -11,7 +11,7 @@ import { useMessageStore } from "@/stores/message-store";
 import { useViajePublico } from "@/shared/api/viajes/queries";
 import {
   useAsientosOcupados,
-  useCrearBoletoPublico,
+  useCreateBoleto,
 } from "@/shared/api/boletos/queries";
 import { useValidarDni } from "@/shared/api/clientes/queries";
 import { useSede, useAjustarContadorSede } from "@/shared/api/sedes/queries";
@@ -67,8 +67,7 @@ export const RegistrarPasajeModal = ({ viajeId }: { viajeId: string }) => {
     useState<z.infer<typeof boletoSchema>["estado"]>("DISPONIBLE");
   const { data: boletosReservados, refetch: refetchBoletosReservados } =
     useAsientosOcupados(viajeId, "RESERVADO", { enabled: open });
-  const { mutateAsync: createBoletoMutation, isLoading } =
-    useCrearBoletoPublico();
+  const { mutateAsync: createBoletoMutation, isLoading } = useCreateBoleto();
   const { mutateAsync: incrementBoletoCounter } = useAjustarContadorSede();
   const { mutateAsync: decreaseBoletoCounter } = useAjustarContadorSede();
   const selectedBoleto = viaje?.response?.boletos.find(
@@ -290,7 +289,7 @@ export const RegistrarPasajeModal = ({ viajeId }: { viajeId: string }) => {
 
   return (
     <div className={styles.desktopOnly}>
-      <Typography onClick={() => setOpen(true)}>Asientos</Typography>
+      <Typography onClick={() => setOpen(true)}>Registrar boleto</Typography>
       <Modal
         title={
           <div>

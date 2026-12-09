@@ -1,29 +1,53 @@
-import { useViajesPorFechaCompleto } from "@/shared/api/viajes/queries";
-import { Button, Space, Tag, Tooltip, Typography, theme } from "antd";
-import type { ColumnsType } from "antd/es/table";
-import { type Dayjs } from "dayjs";
+import { asAppError } from "@/lib/supabase/errors";
 import { useSession } from "@/hooks/use-session";
-import { FilterOutlined, CarOutlined } from "@ant-design/icons";
+import { useMessageStore } from "@/stores/message-store";
+import {
+  useDeleteViaje,
+  useViajesPorFechaCompleto,
+} from "@/shared/api/viajes/queries";
+import { Space, Tag, Tooltip, Typography, theme } from "antd";
+import type { ColumnsType } from "antd/es/table";
+import type { Dayjs } from "dayjs";
+import {
+  CarOutlined,
+  DeleteOutlined,
+  EditOutlined,
+  FilterOutlined,
+} from "@ant-design/icons";
 import { DataTable } from "@/components/common/data-table";
 import { TableActions } from "@/components/common/table-actions";
-import { ComprarPasajeModal } from "./comprar-pasaje-modal";
+import { confirmDelete } from "@/components/common/confirm-delete";
 import { Manifiesto } from "./manifiesto";
 import { MisBoletos } from "./mis-boletos-modal";
 import { RegistrarPasajeModal } from "./registrar-pasaje-modal";
 import { useNavigate } from "@tanstack/react-router";
 import type { AnyObject } from "antd/es/_util/type";
-import styles from "./pasajes-table.module.css";
+import styles from "./boletos-table.module.css";
+
 type Viaje = {
   ruta: {
     ciudadOrigen: string;
     ciudadDestino: string;
   };
+  salida: string;
 };
 
-export function PasajesTable({ dayQuery }: { dayQuery: Dayjs }) {
-  const { data: viajes, isLoading } = useViajesPorFechaCompleto(
-    dayQuery.format("YYYY-MM-DD")
-  );
+export function BoletosTable({
+  dayQuery,
+  setViajeIdToEdit,
+  setIsModalOpen,
+}: {
+  dayQuery: Dayjs;
+  setViajeIdToEdit: (id: string) => void;
+  setIsModalOpen: (value: boolean) => void;
+}) {
+  const {
+    data: viajes,
+    refetch,
+    isLoading,
+  } = useViajesPorFechaCompleto(dayQuery.format("YYYY-MM-DD"));
+  const deleteViajeMutation = useDeleteViaje();
+  const openMessage = useMessageStore((state) => state.openMessage);
   const navigate = useNavigate();
   const { data: session } = useSession();
   const { token } = theme.useToken();
@@ -48,6 +72,30 @@ export function PasajesTable({ dayQuery }: { dayQuery: Dayjs }) {
         index ===
         self.findIndex((v) => v.text === viaje.text && v.value === viaje.value)
     );
+
+  const handleDeleteViaje = (id: string) => {
+    deleteViajeMutation.mutate(
+      { id },
+      {
+        onSuccess: (response) => {
+          openMessage({
+            content: response.message,
+            duration: 3,
+            type: "success",
+          });
+          void refetch();
+        },
+        onError: (error: unknown) => {
+          openMessage({
+            content: asAppError(error).message,
+            duration: 3,
+            type: "error",
+          });
+        },
+      }
+    );
+  };
+
   const columns: ColumnsType = [
     {
       title: "Origen",
@@ -77,20 +125,6 @@ export function PasajesTable({ dayQuery }: { dayQuery: Dayjs }) {
       title: "Salida",
       dataIndex: "salida",
       key: "horaSalida",
-      // sorter: {
-      //   compare: (
-      //     a: {
-      //       salida: string;
-      //     },
-      //     b: {
-      //       salida: string;
-      //     }
-      //   ) => {
-      //     const dateA = new Date(a.salida);
-      //     const dateB = new Date(b.salida);
-      //     return dateA.getTime() - dateB.getTime();
-      //   },
-      // },
       render: (salida: string) => {
         const salidaFormatted = new Date(salida);
         return (
@@ -148,60 +182,71 @@ export function PasajesTable({ dayQuery }: { dayQuery: Dayjs }) {
       },
     },
     {
-      title: "",
+      title: "Acciones",
       key: "acciones",
       dataIndex: "id",
-      render: (id: string) => {
-        const items = [
-          {
-            key: "1",
-            label: (
-              <div>
-                <RegistrarPasajeModal viajeId={id} />
-                <Typography
-                  className={styles.hiddenOnDesktop}
-                  onClick={() =>
-                    void navigate({
-                      to: "/viaje/$viajeId",
-                      params: { viajeId: id },
-                    })
-                  }
-                >
-                  Asientos
-                </Typography>
-              </div>
-            ),
-          },
-          {
-            key: "2",
-            label: <Manifiesto viajeId={id} />,
-          },
-          {
-            key: "3",
-            label: <MisBoletos viajeId={id} />,
-          },
-        ];
-
-        return session ? (
-          <TableActions items={items} />
-        ) : (
-          <div>
-            <Button
-              type="primary"
-              className={styles.hiddenOnDesktop}
-              onClick={() =>
+      render: (id: string, record: Viaje) => (
+        <TableActions
+          items={[
+            {
+              key: "boleto",
+              label: (
+                <div>
+                  <RegistrarPasajeModal viajeId={id} />
+                  <Typography
+                    className={styles.hiddenOnDesktop}
+                    onClick={() =>
+                      void navigate({
+                        to: "/viaje/$viajeId",
+                        params: { viajeId: id },
+                      })
+                    }
+                  >
+                    Registrar boleto
+                  </Typography>
+                </div>
+              ),
+            },
+            {
+              key: "encomienda",
+              label: "Registrar encomienda",
+              onClick: () =>
                 void navigate({
-                  to: "/boletos/viaje/$viajeId",
-                  params: { viajeId: id },
-                })
-              }
-            >
-              Ver
-            </Button>
-            <ComprarPasajeModal viajeId={id} />
-          </div>
-        );
-      },
+                  to: "/encomiendas",
+                  search: { viajeId: id, salida: record.salida },
+                }),
+            },
+            {
+              key: "manifiesto",
+              label: <Manifiesto viajeId={id} />,
+            },
+            {
+              key: "mis-boletos",
+              label: <MisBoletos viajeId={id} />,
+            },
+            {
+              key: "editar",
+              label: "Editar viaje",
+              icon: <EditOutlined />,
+              onClick: () => {
+                setViajeIdToEdit(id);
+                setIsModalOpen(true);
+              },
+            },
+            {
+              key: "eliminar",
+              label: "Eliminar viaje",
+              icon: <DeleteOutlined />,
+              danger: true,
+              onClick: () =>
+                confirmDelete({
+                  title: "Estás segur@ de eliminar este viaje ?",
+                  onOk: () => handleDeleteViaje(id),
+                }),
+            },
+          ]}
+        />
+      ),
     },
   ];
   return (
