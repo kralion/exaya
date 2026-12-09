@@ -51,7 +51,7 @@ const useInvalidateViajes = () => {
 };
 
 /** Detalle completo para manifiesto y formulario de edición. */
-export function useViajeCompleto(id: string, options?: { enabled?: boolean }) {
+export function useViajeCompleto(id: number, options?: { enabled?: boolean }) {
   return useQuery({
     queryKey: qk.viajes.detail(id),
     queryFn: async () => shapeViajeCompleto(await fetchViajeCompleto(id)),
@@ -104,19 +104,12 @@ export function useUpdateViaje() {
   const invalidate = useInvalidateViajes();
 
   return useMutation({
-    mutationFn: async ({ id, ...input }: ViajeFormInput & { id: string }) => {
+    mutationFn: async ({ id, ...input }: ViajeFormInput & { id: number }) => {
       const viaje = normalize(input);
 
-      await patchViaje(id, {
-        usuarioId: viaje.usuarioId,
-        busId: viaje.busId,
-        rutaId: viaje.rutaId,
-        salida: viaje.salida,
-        estado: viaje.estado,
-        tarifaGeneral: viaje.tarifaGeneral,
-        tarifas: viaje.tarifas,
-      });
-      await linkConductores(id, viaje.conductores);
+      const { conductores, ...patch } = viaje;
+      await patchViaje(id, patch);
+      await linkConductores(id, conductores);
       return updatedViaje();
     },
     onSuccess: invalidate,
@@ -127,7 +120,7 @@ export function useDeleteViaje() {
   const invalidate = useInvalidateViajes();
 
   return useMutation({
-    mutationFn: async ({ id }: { id: string }) => {
+    mutationFn: async ({ id }: { id: number }) => {
       // El router viejo exigía ADMIN; RLS no distingue roles, así que el guard se queda
       // en el cliente hasta que la base tenga la policy por rol (§5.1).
       if (!esAdministrador(useAuthStore.getState().user?.rol)) {
@@ -163,7 +156,7 @@ export function useDeleteViaje() {
  * boletos, sin datos de pasajeros. Lo usan el mapa de asientos y `Mis Boletos`,
  * ya dentro de la app.
  */
-export function useViajePublico(id: string, options?: { enabled?: boolean }) {
+export function useViajePublico(id: number, options?: { enabled?: boolean }) {
   return useQuery({
     queryKey: qk.viajes.publico(id),
     queryFn: () =>

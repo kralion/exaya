@@ -2,12 +2,12 @@ import type { Database } from "@/types/public.types";
 
 type BoletoEstado = Database["public"]["Enums"]["BoletoEstado"];
 
-/** Fila cruda de `Viaje` con su bus y sus boletos, para cálculo de ocupación. */
+/** Fila cruda de `viajes` con su bus y sus boletos, para cálculo de ocupación. */
 export type ViajeOcupacionRaw = {
-  id: string;
+  id: number;
   salida: string;
-  Bus: { asientos: number } | null;
-  Boleto: { id: string; asiento: number; estado: BoletoEstado }[] | null;
+  buses: { asientos: number } | null;
+  boletos: { id: number; asiento: number; estado: BoletoEstado }[] | null;
 };
 
 /** Fila del gráfico de ocupación de viajes de hoy. */
@@ -22,11 +22,11 @@ export type OcupacionRow = {
 
 export type KpiViajeRaw = {
   salida: string;
-  salidaReal: string | null;
-  completadoAt: string | null;
+  salida_real: string | null;
+  completado_at: string | null;
   estado: Database["public"]["Enums"]["ViajeEstado"];
-  Bus: { asientos: number } | null;
-  Boleto: { estado: BoletoEstado }[] | null;
+  buses: { asientos: number } | null;
+  boletos: { estado: BoletoEstado }[] | null;
 };
 
 export type KpisSemanalesRaw = {

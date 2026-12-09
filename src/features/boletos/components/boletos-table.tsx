@@ -5,7 +5,7 @@ import {
   useDeleteViaje,
   useViajesPorFechaCompleto,
 } from "@/shared/api/viajes/queries";
-import { Space, Tag, Tooltip, Typography, theme } from "antd";
+import { Tag, Tooltip, Typography, theme } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import type { Dayjs } from "dayjs";
 import {
@@ -26,8 +26,8 @@ import styles from "./boletos-table.module.css";
 
 type Viaje = {
   ruta: {
-    ciudadOrigen: string;
-    ciudadDestino: string;
+    ciudad_origen: string;
+    ciudad_destino: string;
   };
   salida: string;
 };
@@ -38,7 +38,7 @@ export function BoletosTable({
   setIsModalOpen,
 }: {
   dayQuery: Dayjs;
-  setViajeIdToEdit: (id: string) => void;
+  setViajeIdToEdit: (id: number) => void;
   setIsModalOpen: (value: boolean) => void;
 }) {
   const {
@@ -53,8 +53,8 @@ export function BoletosTable({
   const { token } = theme.useToken();
   const origenFilterItems = ((viajes?.response as Viaje[]) || [])
     .map((viaje) => ({
-      text: viaje.ruta.ciudadOrigen,
-      value: viaje.ruta.ciudadOrigen,
+      text: viaje.ruta.ciudad_origen,
+      value: viaje.ruta.ciudad_origen,
     }))
     .filter(
       (viaje, index, self) =>
@@ -64,8 +64,8 @@ export function BoletosTable({
 
   const destinoFilterItems = ((viajes?.response as Viaje[]) || [])
     .map((viaje) => ({
-      text: viaje.ruta.ciudadDestino,
-      value: viaje.ruta.ciudadDestino,
+      text: viaje.ruta.ciudad_destino,
+      value: viaje.ruta.ciudad_destino,
     }))
     .filter(
       (viaje, index, self) =>
@@ -73,7 +73,7 @@ export function BoletosTable({
         self.findIndex((v) => v.text === viaje.text && v.value === viaje.value)
     );
 
-  const handleDeleteViaje = (id: string) => {
+  const handleDeleteViaje = (id: number) => {
     deleteViajeMutation.mutate(
       { id },
       {
@@ -102,23 +102,23 @@ export function BoletosTable({
       dataIndex: "ruta",
       responsive: ["lg"],
       key: "origen",
-      render: (ruta: { ciudadOrigen: string }) => ruta.ciudadOrigen,
+      render: (ruta: { ciudad_origen: string }) => ruta.ciudad_origen,
       filterOnClose: true,
       filters: origenFilterItems,
       filterIcon: <FilterOutlined />,
       onFilter: (value, record: AnyObject) =>
-        (record as Viaje).ruta.ciudadOrigen.includes(value as string),
+        (record as Viaje).ruta.ciudad_origen.includes(value as string),
     },
     {
       title: "Destino",
       dataIndex: "ruta",
       key: "destino",
-      render: (ruta: { ciudadDestino: string }) => ruta.ciudadDestino,
+      render: (ruta: { ciudad_destino: string }) => ruta.ciudad_destino,
       filterOnClose: true,
       filters: destinoFilterItems,
       filterIcon: <FilterOutlined />,
       onFilter: (value, record: AnyObject) =>
-        (record as Viaje).ruta?.ciudadDestino?.includes(value as string),
+        (record as Viaje).ruta?.ciudad_destino?.includes(value as string),
     },
 
     {
@@ -185,7 +185,7 @@ export function BoletosTable({
       title: "Acciones",
       key: "acciones",
       dataIndex: "id",
-      render: (id: string, record: Viaje) => (
+      render: (id: number, record: AnyObject) => (
         <TableActions
           items={[
             {
@@ -251,41 +251,6 @@ export function BoletosTable({
   ];
   return (
     <DataTable
-      expandable={{
-        expandedRowRender: (record: {
-          salida: string;
-          bus: { asientos: number };
-          boletos: any[];
-        }) => (
-          <Space className={styles.statsRow}>
-            <Space>
-              <Typography.Text type="secondary" className={styles.labelSmallLg}>
-                Salida
-              </Typography.Text>
-              <Typography.Text className={styles.value}>
-                {new Date(record.salida).toLocaleDateString()}
-              </Typography.Text>
-            </Space>
-            <Space>
-              <Typography.Text type="secondary" className={styles.labelSmallLg}>
-                Asientos
-              </Typography.Text>
-              <Typography.Text className={styles.value}>
-                {record.bus.asientos}
-              </Typography.Text>
-            </Space>
-
-            <Space>
-              <Typography.Text type="secondary" className={styles.labelWide}>
-                Ocupados
-              </Typography.Text>
-              <Typography.Text className={styles.value}>
-                {record.boletos.length}
-              </Typography.Text>
-            </Space>
-          </Space>
-        ),
-      }}
       pagination={false}
       className={styles.table}
       style={{ borderColor: token.colorBorderSecondary }}

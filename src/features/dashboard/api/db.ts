@@ -19,8 +19,8 @@ export async function fetchOcupacionHoy(): Promise<ViajeOcupacionRaw[]> {
   const { start, end } = hoyRange();
 
   const { data, error } = await getSupabase()
-    .from("Viaje")
-    .select("id,salida,Bus(asientos),Boleto(id,asiento,estado)")
+    .from("viajes")
+    .select("id,salida,buses(asientos),boletos(id,asiento,estado)")
     .gte("salida", start)
     .lt("salida", end)
     .order("salida", { ascending: true });
@@ -32,25 +32,25 @@ export async function fetchOcupacionHoy(): Promise<ViajeOcupacionRaw[]> {
 /** Fechas de registro de boletos en los últimos 7 días. */
 export async function fetchFechasBoletos7Dias(): Promise<string[]> {
   const { data, error } = await getSupabase()
-    .from("Boleto")
-    .select("fechaRegistro")
-    .gte("fechaRegistro", desde7Dias())
-    .order("fechaRegistro", { ascending: true });
+    .from("boletos")
+    .select("fecha_registro")
+    .gte("fecha_registro", desde7Dias())
+    .order("fecha_registro", { ascending: true });
 
   if (error) throw toAppError(error);
-  return data.map((row) => row.fechaRegistro);
+  return data.map((row) => row.fecha_registro);
 }
 
 /** Fechas de envío de encomiendas en los últimos 7 días. */
 export async function fetchFechasEncomiendas7Dias(): Promise<string[]> {
   const { data, error } = await getSupabase()
-    .from("Encomienda")
-    .select("fechaEnvio")
-    .gte("fechaEnvio", desde7Dias())
-    .order("fechaEnvio", { ascending: true });
+    .from("encomiendas")
+    .select("fecha_envio")
+    .gte("fecha_envio", desde7Dias())
+    .order("fecha_envio", { ascending: true });
 
   if (error) throw toAppError(error);
-  return data.map((row) => row.fechaEnvio);
+  return data.map((row) => row.fecha_envio);
 }
 
 /** Inicio del lunes de esta semana, hasta la hora actual, en hora de pared. */
@@ -72,21 +72,21 @@ export async function fetchKpisSemanales(): Promise<KpisSemanalesRaw> {
 
   const [viajesResult, boletosResult, gastosResult] = await Promise.all([
     supabase
-      .from("Viaje")
-      .select("salida,salidaReal,completadoAt,estado,Bus(asientos),Boleto(estado)")
+      .from("viajes")
+      .select("salida,salida_real,completado_at,estado,buses(asientos),boletos(estado)")
       .gte("salida", start)
       .lt("salida", end),
     supabase
-      .from("Boleto")
+      .from("boletos")
       .select("precio")
       .eq("estado", "PAGADO")
-      .gte("fechaRegistro", start)
-      .lt("fechaRegistro", end),
+      .gte("fecha_registro", start)
+      .lt("fecha_registro", end),
     supabase
-      .from("GastoViaje")
+      .from("gastos_viaje")
       .select("monto")
-      .gte("fechaGasto", start)
-      .lt("fechaGasto", end),
+      .gte("fecha_gasto", start)
+      .lt("fecha_gasto", end),
   ]);
 
   if (viajesResult.error) throw toAppError(viajesResult.error);

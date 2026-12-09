@@ -1,6 +1,6 @@
 import { asAppError } from "@/lib/supabase/errors";
 import {
-  useDeleteEncomienda,
+  useAnularEncomienda,
   useEncomiendas,
 } from "@/shared/api/encomiendas/queries";
 
@@ -10,7 +10,6 @@ import { DataTable } from "@/components/common/data-table";
 import { TableToolbar } from "@/components/common/table-toolbar";
 import { TableActions } from "@/components/common/table-actions";
 import { confirmDelete } from "@/components/common/confirm-delete";
-import { useAjustarContadorSede } from "@/shared/api/sedes/queries";
 import EncomiendaDetails from "./detalles-encomienda";
 import type { ColumnsType } from "antd/es/table";
 import { useMessageStore } from "@/stores/message-store";
@@ -24,13 +23,13 @@ export function EncomiendasTable({
   setEncomiendaIdToEdit,
   setIsModalOpen,
 }: {
-  setEncomiendaIdToEdit: (id: string) => void;
+  setEncomiendaIdToEdit: (id: number | undefined) => void;
   setIsModalOpen: (value: boolean) => void;
 }) {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [search, setSearch] = useState("");
-  const [encomiendaIdToView, setEncomiendaIdToView] = useState("");
+  const [encomiendaIdToView, setEncomiendaIdToView] = useState<number | undefined>(undefined);
   const {
     data: encomiendasPage,
     refetch,
@@ -41,21 +40,19 @@ export function EncomiendasTable({
     search: search || undefined,
   });
   const openMessage = useMessageStore((state) => state.openMessage);
-  const { data: session } = useSession();
-  const { mutateAsync: decreaseBoletoCounter } = useAjustarContadorSede();
-  const deleteEncomiendaMutation = useDeleteEncomienda();
+  const anularEncomiendaMutation = useAnularEncomienda();
   //TODO: Agregar columna para ver quien lo registro
   const columns: ColumnsType = [
     {
       title: "Remitente",
-      dataIndex: "remitenteDni",
-      key: "remitenteDni",
+      dataIndex: "remitente_dni",
+      key: "remitente_dni",
       responsive: ["lg"],
     },
     {
       title: "Destinatario",
-      dataIndex: "destinatarioDni",
-      key: "destinatarioDni",
+      dataIndex: "destinatario_dni",
+      key: "destinatario_dni",
       responsive: ["lg"],
     },
 
@@ -75,10 +72,10 @@ export function EncomiendasTable({
     {
       title: "Fecha de Envío",
       responsive: ["lg"],
-      dataIndex: "fechaEnvio",
-      key: "fechaEnvio",
-      render: (fechaEnvio: string) => {
-        const date = new Date(fechaEnvio);
+      dataIndex: "fecha_envio",
+      key: "fecha_envio",
+      render: (fecha_envio: string) => {
+        const date = new Date(fecha_envio);
         return date.toLocaleDateString("es-PE", {
           year: "numeric",
           month: "2-digit",
@@ -90,7 +87,7 @@ export function EncomiendasTable({
       title: "Acciones",
       dataIndex: "id",
       key: "action",
-      render: (id: string) => {
+      render: (id: number) => {
         return (
           <TableActions
             items={[
@@ -110,14 +107,14 @@ export function EncomiendasTable({
                 },
               },
               {
-                key: "eliminar",
-                label: "Eliminar",
+                key: "anular",
+                label: "Anular",
                 icon: <DeleteOutlined />,
                 danger: true,
                 onClick: () =>
                   confirmDelete({
-                    title: "Estás segur@ de eliminar esta encomienda?",
-                    onOk: () => void handleDeleteEncomienda(id),
+                    title: "Estás segur@ de anular esta encomienda?",
+                    onOk: () => void handleAnularEncomienda(id),
                   }),
               },
             ]}
@@ -126,8 +123,8 @@ export function EncomiendasTable({
       },
     },
   ];
-  async function handleDeleteEncomienda(id: string) {
-    deleteEncomiendaMutation.mutate(
+  async function handleAnularEncomienda(id: number) {
+    anularEncomiendaMutation.mutate(
       { id },
       {
         onSuccess: (response) => {
@@ -147,11 +144,6 @@ export function EncomiendasTable({
         },
       }
     );
-    await decreaseBoletoCounter({
-      sedeId: session?.user.sedeId ?? "",
-      campo: "contadorBoletos",
-      delta: -1,
-    });
   }
 
   return (
@@ -168,7 +160,7 @@ export function EncomiendasTable({
             type="primary"
             icon={<PlusCircleOutlined />}
             onClick={() => {
-              setEncomiendaIdToEdit("");
+              setEncomiendaIdToEdit(undefined);
               setIsModalOpen(true);
             }}
           >
@@ -192,8 +184,8 @@ export function EncomiendasTable({
       />
       <EncomiendaDetails
         id={encomiendaIdToView}
-        open={encomiendaIdToView !== ""}
-        onClose={() => setEncomiendaIdToView("")}
+        open={Boolean(encomiendaIdToView)}
+        onClose={() => setEncomiendaIdToView(undefined)}
       />
     </div>
   );

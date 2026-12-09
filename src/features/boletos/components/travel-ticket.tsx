@@ -4,7 +4,7 @@ import { Divider } from "antd";
 import { forwardRef, useEffect } from "react";
 import styles from "@/styles/ticket.module.css";
 
-const TravelTicketPrint = forwardRef<HTMLDivElement, { id: string }>(
+const TravelTicketPrint = forwardRef<HTMLDivElement, { id: number }>(
   function TravelTicketPrint({ id }, ref) {
     const { data, refetch } = useBoleto(id);
     useEffect(() => {
@@ -51,14 +51,14 @@ const TravelTicketPrint = forwardRef<HTMLDivElement, { id: string }>(
         <section className={styles.intro}>
           <span className={styles.mono}>SERVICIO DE TRANSPORTE DE PASAJEROS </span>
           <p className={styles.padRight}>
-            Agencia : {data?.response?.usuario.sede.agenciaUbicacion}
+            Agencia : {data?.response?.usuario.sede.agencia_ubicacion}
           </p>
           <p>Telefonos : 91454845 - 94845845</p>
           <p>
-            Pasajero : {data?.response?.pasajeroNombres}{" "}
-            {data?.response?.pasajeroApellidos}
+            Pasajero : {data?.response?.pasajero_nombres}{" "}
+            {data?.response?.pasajero_apellidos}
           </p>
-          <p> DNI : {data?.response?.pasajeroDni}</p>
+          <p> DNI : {data?.response?.pasajero_dni}</p>
           <div className={styles.inline}>
             <span>RCEA N°: 20605475427 </span>
           </div>
@@ -96,7 +96,7 @@ const TravelTicketPrint = forwardRef<HTMLDivElement, { id: string }>(
             <p>
               Origen :{" "}
               <span className={styles.monoCaps}>
-                {data?.response?.viaje.ruta.ciudadOrigen}
+                {data?.response?.viaje.ruta.ciudad_origen}
               </span>
             </p>
             <p>
@@ -113,7 +113,7 @@ const TravelTicketPrint = forwardRef<HTMLDivElement, { id: string }>(
               <span>OP.NO Gravada</span>
               <span>IGV</span>
               <span>Importe Total</span>
-              <span>Metodo Pago : {data?.response?.metodoPago}</span>
+              <span>Metodo Pago : {data?.response?.metodo_pago}</span>
             </div>
             <div className={styles.rowValues}>
               <span>S/. {data?.response?.precio.toFixed(2)}</span>
@@ -131,7 +131,7 @@ const TravelTicketPrint = forwardRef<HTMLDivElement, { id: string }>(
           <div className={styles.stackLeft}>
             <span>
               Fecha y Hora Emisión:{" "}
-              {new Date(data?.response?.fechaRegistro ?? 0).toLocaleString(
+              {new Date(data?.response?.fecha_registro ?? 0).toLocaleString(
                 "es-PE",
                 {
                   day: "2-digit",
@@ -196,8 +196,8 @@ const TravelTicketPrint = forwardRef<HTMLDivElement, { id: string }>(
             <p>
               <span>Pasajero : </span>
               <span className={styles.capitalize}>
-                {data?.response?.pasajeroNombres}{" "}
-                {data?.response?.pasajeroApellidos}
+                {data?.response?.pasajero_nombres}{" "}
+                {data?.response?.pasajero_apellidos}
               </span>
             </p>
             <p>

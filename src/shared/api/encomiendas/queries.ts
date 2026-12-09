@@ -13,17 +13,17 @@ import {
   insertEncomienda,
   patchEncomienda,
   patchEstadoEncomienda,
-  removeEncomienda,
+  anularEncomienda,
 } from "./db";
 import {
   createdEncomienda,
-  deletedEncomienda,
   shapeConteoEncomiendas6Meses,
   shapeEncomienda,
   shapeEncomiendas,
   shapeEncomiendasPage,
   updatedEncomienda,
   updatedEstadoEncomienda,
+  anuladoEncomienda,
 } from "./services";
 import type { EncomiendaInput, EncomiendaPage } from "./types";
 import type { EncomiendaRastreo } from "./types";
@@ -68,7 +68,7 @@ export function useFacturasEncomiendas() {
   });
 }
 
-export function useEncomienda(id: string, options?: { enabled?: boolean }) {
+export function useEncomienda(id: number, options?: { enabled?: boolean }) {
   return useQuery({
     queryKey: qk.encomiendas.detail(id),
     queryFn: async () => shapeEncomienda(await fetchEncomiendaById(id)),
@@ -77,7 +77,7 @@ export function useEncomienda(id: string, options?: { enabled?: boolean }) {
 }
 
 /** Encomiendas de un viaje (manifiesto). */
-export function useEncomiendasPorViaje(viajeId: string) {
+export function useEncomiendasPorViaje(viajeId: number) {
   return useQuery({
     queryKey: [...qk.encomiendas.all, "viaje", viajeId],
     queryFn: async () => apiOk(await fetchEncomiendasPorViaje(viajeId)),
@@ -114,7 +114,7 @@ export function useUpdateEncomienda() {
   const invalidate = useInvalidateEncomiendas();
 
   return useMutation({
-    mutationFn: async ({ id, ...input }: EncomiendaInput & { id: string }) => {
+    mutationFn: async ({ id, ...input }: EncomiendaInput & { id: number }) => {
       await patchEncomienda(id, input);
       return updatedEncomienda();
     },
@@ -126,7 +126,7 @@ export function useUpdateEstadoEncomienda() {
   const invalidate = useInvalidateEncomiendas();
 
   return useMutation({
-    mutationFn: async (input: { id: string; pagado: boolean }) => {
+    mutationFn: async (input: { id: number; pagado: boolean }) => {
       await patchEstadoEncomienda(input.id, input.pagado);
       return updatedEstadoEncomienda();
     },
@@ -134,13 +134,13 @@ export function useUpdateEstadoEncomienda() {
   });
 }
 
-export function useDeleteEncomienda() {
+export function useAnularEncomienda() {
   const invalidate = useInvalidateEncomiendas();
 
   return useMutation({
-    mutationFn: async ({ id }: { id: string }) => {
-      await removeEncomienda(id);
-      return deletedEncomienda();
+    mutationFn: async ({ id }: { id: number }) => {
+      await anularEncomienda(id);
+      return anuladoEncomienda();
     },
     onSuccess: invalidate,
   });

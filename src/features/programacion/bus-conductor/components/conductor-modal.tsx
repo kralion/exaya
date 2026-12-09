@@ -10,9 +10,9 @@ import styles from "./conductor-modal.module.css";
 const { Title, Paragraph, Text } = Typography;
 
 type TProps = {
-  id: string;
+  id: number;
   activator: string;
-  setConductorIdToEdit: (id: string) => void;
+  setConductorIdToEdit: (id: number | undefined) => void;
   setIsModalOpen: (value: boolean) => void;
 };
 
@@ -25,7 +25,7 @@ export default function ConductorModal({
   const conductorDeleteMutation = useDeleteConductor();
   const [open, setOpen] = useState(false);
   const { data: conductorSingle } = useConductor(id, { enabled: open });
-  const showDeleteConfirm = (id: string) => {
+  const showDeleteConfirm = (id: number) => {
     confirmDelete({
       title: "Estas segur@ de eliminar a este conductor ?",
       content: "Todos los datos serán eliminados",
@@ -34,7 +34,7 @@ export default function ConductorModal({
     setOpen(false);
   };
 
-  const handleDeleteConductor = (id: string) => {
+  const handleDeleteConductor = (id: number) => {
     conductorDeleteMutation.mutate({
       id,
     });
@@ -75,7 +75,7 @@ export default function ConductorModal({
           <Space>
             <Button
               onClick={() => {
-                setConductorIdToEdit(conductorSingle?.response?.id as string);
+                setConductorIdToEdit(conductorSingle?.response?.id);
                 setIsModalOpen(true);
               }}
             >
@@ -84,7 +84,7 @@ export default function ConductorModal({
             <Button
               danger
               onClick={() =>
-                showDeleteConfirm(conductorSingle?.response?.id as string)
+                showDeleteConfirm(conductorSingle?.response?.id ?? 0)
               }
             >
               Eliminar
@@ -97,7 +97,7 @@ export default function ConductorModal({
           <div className={styles.fields}>
             <Paragraph style={{ margin: 0 }}>
               <Typography.Text strong>Licencia : </Typography.Text>
-              <Tag> {conductorSingle?.response?.numeroLicencia}</Tag>
+              <Tag> {conductorSingle?.response?.numero_licencia}</Tag>
             </Paragraph>
 
             <Paragraph style={{ margin: 0 }}>

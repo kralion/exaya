@@ -7,14 +7,16 @@ import { apiOk } from "@/lib/supabase/shapes";
 import { apiAdmin } from "@/shared/api/http";
 import type { Database } from "@/types/public.types";
 
-type Usuario = Database["public"]["Tables"]["Usuario"]["Row"];
-type Sede = Database["public"]["Tables"]["Sede"]["Row"];
+type Tables = Database["public"]["Tables"];
+
+type Usuario = Tables["usuarios"]["Row"];
+type Sede = Tables["sedes"]["Row"];
 
 export type UsuarioConSede = Usuario & { sede: Sede | null };
 
 /** Lista explícita: `*` fallaría si se revoca el privilegio de `id_auth`. */
 const USUARIO_COLUMNS =
-  "id,email,nombres,apellidos,usuarioDni,telefono,foto,rol,sedeId,isDeleted";
+  "id,email,nombres,apellidos,usuario_dni,telefono,foto,rol,sede_id,is_deleted";
 
 const sanitize = (value: string) => value.replace(/[,()*%]/g, " ").trim();
 
@@ -34,15 +36,15 @@ export function useUsuarios(params: {
       const from = (params.page - 1) * params.pageSize;
 
       let query = getSupabase()
-        .from("Usuario")
-        .select(`${USUARIO_COLUMNS},Sede(*)`, { count: "exact" })
+        .from("usuarios")
+        .select(`${USUARIO_COLUMNS},sedes(*)`, { count: "exact" })
         .order("nombres", { ascending: true })
         .range(from, from + params.pageSize - 1);
 
       if (params.search?.trim()) {
         const term = `%${sanitize(params.search)}%`;
         query = query.or(
-          `nombres.ilike.${term},apellidos.ilike.${term},usuarioDni.ilike.${term}`
+          `nombres.ilike.${term},apellidos.ilike.${term},usuario_dni.ilike.${term}`
         );
       }
 
@@ -51,8 +53,8 @@ export function useUsuarios(params: {
 
       return {
         status: "success" as const,
-        response: (data as (Usuario & { Sede: Sede | null })[]).map(
-          ({ Sede, ...usuario }) => ({ ...usuario, sede: Sede })
+        response: (data as (Usuario & { sedes: Sede | null })[]).map(
+          ({ sedes, ...usuario }) => ({ ...usuario, sede: sedes })
         ),
         total: count ?? 0,
       };
@@ -61,21 +63,21 @@ export function useUsuarios(params: {
   });
 }
 
-export function useUsuario(id: string, options?: { enabled?: boolean }) {
+export function useUsuario(id: number, options?: { enabled?: boolean }) {
   return useQuery({
     queryKey: qk.usuarios.detail(id),
     queryFn: async () => {
       const { data, error } = await getSupabase()
-        .from("Usuario")
-        .select(`${USUARIO_COLUMNS},Sede(*)`)
+        .from("usuarios")
+        .select(`${USUARIO_COLUMNS},sedes(*)`) 
         .eq("id", id)
         .maybeSingle();
 
       if (error) throw toAppError(error);
       if (!data) return apiOk(null);
 
-      const { Sede, ...usuario } = data as Usuario & { Sede: Sede | null };
-      return apiOk({ ...usuario, sede: Sede });
+      const { sedes, ...usuario } = data as Usuario & { sedes: Sede | null };
+      return apiOk({ ...usuario, sede: sedes });
     },
     enabled: (options?.enabled ?? true) && Boolean(id),
   });
@@ -114,7 +116,7 @@ export function useDisableUsuario() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (input: { id: string }) =>
+    mutationFn: (input: { id: number }) =>
       apiAdmin<UsuarioMutationResult>("usuario.disable", input),
     onSuccess: () =>
       queryClient.invalidateQueries({ queryKey: qk.usuarios.all }),
@@ -125,7 +127,7 @@ export function useDeleteUsuario() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (input: { id: string }) =>
+    mutationFn: (input: { id: number }) =>
       apiAdmin<UsuarioMutationResult>("usuario.delete", input),
     onSuccess: () =>
       queryClient.invalidateQueries({ queryKey: qk.usuarios.all }),

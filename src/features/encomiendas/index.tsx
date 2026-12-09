@@ -7,10 +7,10 @@ export function Encomiendas({
   viajeId,
   salida,
 }: {
-  viajeId?: string;
+  viajeId?: number;
   salida?: string;
 }) {
-  const [encomiendaIdToEdit, setEncomiendaIdToEdit] = useState("");
+  const [encomiendaIdToEdit, setEncomiendaIdToEdit] = useState<number | undefined>(undefined);
   // El viaje llega desde la acción "Registrar encomienda" de Boletos.
   const [viajePreset, setViajePreset] = useState(
     viajeId ? { viajeId, salida } : undefined

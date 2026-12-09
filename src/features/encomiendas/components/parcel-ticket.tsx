@@ -4,7 +4,7 @@ import { Divider, Tag } from "antd";
 import { forwardRef } from "react";
 import styles from "@/styles/ticket.module.css";
 
-const ParcelTicketPrint = forwardRef<HTMLDivElement, { id: string }>(
+const ParcelTicketPrint = forwardRef<HTMLDivElement, { id: number }>(
   function TravelTicketPrint({ id }, ref) {
     const { data } = useEncomienda(id);
     if (!id) {
@@ -45,15 +45,15 @@ const ParcelTicketPrint = forwardRef<HTMLDivElement, { id: string }>(
           <p>
             <span>Remitente : </span>
             <span className={styles.monoCapitalize}>
-              {data?.response?.remitenteNombres}{" "}
-              {data?.response?.remitenteApellidos}
+              {data?.response?.remitente_nombres}{" "}
+              {data?.response?.remitente_apellidos}
             </span>
           </p>
           <p>
             <span>Destinatario : </span>
             <span className={styles.monoCapitalize}>
-              {data?.response?.destinatarioNombres}{" "}
-              {data?.response?.destinatarioApellidos}
+              {data?.response?.destinatario_nombres}{" "}
+              {data?.response?.destinatario_apellidos}
             </span>
           </p>
           <p>
@@ -73,7 +73,7 @@ const ParcelTicketPrint = forwardRef<HTMLDivElement, { id: string }>(
           {data?.response?.factura && (
             <p>
               <span>Razón Social : </span>
-              <span>{data?.response?.razonSocial}</span>
+              <span>{data?.response?.razon_social}</span>
             </p>
           )}
           {data?.response?.factura && (
@@ -84,7 +84,7 @@ const ParcelTicketPrint = forwardRef<HTMLDivElement, { id: string }>(
           )}
           <p>
             <span>Codigo de Rastreo : </span>
-            <span className={styles.mono}>{data?.response?.codigoRastreo}</span>
+            <span className={styles.mono}>{data?.response?.codigo_rastreo}</span>
           </p>
 
           <Divider className={styles.divider} />
@@ -173,8 +173,8 @@ const ParcelTicketPrint = forwardRef<HTMLDivElement, { id: string }>(
             <p>
               <span>Remitente : </span>
               <span className={styles.capitalize}>
-                {data?.response?.remitenteNombres}{" "}
-                {data?.response?.remitenteApellidos}
+                {data?.response?.remitente_nombres}{" "}
+                {data?.response?.remitente_apellidos}
               </span>
               <div></div>
             </p>
@@ -182,8 +182,8 @@ const ParcelTicketPrint = forwardRef<HTMLDivElement, { id: string }>(
               <span>Destinatario : </span>
 
               <span className={styles.capitalize}>
-                {data?.response?.destinatarioNombres}{" "}
-                {data?.response?.destinatarioApellidos}
+                {data?.response?.destinatario_nombres}{" "}
+                {data?.response?.destinatario_apellidos}
               </span>
             </p>
             <p>
@@ -193,7 +193,7 @@ const ParcelTicketPrint = forwardRef<HTMLDivElement, { id: string }>(
             {data?.response?.factura && (
               <p>
                 <span>Razón Social : </span>
-                <span>{data?.response?.razonSocial}</span>
+                <span>{data?.response?.razon_social}</span>
               </p>
             )}
           </div>

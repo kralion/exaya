@@ -19,11 +19,11 @@ const columns: ColumnsType = [
     responsive: ["lg"],
     dataIndex: "viaje",
     render: (viaje: {
-      ruta: { ciudadOrigen: string; ciudadDestino: string };
+      ruta: { ciudad_origen: string; ciudad_destino: string };
     }) => {
       return (
         <Text>
-          {viaje.ruta.ciudadOrigen} - {viaje.ruta.ciudadDestino}
+          {viaje.ruta.ciudad_origen} - {viaje.ruta.ciudad_destino}
         </Text>
       );
     },
@@ -39,15 +39,15 @@ const columns: ColumnsType = [
   },
   {
     title: "DNI Cliente",
-    dataIndex: "pasajeroDni",
-    key: "pasajeroDni",
+    dataIndex: "pasajero_dni",
+    key: "pasajero_dni",
   },
   {
     title: "Fecha Emisión",
-    dataIndex: "fechaRegistro",
-    key: "fechaRegistro",
-    render: (fechaRegistro: string) => {
-      const date = new Date(fechaRegistro);
+    dataIndex: "fecha_registro",
+    key: "fecha_registro",
+    render: (fecha_registro: string) => {
+      const date = new Date(fecha_registro);
       return date.toLocaleDateString("es-PE", {
         year: "numeric",
         month: "2-digit",

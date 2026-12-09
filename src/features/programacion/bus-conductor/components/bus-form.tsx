@@ -25,7 +25,7 @@ import { busSchema } from "@/schemas";
 import type { z } from "zod";
 
 type Props = {
-  busIdToEdit: string;
+  busIdToEdit: number | undefined;
   isModalOpen: boolean;
   setIsModalOpen: (value: boolean) => void;
 };
@@ -40,7 +40,7 @@ export function BusForm({ busIdToEdit, isModalOpen, setIsModalOpen }: Props) {
   const { mutate: createBusMutation, isLoading } = useCreateBus();
   const { mutate: updateBusMutation, isLoading: isLoadingUpdate } =
     useUpdateBus();
-  const { data: busSingle } = useBus(busIdToEdit, {
+  const { data: busSingle } = useBus(busIdToEdit ?? 0, {
     enabled: isModalOpen && !!busIdToEdit,
   });
 

@@ -2,7 +2,7 @@ import { asAppError } from "@/lib/supabase/errors";
 import {
   useBoleto,
   useBoletosPorViaje,
-  useDeleteBoleto,
+  useAnularBoleto,
   useUpdateBoleto,
 } from "@/shared/api/boletos/queries";
 
@@ -14,7 +14,7 @@ import {
   useCreateBoleto,
 } from "@/shared/api/boletos/queries";
 import { useValidarDni } from "@/shared/api/clientes/queries";
-import { useSede, useAjustarContadorSede } from "@/shared/api/sedes/queries";
+import { useSede } from "@/shared/api/sedes/queries";
 import {
   Button,
   Divider,
@@ -42,7 +42,7 @@ import styles from "./registrar-pasaje-modal.module.css";
 const { Title, Text } = Typography;
 type BoletoEstado = "DISPONIBLE" | "RESERVADO" | "PAGADO";
 
-export const RegistrarPasajeModal = ({ viajeId }: { viajeId: string }) => {
+export const RegistrarPasajeModal = ({ viajeId }: { viajeId: number }) => {
   const [open, setOpen] = useState(false);
   const [print, setPrint] = useState(false);
   const openMessage = useMessageStore((state) => state.openMessage);
@@ -56,27 +56,21 @@ export const RegistrarPasajeModal = ({ viajeId }: { viajeId: string }) => {
   });
 
   const { data: session } = useSession();
-  const { data: sede, refetch: refetchSede } = useSede(
-    session?.user.sedeId ?? "",
-    { enabled: open }
-  );
+  const { data: sede } = useSede(session?.user.sedeId ?? 0, { enabled: open });
   const { data: boletosVendidos, refetch: refetchBoletosVendidos } =
     useAsientosOcupados(viajeId, "PAGADO", { enabled: open });
-  const [codigoOperacion, setCodigoOperacion] = useState("");
   const [boletoStatus, setBoletoStatus] =
     useState<z.infer<typeof boletoSchema>["estado"]>("DISPONIBLE");
   const { data: boletosReservados, refetch: refetchBoletosReservados } =
     useAsientosOcupados(viajeId, "RESERVADO", { enabled: open });
   const { mutateAsync: createBoletoMutation, isLoading } = useCreateBoleto();
-  const { mutateAsync: incrementBoletoCounter } = useAjustarContadorSede();
-  const { mutateAsync: decreaseBoletoCounter } = useAjustarContadorSede();
   const selectedBoleto = viaje?.response?.boletos.find(
     (boleto) => boleto.asiento === selectedSeat
   );
   const { data: boletosViaje, refetch: refetchBoletosViaje } =
     useBoletosPorViaje(viajeId, { enabled: open });
 
-  const { data: boletoSingle } = useBoleto(selectedBoleto?.id as string, {
+  const { data: boletoSingle } = useBoleto(selectedBoleto?.id ?? 0, {
     enabled: open && !!selectedBoleto,
   });
 
@@ -95,12 +89,12 @@ export const RegistrarPasajeModal = ({ viajeId }: { viajeId: string }) => {
   );
   const ref = useRef(null);
   const {
-    mutateAsync: deleteBoletoMutation,
-    isLoading: isLoadingDeleteBoleto,
-  } = useDeleteBoleto();
+    mutateAsync: anularBoletoMutation,
+    isLoading: isLoadingAnularBoleto,
+  } = useAnularBoleto();
 
-  async function deleteBoleto(id: string) {
-    await deleteBoletoMutation(
+  async function anularBoleto(id: number) {
+    await anularBoletoMutation(
       { id },
       {
         // eslint-disable-next-line @typescript-eslint/no-misused-promises
@@ -124,11 +118,6 @@ export const RegistrarPasajeModal = ({ viajeId }: { viajeId: string }) => {
         },
       }
     );
-    await decreaseBoletoCounter({
-      sedeId: sede?.response?.id ?? "",
-      campo: "contadorBoletos",
-      delta: -1,
-    });
   }
 
   const printDocument = useReactToPrint({
@@ -143,21 +132,6 @@ export const RegistrarPasajeModal = ({ viajeId }: { viajeId: string }) => {
   };
 
   async function createBoleto(values: z.infer<typeof boletoSchema>) {
-    if (boletoStatus === "PAGADO") {
-      await incrementBoletoCounter({
-        sedeId: sede?.response?.id ?? "",
-        campo: "contadorBoletos",
-        delta: 1,
-      });
-      await refetchSede();
-      setCodigoOperacion(
-        `${sede?.response?.serieBoleto || "B001"}-000${
-          sede?.response?.contadorBoletos || 0
-        }`
-      );
-    } else {
-      setCodigoOperacion("");
-    }
     const apellidosCliente = `${reniecResponse?.data?.apellidoPaterno ?? ""} ${
       reniecResponse?.data?.apellidoMaterno ?? ""
     }`;
@@ -168,15 +142,14 @@ export const RegistrarPasajeModal = ({ viajeId }: { viajeId: string }) => {
     await createBoletoMutation(
       {
         ...values,
-        usuarioId: session?.user?.id as string,
-        pasajeroDni: values.pasajeroDni.toString(),
+        usuario_id: session!.user.id,
+        pasajero_dni: values.pasajero_dni.toString(),
         asiento: selectedSeat,
         estado: boletoStatus,
-        codigo: codigoOperacion,
-        viajeId,
-        pasajeroNombres:
-          reniecResponse?.data?.nombres ?? values.pasajeroNombres,
-        pasajeroApellidos: apellidosCliente,
+        viaje_id: viajeId,
+        pasajero_nombres:
+          reniecResponse?.data?.nombres ?? values.pasajero_nombres,
+        pasajero_apellidos: apellidosCliente,
       },
       {
         onSuccess: (response) => {
@@ -202,22 +175,6 @@ export const RegistrarPasajeModal = ({ viajeId }: { viajeId: string }) => {
   }
 
   async function updateBoleto(values: z.infer<typeof boletoSchema>) {
-    if (boletoStatus === "PAGADO") {
-      await incrementBoletoCounter({
-        sedeId: sede?.response?.id ?? "",
-        campo: "contadorBoletos",
-        delta: 1,
-      });
-      await refetchSede();
-      setCodigoOperacion(
-        `${sede?.response?.serieBoleto || "B001"}-000${
-          sede?.response?.contadorBoletos || 0
-        }`
-      );
-    } else {
-      setCodigoOperacion("");
-    }
-
     const apellidosCliente = `${reniecResponse?.data?.apellidoPaterno ?? ""} ${
       reniecResponse?.data?.apellidoMaterno ?? ""
     }`;
@@ -227,16 +184,15 @@ export const RegistrarPasajeModal = ({ viajeId }: { viajeId: string }) => {
     await updateBoletoMutation(
       {
         ...values,
-        id: selectedBoleto?.id as string,
-        usuarioId: session?.user?.id as string,
-        codigo: selectedBoleto?.codigo || codigoOperacion,
-        pasajeroDni: values.pasajeroDni.toString(),
+        id: selectedBoleto!.id,
+        usuario_id: session!.user.id,
+        pasajero_dni: values.pasajero_dni.toString(),
         asiento: selectedSeat,
         estado: boletoStatus,
-        viajeId,
-        pasajeroNombres:
-          reniecResponse?.data?.nombres ?? values.pasajeroNombres,
-        pasajeroApellidos: apellidosCliente,
+        viaje_id: viajeId,
+        pasajero_nombres:
+          reniecResponse?.data?.nombres ?? values.pasajero_nombres,
+        pasajero_apellidos: apellidosCliente,
       },
       {
         onSuccess: (response) => {
@@ -272,9 +228,9 @@ export const RegistrarPasajeModal = ({ viajeId }: { viajeId: string }) => {
   }
 
   useEffect(() => {
-    if (selectedBoleto?.id !== "") {
+    if (selectedBoleto?.id) {
       form.setFieldsValue({
-        pasajeroDni: boletoSingle?.response?.pasajeroDni,
+        pasajero_dni: boletoSingle?.response?.pasajero_dni,
         precio: boletoSingle?.response?.precio,
         estado: boletoSingle?.response?.estado,
         destino: boletoSingle?.response?.destino,
@@ -465,15 +421,15 @@ export const RegistrarPasajeModal = ({ viajeId }: { viajeId: string }) => {
                     Imprimir
                   </Button>
                   <Button
-                    loading={isLoadingDeleteBoleto}
+                    loading={isLoadingAnularBoleto}
                     danger
                     type="primary"
                     onClick={() =>
                       confirmDelete({
-                        title: "Estás segur@ de eliminar este Boleto?",
+                        title: "Estás segur@ de anular este Boleto?",
                         onOk: () => {
                           if (selectedBoleto) {
-                            void deleteBoleto(selectedBoleto.id).then(() =>
+                            void anularBoleto(selectedBoleto.id).then(() =>
                               setOpenRegister(false)
                             );
                           } else {
@@ -483,7 +439,7 @@ export const RegistrarPasajeModal = ({ viajeId }: { viajeId: string }) => {
                       })
                     }
                   >
-                    Eliminar
+                    Anular
                   </Button>
                 </Space>
               ) : null}
@@ -512,7 +468,7 @@ export const RegistrarPasajeModal = ({ viajeId }: { viajeId: string }) => {
             style={{ width: 320 }}
           >
             <Form.Item
-              name="pasajeroDni"
+              name="pasajero_dni"
               label="DNI"
               rules={[
                 {
@@ -532,7 +488,7 @@ export const RegistrarPasajeModal = ({ viajeId }: { viajeId: string }) => {
                   : "validating"
               }
               help={
-                form.getFieldValue("pasajeroDni") ===
+                form.getFieldValue("pasajero_dni") ===
                 "" ? null : reniecResponse?.status === "error" ? (
                   "El DNI no existe"
                 ) : reniecResponse?.status === "success" ? (
@@ -568,8 +524,8 @@ export const RegistrarPasajeModal = ({ viajeId }: { viajeId: string }) => {
                 rules={[{ required: true, message: "Requerido" }]}
               >
                 <Select style={{ width: 120 }}>
-                  <Select.Option value={viaje?.response?.ruta?.ciudadDestino}>
-                    {viaje?.response?.ruta?.ciudadDestino}
+                  <Select.Option value={viaje?.response?.ruta?.ciudad_destino}>
+                    {viaje?.response?.ruta?.ciudad_destino}
                   </Select.Option>
                   <Select.Option value="Huanta">Huanta</Select.Option>
                   <Select.Option value="Izquchaca">Izquchaca</Select.Option>
@@ -614,11 +570,11 @@ export const RegistrarPasajeModal = ({ viajeId }: { viajeId: string }) => {
                 </Select>
               </Form.Item>
             </Space>
-            <Form.Item name="metodoPago">
+            <Form.Item name="metodo_pago">
               <Radio.Group
                 defaultValue={
-                  selectedBoleto?.metodoPago
-                    ? selectedBoleto?.metodoPago
+                  selectedBoleto?.metodo_pago
+                    ? selectedBoleto?.metodo_pago
                     : "Efectivo"
                 }
               >
@@ -639,11 +595,11 @@ export const RegistrarPasajeModal = ({ viajeId }: { viajeId: string }) => {
               </Button>
               {selectedBoleto && (
                 <Button
-                  loading={isLoadingDeleteBoleto}
+                  loading={isLoadingAnularBoleto}
                   onClick={
                     selectedBoleto
                       ? async () => {
-                          await deleteBoleto(selectedBoleto?.id);
+                          await anularBoleto(selectedBoleto?.id);
                           setOpenRegister(false);
                         }
                       : () => setOpenRegister(false)
@@ -651,7 +607,7 @@ export const RegistrarPasajeModal = ({ viajeId }: { viajeId: string }) => {
                   danger
                   type="primary"
                 >
-                  Eliminar
+                  Anular
                 </Button>
               )}
             </Space>

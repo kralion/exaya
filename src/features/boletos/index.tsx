@@ -16,7 +16,7 @@ export { Manifiesto } from "./components/manifiesto";
  */
 export function Boletos() {
   const [dayQuery, setDayQuery] = useState(dayjs());
-  const [viajeIdToEdit, setViajeIdToEdit] = useState("");
+  const [viajeIdToEdit, setViajeIdToEdit] = useState<number | undefined>(undefined);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   return (
@@ -31,7 +31,7 @@ export function Boletos() {
           type="primary"
           icon={<PlusCircleOutlined />}
           onClick={() => {
-            setViajeIdToEdit("");
+            setViajeIdToEdit(undefined);
             setIsModalOpen(true);
           }}
         >

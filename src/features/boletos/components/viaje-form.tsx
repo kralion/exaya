@@ -30,8 +30,8 @@ export function ViajeForm({
   isModalOpen,
   setIsModalOpen,
 }: {
-  idToEdit: string;
-  setIdToEdit: (id: string) => void;
+  idToEdit: number | undefined;
+  setIdToEdit: (id: number | undefined) => void;
   isModalOpen: boolean;
   setIsModalOpen: (value: boolean) => void;
 }) {
@@ -42,7 +42,7 @@ export function ViajeForm({
   const { data: session } = useSession();
   const { data: rutas, isLoading: isLoadingRutas } = useRutas();
   const { data: bus, isLoading: isLoadingBus } = useBuses();
-  const { data: singleViaje } = useViajeCompleto(idToEdit, {
+  const { data: singleViaje } = useViajeCompleto(idToEdit!, {
     enabled: !!idToEdit,
   });
   const openMessage = useMessageStore((state) => state.openMessage);
@@ -50,18 +50,21 @@ export function ViajeForm({
 
   function handleCancel() {
     form.resetFields();
-    setIdToEdit("");
+    setIdToEdit(undefined);
     setIsModalOpen(false);
   }
 
   function handleEditViaje(values: z.infer<typeof viajeSchema>) {
     updateViajeMutation.mutate(
       {
-        ...values,
-        id: idToEdit,
+        id: idToEdit!,
+        usuario_id: session!.user.id,
+        bus_id: values.busId,
+        ruta_id: values.rutaId,
         salida: new Date(dayjs(values.salida).format("YYYY-MM-DD HH:mm:ss")),
-        usuarioId: session?.user?.id as string,
         estado: "DISPONIBLE",
+        tarifa_general: values.tarifaGeneral,
+        conductores: values.conductores,
         tarifas: [
           values.tarifaGeneral,
           values.tarifaGeneral - 5,
@@ -90,11 +93,13 @@ export function ViajeForm({
   function createViaje(values: z.infer<typeof viajeSchema>) {
     createViajeMutation.mutate(
       {
-        ...values,
-        usuarioId: session?.user?.id as string,
+        usuario_id: session!.user.id,
+        bus_id: values.busId,
+        ruta_id: values.rutaId,
         salida: new Date(dayjs(values.salida).format("YYYY-MM-DD HH:mm:ss")),
         estado: "DISPONIBLE",
-
+        tarifa_general: values.tarifaGeneral,
+        conductores: values.conductores,
         tarifas: [
           values.tarifaGeneral,
           values.tarifaGeneral - 5,
@@ -130,8 +135,8 @@ export function ViajeForm({
   useEffect(() => {
     if (idToEdit && singleViaje?.response) {
       form.setFieldsValue({
-        rutaId: singleViaje?.response?.rutaId,
-        busId: singleViaje?.response?.busId,
+        rutaId: singleViaje?.response?.ruta_id,
+        busId: singleViaje?.response?.bus_id,
         salida: dayjs(singleViaje?.response?.salida),
         conductores: singleViaje?.response?.conductores.map(
           (conductor) => conductor.id
@@ -169,12 +174,12 @@ export function ViajeForm({
           <Select placeholder="Ruta" allowClear loading={isLoadingRutas}>
             {rutas?.map(
               (ruta: {
-                id: string;
-                ciudadOrigen: string;
-                ciudadDestino: string;
+                id: number;
+                ciudad_origen: string;
+                ciudad_destino: string;
               }) => (
                 <Select.Option key={ruta.id} value={ruta.id}>
-                  {ruta.ciudadOrigen} - {ruta.ciudadDestino}
+                  {ruta.ciudad_origen} - {ruta.ciudad_destino}
                 </Select.Option>
               )
             )}
@@ -187,7 +192,7 @@ export function ViajeForm({
           rules={[{ required: true, message: "Requerido" }]}
         >
           <Select loading={isLoadingBus} placeholder="Bus" allowClear>
-            {bus?.map((bus: { id: string; placa: string }) => (
+            {bus?.map((bus: { id: number; placa: string }) => (
               <Select.Option key={bus.id} value={bus.id}>
                 {bus.placa}
               </Select.Option>
@@ -249,7 +254,7 @@ export function ViajeForm({
           >
             {conductoresRegistrados?.map(
               (conductor: {
-                id: string;
+                id: number;
                 nombres: string;
                 apellidos: string;
               }) => (

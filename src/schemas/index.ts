@@ -1,18 +1,18 @@
 import { z } from "zod";
 
 // Boleto Schema
+// `codigo`, `serie`, `numero` y `sede_id` los asigna el trigger de la base.
+// `id` lo genera la base (identity). El cliente no los envía.
 export const boletoSchema = z.object({
-  id: z.string().optional(),
-  usuarioId: z.string(),
+  usuario_id: z.number().int().positive(),
+  viaje_id: z.number().int().positive(),
   destino: z.string(),
-  metodoPago: z.string(),
+  metodo_pago: z.string(),
   asiento: z.number().nonnegative().min(1),
   estado: z.enum(["DISPONIBLE", "PAGADO", "RESERVADO"]),
-  pasajeroDni: z.string().min(8).max(8),
-  codigo: z.string(),
-  pasajeroNombres: z.string().default("No Registrado"),
-  pasajeroApellidos: z.string(),
-  viajeId: z.string(),
+  pasajero_dni: z.string().min(8).max(8),
+  pasajero_nombres: z.string().default("No Registrado"),
+  pasajero_apellidos: z.string(),
   precio: z.number().nonnegative().min(1),
 });
 
@@ -27,33 +27,32 @@ export const busSchema = z.object({
 // Conductor Schema
 export const conductorSchema = z.object({
   foto: z.string().optional(),
-  conductorDni: z.string().min(8).max(8),
-  numeroLicencia: z.string(),
+  conductor_dni: z.string().min(8).max(8),
+  numero_licencia: z.string(),
   nombres: z.string(),
   apellidos: z.string(),
-  viajeId: z.string().optional(),
-  claseLicencia: z.string(),
+  viaje_id: z.number().int().positive().optional(),
+  clase_licencia: z.string(),
   telefono: z.string().min(9).max(9),
   disponibilidad: z.boolean(),
 });
 
 // Encomienda Schema
+// `codigo_rastreo`, `numero`, `serie`, `sede_id` y `id` los asigna la base (trigger / identity).
 export const encomiendaSchema = z.object({
-  remitenteDni: z.string(),
-  usuarioId: z.string(),
-  serie: z.enum(["B001", "F001"]),
+  remitente_dni: z.string(),
+  usuario_id: z.number().int().positive(),
   destino: z.string(),
-  destinatarioDni: z.string(),
-  codigoRastreo: z.string(),
-  destinatarioNombres: z.string(),
-  destinatarioApellidos: z.string(),
-  remitenteNombres: z.string(),
-  remitenteApellidos: z.string(),
+  destinatario_dni: z.string(),
+  destinatario_nombres: z.string(),
+  destinatario_apellidos: z.string(),
+  remitente_nombres: z.string(),
+  remitente_apellidos: z.string(),
   precio: z.number().nonnegative().min(1),
-  viajeId: z.string(),
-  razonSocial: z.string().optional(),
+  viaje_id: z.number().int().positive(),
+  razon_social: z.string().optional(),
   ruc: z.string().optional(),
-  fechaEnvio: z.date(),
+  fecha_envio: z.date(),
   factura: z.boolean(),
   pagado: z.boolean(),
   descripcion: z.string(),
@@ -61,13 +60,13 @@ export const encomiendaSchema = z.object({
 
 // Ruta Schema
 export const rutaSchema = z.object({
-  id: z.string(),
-  ciudadOrigen: z.string(),
-  ciudadDestino: z.string(),
-  terminalDestino: z.string(),
-  terminalOrigen: z.string(),
-  duracionEstimada: z.number().nonnegative().min(1),
-  createdAt: z.date(),
+  id: z.number().int().positive(),
+  ciudad_origen: z.string(),
+  ciudad_destino: z.string(),
+  terminal_destino: z.string(),
+  terminal_origen: z.string(),
+  duracion_estimada: z.number().nonnegative().min(1),
+  created_at: z.date(),
 });
 
 // Usuario Schema
@@ -77,7 +76,7 @@ export const usuarioSchema = z.object({
   email: z.string().trim().email("Correo inválido"),
   isDeleted: z.boolean().optional(),
   nombres: z.string(),
-  sedeId: z.string(),
+  sedeId: z.number().int().positive(),
   apellidos: z.string(),
   // Optional on edition: the admin form sends an empty string when the password
   // is left untouched, which must not fail the 8-char rule.
@@ -152,10 +151,10 @@ export const cambiarPasswordSchema = z.object({
 // Viaje Schema
 export const viajeSchema = z.object({
   estado: z.enum(["DISPONIBLE", "CANCELADO", "LLENO"]),
-  usuarioId: z.string(),
-  busId: z.string(),
-  rutaId: z.string(),
-  conductores: z.array(z.string()),
+  usuarioId: z.number().int().positive(),
+  busId: z.number().int().positive(),
+  rutaId: z.number().int().positive(),
+  conductores: z.array(z.number().int().positive()),
   salida: z.date(),
   tarifaGeneral: z.number().int().nonnegative(),
   tarifas: z.array(z.number().int().nonnegative()),

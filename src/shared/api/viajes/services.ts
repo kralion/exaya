@@ -11,72 +11,53 @@ import type {
 } from "./types";
 
 /**
- * `Ruta`/`Bus`/`Boleto`/`Encomienda`/`Conductor` (nombre de tabla, como los devuelve
- * PostgREST) → `ruta`/`bus`/`boletos`/`encomiendas`/`conductores` (como los devolvía
- * Prisma). Es el único cambio de forma de toda la migración de viajes, y vive aquí para
- * que ningún componente lo sepa.
+ * PostgREST devuelve las relaciones con el nombre de tabla en minúscula y alias
+ * singular (`ruta`, `bus`); ya coinciden con la forma que consume la UI, así que
+ * aquí sólo se aplican los defaults (`?? []`).
  */
 export function toViajeListado(row: ViajeConRelaciones): ViajeListado {
-  const { Ruta, Bus, Boleto, Encomienda, ...viaje } = row;
-
   return {
-    ...viaje,
-    ruta: Ruta,
-    bus: Bus,
-    boletos: Boleto ?? [],
-    encomiendas: Encomienda ?? [],
+    ...row,
+    boletos: row.boletos ?? [],
+    encomiendas: row.encomiendas ?? [],
   };
 }
 
 export function toViajeCompleto(row: ViajeCompletoRow): ViajeCompleto {
-  const { Ruta, Bus, Boleto, Encomienda, Conductor, ...viaje } = row;
-
   return {
-    ...viaje,
-    ruta: Ruta,
-    bus: Bus,
-    boletos: Boleto ?? [],
-    encomiendas: Encomienda ?? [],
-    conductores: Conductor ?? [],
+    ...row,
+    boletos: row.boletos ?? [],
+    encomiendas: row.encomiendas ?? [],
+    conductores: row.conductores ?? [],
   };
 }
 
 export function toViajeDiaCompleto(row: ViajeCompletoRow): ViajeDiaCompleto {
-  const { Ruta, Bus, Boleto, Encomienda, ...viaje } = row;
-
   return {
-    ...viaje,
-    ruta: Ruta,
-    bus: Bus,
-    boletos: Boleto ?? [],
-    encomiendas: Encomienda ?? [],
+    ...row,
+    boletos: row.boletos ?? [],
+    encomiendas: row.encomiendas ?? [],
   };
 }
 
-export const toViajePublico = (row: ViajeConRelaciones): ViajePublico => {
-  const { Ruta, Bus, Boleto, ...viaje } = row;
-  return {
-    id: viaje.id,
-    salida: viaje.salida,
-    estado: viaje.estado,
-    tarifas: viaje.tarifas,
-    ruta: Ruta,
-    bus: Bus,
-    boletos: Boleto ?? [],
-  };
-};
+export const toViajePublico = (row: ViajeConRelaciones): ViajePublico => ({
+  id: row.id,
+  salida: row.salida,
+  estado: row.estado,
+  tarifas: row.tarifas,
+  ruta: row.ruta,
+  bus: row.bus,
+  boletos: row.boletos ?? [],
+});
 
-export const toViajeDia = (row: ViajeConRelaciones): ViajeDia => {
-  const { Ruta, Bus, Boleto, ...viaje } = row;
-  return {
-    id: viaje.id,
-    salida: viaje.salida,
-    tarifas: viaje.tarifas,
-    ruta: Ruta,
-    bus: Bus,
-    boletos: Boleto ?? [],
-  };
-};
+export const toViajeDia = (row: ViajeConRelaciones): ViajeDia => ({
+  id: row.id,
+  salida: row.salida,
+  tarifas: row.tarifas,
+  ruta: row.ruta,
+  bus: row.bus,
+  boletos: row.boletos ?? [],
+});
 
 export const shapeViajesPage = (page: {
   rows: ViajeConRelaciones[];

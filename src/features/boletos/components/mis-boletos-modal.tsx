@@ -8,13 +8,13 @@ import { MisBoletosVendidosTable } from "./mis-pasajes-table";
 import styles from "./mis-boletos-modal.module.css";
 const { Title, Text } = Typography;
 
-export const MisBoletos = ({ viajeId }: { viajeId: string }) => {
+export const MisBoletos = ({ viajeId }: { viajeId: number }) => {
   const [open, setOpen] = useState(false);
   const { data: session } = useSession();
   const usuarioId = session?.user.id;
   const { data: misBoletos, isLoading } = useMisBoletos(
     viajeId,
-    usuarioId ?? ""
+    usuarioId ?? 0
   );
   const { data: viaje } = useViajePublico(viajeId, { enabled: open });
 
@@ -27,8 +27,8 @@ export const MisBoletos = ({ viajeId }: { viajeId: string }) => {
             <Title level={4}>Mis Boletos Vendidos</Title>
             <Space className={styles.titleRow}>
               <Text className={styles.light}>
-                {viaje?.response?.ruta.ciudadOrigen} -{" "}
-                {viaje?.response?.ruta.ciudadDestino}
+                {viaje?.response?.ruta.ciudad_origen} -{" "}
+                {viaje?.response?.ruta.ciudad_destino}
               </Text>{" "}
               <Tag color="blue">
                 {new Date(viaje?.response?.salida ?? 0).toLocaleTimeString([], {

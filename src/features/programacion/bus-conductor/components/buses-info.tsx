@@ -14,7 +14,7 @@ import type { BusRow } from "@/shared/api/bus-conductor/types";
 
 export function BusesInformacion() {
   const { data: buses, isLoading } = useBuses();
-  const [busIdToEdit, setBusIdToEdit] = useState("");
+  const [busIdToEdit, setBusIdToEdit] = useState<number | undefined>(undefined);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const deleteBusMutation = useDeleteBus();
 
@@ -85,7 +85,7 @@ export function BusesInformacion() {
             type="primary"
             icon={<PlusCircleOutlined />}
             onClick={() => {
-              setBusIdToEdit("");
+              setBusIdToEdit(undefined);
               setIsModalOpen(true);
             }}
           >

@@ -2,22 +2,22 @@ import type { Database } from "@/types/public.types";
 
 type Tables = Database["public"]["Tables"];
 
-export type Boleto = Tables["Boleto"]["Row"];
+export type Boleto = Tables["boletos"]["Row"];
 export type BoletoEstado = Database["public"]["Enums"]["BoletoEstado"];
 
 /**
- * Relaciones tal como llegan de PostgREST (nombre de tabla).
+ * Relaciones tal como llegan de PostgREST (nombre de tabla en minúsculas).
  *
- * `Viaje.Usuario` es opcional porque no todos los `select` lo piden (la tabla del
+ * `viaje.usuario` es opcional porque no todos los `select` lo piden (la tabla del
  * manifiesto no lo necesita) y, si fuera obligatorio, esos resultados no serían
  * asignables.
  */
 export type BoletoConRelaciones = Boleto & {
-  Viaje: Tables["Viaje"]["Row"] & {
-    Ruta: Tables["Ruta"]["Row"];
-    Usuario: Tables["Usuario"]["Row"] & { Sede: Tables["Sede"]["Row"] };
+  viaje: Tables["viajes"]["Row"] & {
+    ruta: Tables["rutas"]["Row"];
+    usuario: Tables["usuarios"]["Row"] & { sede: Tables["sedes"]["Row"] };
   };
-  Usuario: Tables["Usuario"]["Row"];
+  usuario: Tables["usuarios"]["Row"];
 };
 
 /** Proyección exacta de `fetchBoletoById` (no es la fila completa). */
@@ -28,33 +28,32 @@ export type BoletoDetalle = Pick<
   | "asiento"
   | "destino"
   | "precio"
-  | "metodoPago"
+  | "metodo_pago"
   | "estado"
-  | "fechaRegistro"
-  | "pasajeroDni"
-  | "pasajeroNombres"
-  | "pasajeroApellidos"
+  | "fecha_registro"
+  | "pasajero_dni"
+  | "pasajero_nombres"
+  | "pasajero_apellidos"
 > & {
   viaje: {
     salida: string;
-    ruta: Pick<Tables["Ruta"]["Row"], "ciudadOrigen">;
+    ruta: Pick<Tables["rutas"]["Row"], "ciudad_origen">;
   };
   usuario: {
     nombres: string;
-    sede: Pick<Tables["Sede"]["Row"], "agenciaUbicacion">;
+    sede: Pick<Tables["sedes"]["Row"], "agencia_ubicacion">;
   };
 };
 
 export type BoletoInput = {
-  usuarioId: string;
-  viajeId: string;
+  usuario_id: number;
+  viaje_id: number;
   asiento: number;
-  codigo: string;
   estado: BoletoEstado;
-  metodoPago: string;
-  pasajeroDni: string;
-  pasajeroNombres: string;
-  pasajeroApellidos: string;
+  metodo_pago: string;
+  pasajero_dni: string;
+  pasajero_nombres: string;
+  pasajero_apellidos: string;
   precio: number;
   destino: string;
 };

@@ -41,11 +41,11 @@ const columns: ColumnsType = [
     key: "viaje",
     dataIndex: "viaje",
     render: (viaje: {
-      ruta: { ciudadOrigen: string; ciudadDestino: string };
+      ruta: { ciudad_origen: string; ciudad_destino: string };
     }) => {
       return (
         <Text>
-          {viaje.ruta.ciudadOrigen} - {viaje.ruta.ciudadDestino}
+          {viaje.ruta.ciudad_origen} - {viaje.ruta.ciudad_destino}
         </Text>
       );
     },
@@ -54,10 +54,10 @@ const columns: ColumnsType = [
   {
     title: "Fecha Emisión",
 
-    dataIndex: "fechaEnvio",
-    key: "fechaEnvio",
-    render: (fechaEnvio: string) => {
-      const date = new Date(fechaEnvio);
+    dataIndex: "fecha_envio",
+    key: "fecha_envio",
+    render: (fecha_envio: string) => {
+      const date = new Date(fecha_envio);
       return date.toLocaleDateString("es-PE", {
         year: "numeric",
         month: "2-digit",

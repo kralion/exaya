@@ -6,8 +6,8 @@ import type { AnyObject } from "antd/lib/_util/type";
 import { FilterOutlined } from "@ant-design/icons";
 const IGV_RATE = 0.18;
 interface Ruta {
-  ciudadOrigen: string;
-  ciudadDestino: string;
+  ciudad_origen: string;
+  ciudad_destino: string;
 }
 
 interface IContable {
@@ -19,8 +19,8 @@ export default function TableContable() {
 
   const filterItems = ((contables?.response as IContable[]) || []).map(
     (contable) => ({
-      text: `${contable.ruta.ciudadOrigen} - ${contable.ruta.ciudadDestino}`,
-      value: `${contable.ruta.ciudadOrigen} - ${contable.ruta.ciudadDestino}`,
+      text: `${contable.ruta.ciudad_origen} - ${contable.ruta.ciudad_destino}`,
+      value: `${contable.ruta.ciudad_origen} - ${contable.ruta.ciudad_destino}`,
     })
   );
 
@@ -35,11 +35,11 @@ export default function TableContable() {
       filterOnClose: true,
       filterIcon: <FilterOutlined />,
       width: "25%",
-      render: (ruta: { ciudadOrigen: string; ciudadDestino: string }) =>
-        `${ruta.ciudadOrigen} - ${ruta.ciudadDestino}`,
+      render: (ruta: { ciudad_origen: string; ciudad_destino: string }) =>
+        `${ruta.ciudad_origen} - ${ruta.ciudad_destino}`,
       onFilter: (value, record: AnyObject) =>
-        `${(record as IContable).ruta.ciudadOrigen} - ${
-          (record as IContable).ruta.ciudadDestino
+        `${(record as IContable).ruta.ciudad_origen} - ${
+          (record as IContable).ruta.ciudad_destino
         }`.includes(value as string),
     },
 

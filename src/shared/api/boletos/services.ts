@@ -4,8 +4,8 @@ import type { Boleto, BoletoConRelaciones, BoletoDetalle } from "./types";
 
 /** Los listados devolvían el arreglo crudo con `viaje`/`usuario` en minúscula. */
 export const toBoletoListado = (row: BoletoConRelaciones) => {
-  const { Viaje, Usuario, ...boleto } = row;
-  return { ...boleto, viaje: Viaje, usuario: Usuario };
+  const { viaje, usuario, ...boleto } = row;
+  return { ...boleto, viaje, usuario };
 };
 
 export const shapeBoletos = (rows: BoletoConRelaciones[]) =>
@@ -42,4 +42,4 @@ export const shapeConteoUltimos6Meses = (fechas: string[]) => {
 
 export const createdBoleto = () => apiDone("Boleto registrado");
 export const updatedBoleto = () => apiDone("Boleto actualizado ");
-export const deletedBoleto = () => apiDone("Boleto eliminado");
+export const anuladoBoleto = () => apiDone("Boleto anulado");

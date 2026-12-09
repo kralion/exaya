@@ -59,7 +59,7 @@ export function PerfilForm() {
       apellidos: usuario.apellidos,
       telefono: usuario.telefono,
     });
-    setFoto(usuario.foto);
+    setFoto(usuario.foto ?? undefined);
   }, [usuario, form]);
 
   const handleBeforeUpload: UploadProps["beforeUpload"] = async (file) => {

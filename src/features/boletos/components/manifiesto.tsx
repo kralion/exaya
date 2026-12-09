@@ -20,29 +20,29 @@ import { PasajerosManifiestoTable } from "./pasajeros-table";
 import styles from "./manifiesto.module.css";
 const { Title, Text } = Typography;
 type TConductor = {
-  id: string;
-  conductorDni: string;
+  id: number;
+  conductor_dni: string;
   nombres: string;
   apellidos: string;
-  foto: string;
-  numeroLicencia: string;
+  foto: string | null;
+  numero_licencia: string;
 };
 type TEncomienda = {
-  id: string;
-  remitenteDni: string;
-  destinatarioDni: string;
+  id: number;
+  remitente_dni: string;
+  destinatario_dni: string;
   descripcion: string;
-  fechaEnvio: string;
+  fecha_envio: string;
 };
 type TPasajero = {
-  id: string;
-  pasajeroDni: string;
-  pasajeroNombres: string;
-  pasajeroApellidos: string;
+  id: number;
+  pasajero_dni: string;
+  pasajero_nombres: string;
+  pasajero_apellidos: string;
   asiento: number;
   precio: number;
 };
-export function Manifiesto({ viajeId }: { viajeId: string }) {
+export function Manifiesto({ viajeId }: { viajeId: number }) {
   const [open, setOpen] = useState(false);
   const openMessage = useMessageStore((state) => state.openMessage);
   const { data: conductores, isLoading } = useConductoresPorViaje(viajeId);
@@ -89,8 +89,8 @@ export function Manifiesto({ viajeId }: { viajeId: string }) {
           <div className={styles.titleRow}>
             <Space className={styles.titleStack}>
               <Text className={styles.bold}>
-                {viajeCurrent?.response?.ruta?.ciudadOrigen} -{" "}
-                {viajeCurrent?.response?.ruta?.ciudadDestino}
+                {viajeCurrent?.response?.ruta?.ciudad_origen} -{" "}
+                {viajeCurrent?.response?.ruta?.ciudad_destino}
               </Text>
               <Text type="secondary">
                 {new Date(
@@ -157,7 +157,7 @@ export function Manifiesto({ viajeId }: { viajeId: string }) {
                     />
                   }
                   title={`${conductor.nombres} ${conductor.apellidos}`}
-                  description={`N° Licencia : ${conductor.numeroLicencia}`}
+                  description={`N° Licencia : ${conductor.numero_licencia}`}
                 />
               </List.Item>
             )}
@@ -180,14 +180,14 @@ export function Manifiesto({ viajeId }: { viajeId: string }) {
   );
 }
 
-const TablesToPrint = ({ viajeId }: { viajeId: string }) => {
+const TablesToPrint = ({ viajeId }: { viajeId: number }) => {
   (jsPDF as any).autoTableSetDefaults({
     headStyles: { fillColor: [250, 173, 20] },
   });
   const { data: viaje } = useViajeCompleto(viajeId);
   const viajeInfo = `Origen: ${
-    viaje?.response?.ruta?.ciudadOrigen ?? ""
-  }\nDestino: ${viaje?.response?.ruta?.ciudadDestino ?? ""}
+    viaje?.response?.ruta?.ciudad_origen ?? ""
+  }\nDestino: ${viaje?.response?.ruta?.ciudad_destino ?? ""}
   \nFecha: ${
     viaje?.response?.salida
       ? new Date(viaje?.response?.salida).toLocaleDateString()
@@ -214,16 +214,16 @@ const TablesToPrint = ({ viajeId }: { viajeId: string }) => {
     autoTable(doc, {
       startY: 65,
       columns: [
-        { dataKey: "conductorDni", header: "DNI" },
+        { dataKey: "conductor_dni", header: "DNI" },
         { dataKey: "nombres", header: "Nombres" },
         { dataKey: "apellidos", header: "Apellidos" },
-        { dataKey: "numeroLicencia", header: "Numero de Licencia" },
+        { dataKey: "numero_licencia", header: "Numero de Licencia" },
       ],
       body: viaje?.response?.conductores.map((conductor: TConductor) => ({
-        conductorDni: conductor.conductorDni,
+        conductor_dni: conductor.conductor_dni,
         nombres: conductor.nombres,
         apellidos: conductor.apellidos,
-        numeroLicencia: conductor.numeroLicencia,
+        numero_licencia: conductor.numero_licencia,
       })),
     });
 
@@ -234,17 +234,17 @@ const TablesToPrint = ({ viajeId }: { viajeId: string }) => {
     autoTable(doc, {
       startY: finalY1 + 20,
       columns: [
-        { dataKey: "pasajeroDni", header: "DNI" },
-        { dataKey: "pasajeroNombres", header: "Nombres" },
-        { dataKey: "pasajeroApellidos", header: "Apellidos" },
+        { dataKey: "pasajero_dni", header: "DNI" },
+        { dataKey: "pasajero_nombres", header: "Nombres" },
+        { dataKey: "pasajero_apellidos", header: "Apellidos" },
         { dataKey: "asiento", header: "Asiento" },
       ],
       body: viaje?.response?.boletos
         .filter((b: { estado: string }) => b.estado === "PAGADO")
         .map((pasajero: TPasajero) => ({
-          pasajeroDni: pasajero.pasajeroDni,
-          pasajeroNombres: pasajero.pasajeroNombres,
-          pasajeroApellidos: pasajero.pasajeroApellidos,
+          pasajero_dni: pasajero.pasajero_dni,
+          pasajero_nombres: pasajero.pasajero_nombres,
+          pasajero_apellidos: pasajero.pasajero_apellidos,
           asiento: pasajero.asiento,
         })),
     });
@@ -255,16 +255,16 @@ const TablesToPrint = ({ viajeId }: { viajeId: string }) => {
     autoTable(doc, {
       startY: finalY2 + 20,
       columns: [
-        { dataKey: "remitenteDni", header: "DNI Remitente" },
-        { dataKey: "destinatarioDni", header: "DNI Destinatario" },
+        { dataKey: "remitente_dni", header: "DNI Remitente" },
+        { dataKey: "destinatario_dni", header: "DNI Destinatario" },
         { dataKey: "descripcion", header: "Descripcion" },
-        { dataKey: "fechaEnvio", header: "Fecha Envio" },
+        { dataKey: "fecha_envio", header: "Fecha Envio" },
       ],
       body: viaje?.response?.encomiendas.map((encomienda: TEncomienda) => ({
-        remitenteDni: encomienda.remitenteDni,
-        destinatarioDni: encomienda.destinatarioDni,
+        remitente_dni: encomienda.remitente_dni,
+        destinatario_dni: encomienda.destinatario_dni,
         descripcion: encomienda.descripcion,
-        fechaEnvio: new Date(encomienda.fechaEnvio).toLocaleDateString(),
+        fecha_envio: new Date(encomienda.fecha_envio).toLocaleDateString(),
       })),
     });
 

@@ -9,7 +9,7 @@ import type {
 } from "./types";
 
 const contaBoletos = (
-  boletos: ViajeOcupacionRaw["Boleto"]
+  boletos: ViajeOcupacionRaw["boletos"]
 ): { pagados: number; reservados: number; disponibles: number } => {
   let pagados = 0;
   let reservados = 0;
@@ -35,8 +35,8 @@ const contaBoletos = (
 /** Un viaje por fila: ocupación = pagados / asientos del bus. */
 export const shapeOcupacionHoy = (rows: ViajeOcupacionRaw[]): OcupacionRow[] =>
   rows.map((row) => {
-    const total = row.Bus?.asientos ?? 0;
-    const { pagados, reservados, disponibles } = contaBoletos(row.Boleto);
+    const total = row.buses?.asientos ?? 0;
+    const { pagados, reservados, disponibles } = contaBoletos(row.boletos);
     const ocupacion = total ? Math.round((pagados / total) * 100) : 0;
     const viaje = dayjs(row.salida).format("HH:mm");
 
@@ -71,22 +71,22 @@ export const shapeKpisSemanales = (rows: KpisSemanalesRaw): KpisSemanales => {
     (viaje) => viaje.estado !== "CANCELADO"
   );
   const totalAsientos = viajesActivos.reduce(
-    (total, viaje) => total + (viaje.Bus?.asientos ?? 0),
+    (total, viaje) => total + (viaje.buses?.asientos ?? 0),
     0
   );
   const totalVendidos = viajesActivos.reduce(
     (total, viaje) =>
       total +
-      (viaje.Boleto?.filter((boleto) => boleto.estado === "PAGADO").length ?? 0),
+      (viaje.boletos?.filter((boleto) => boleto.estado === "PAGADO").length ?? 0),
     0
   );
 
   const viajesConSalidaReal = viajesActivos.filter(
-    (viaje) => viaje.salidaReal !== null
+    (viaje) => viaje.salida_real !== null
   );
   const salidasPuntuales = viajesConSalidaReal.filter((viaje) => {
     const minutosTarde =
-      (Date.parse(viaje.salidaReal as string) - Date.parse(viaje.salida)) /
+      (Date.parse(viaje.salida_real as string) - Date.parse(viaje.salida)) /
       60000;
     return minutosTarde <= 15;
   }).length;
@@ -110,7 +110,7 @@ export const shapeKpisSemanales = (rows: KpisSemanalesRaw): KpisSemanales => {
       ? (salidasPuntuales / viajesConSalidaReal.length) * 100
       : null,
     viajesCompletados: viajesActivos.length
-      ? (viajesActivos.filter((viaje) => viaje.completadoAt !== null).length /
+      ? (viajesActivos.filter((viaje) => viaje.completado_at !== null).length /
           viajesActivos.length) *
         100
       : null,

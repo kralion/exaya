@@ -4,19 +4,19 @@ import { Tag } from "antd";
 import { DataTable } from "@/components/common/data-table";
 import type { ColumnsType } from "antd/es/table";
 // FIXME: Correct the columns rendered in the table
-export function EncomiendasManifiestoTable({ viajeId }: { viajeId: string }) {
+export function EncomiendasManifiestoTable({ viajeId }: { viajeId: number }) {
   const { data: encomiendas, isLoading } = useEncomiendasPorViaje(viajeId);
 
   const columns: ColumnsType = [
     {
       title: "Remitente",
-      dataIndex: "remitenteDni",
-      key: "remitenteDni",
+      dataIndex: "remitente_dni",
+      key: "remitente_dni",
     },
     {
       title: "Destinatario",
-      dataIndex: "destinatarioDni",
-      key: "destinatarionDni",
+      dataIndex: "destinatario_dni",
+      key: "destinatario_dni",
     },
     {
       title: "Descripcion",

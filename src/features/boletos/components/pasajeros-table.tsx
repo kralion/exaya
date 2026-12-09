@@ -20,16 +20,16 @@ function capitalizeFirstLetter(string: string | undefined) {
 const columns: ColumnsType = [
   {
     title: "Nombres ",
-    dataIndex: "pasajeroNombres",
+    dataIndex: "pasajero_nombres",
     key: "nombres",
-    render: (pasajeroNombres: string) => capitalizeFirstLetter(pasajeroNombres),
+    render: (pasajero_nombres: string) => capitalizeFirstLetter(pasajero_nombres),
   },
   {
     title: "Apellidos",
-    dataIndex: "pasajeroApellidos",
+    dataIndex: "pasajero_apellidos",
     key: "apellidos",
-    render: (pasajeroApellidos: string) =>
-      capitalizeFirstLetter(pasajeroApellidos),
+    render: (pasajero_apellidos: string) =>
+      capitalizeFirstLetter(pasajero_apellidos),
   },
   {
     title: "N° Asiento ",
@@ -51,11 +51,11 @@ const columns: ColumnsType = [
   },
 ];
 
-export function PasajerosManifiestoTable({ viajeId }: { viajeId: string }) {
+export function PasajerosManifiestoTable({ viajeId }: { viajeId: number }) {
   const { data: pasajeros, isLoading } = useBoletosPorViajeId(viajeId);
   interface Pasajero {
-    pasajeroNombres: string;
-    pasajeroApellidos: string;
+    pasajero_nombres: string;
+    pasajero_apellidos: string;
     asiento: number;
     precio: number;
     estado: BoletoEstado;

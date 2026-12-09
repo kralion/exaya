@@ -68,7 +68,7 @@ function RastreoPage() {
       {enc && (
         <Typography.Paragraph style={{ margin: 0 }}>
           Estado del envío: datos encontrados (origen / destino en sistema).
-          Código: <code>{enc.codigoRastreo}</code>
+          Código: <code>{enc.codigo_rastreo}</code>
         </Typography.Paragraph>
       )}
     </Flex>

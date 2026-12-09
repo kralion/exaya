@@ -13,8 +13,10 @@ import { apiDone, apiOk } from "@/lib/supabase/shapes";
 import { useAuthStore } from "@/stores/auth";
 import type { Database } from "@/types/public.types";
 
-type Usuario = Database["public"]["Tables"]["Usuario"]["Row"];
-type Sede = Database["public"]["Tables"]["Sede"]["Row"];
+type Tables = Database["public"]["Tables"];
+
+type Usuario = Tables["usuarios"]["Row"];
+type Sede = Tables["sedes"]["Row"];
 
 /**
  * `id_auth` queda fuera a propósito: no lo necesita la UI y, si se revoca el privilegio
@@ -22,30 +24,30 @@ type Sede = Database["public"]["Tables"]["Sede"]["Row"];
  * llevan lista explícita.
  */
 export const USUARIO_COLUMNS =
-  "id,email,nombres,apellidos,usuarioDni,telefono,foto,rol,sedeId,isDeleted";
+  "id,email,nombres,apellidos,usuario_dni,telefono,foto,rol,sede_id,is_deleted";
 
 export type Perfil = Usuario & { sede: Sede };
 
-const currentUsuarioId = () => useAuthStore.getState().user?.id ?? "";
+const currentUsuarioId = () => useAuthStore.getState().user?.id ?? 0;
 
 /** Perfil propio (`getMiPerfil`). */
 export function useMiPerfil() {
-  const usuarioId = useAuthStore((state) => state.user?.id ?? "");
+  const usuarioId = useAuthStore((state) => state.user?.id ?? 0);
 
   return useQuery({
     queryKey: qk.perfil.me(usuarioId),
     queryFn: async () => {
       const { data, error } = await getSupabase()
-        .from("Usuario")
-        .select(`${USUARIO_COLUMNS},Sede(*)`)
+        .from("usuarios")
+        .select(`${USUARIO_COLUMNS},sedes(*)`)
         .eq("id", usuarioId)
         .maybeSingle();
 
       if (error) throw toAppError(error);
       if (!data) return apiOk(null);
 
-      const { Sede, ...usuario } = data as Usuario & { Sede: Sede };
-      return apiOk({ ...usuario, sede: Sede as Sede } as Perfil);
+      const { sedes, ...usuario } = data as Usuario & { sedes: Sede };
+      return apiOk({ ...usuario, sede: sedes as Sede } as Perfil);
     },
     enabled: Boolean(usuarioId),
   });
@@ -69,7 +71,7 @@ export function useUpdateMiPerfil(
     ...options,
     mutationFn: async (input: UpdatePerfilInput) => {
       const { error } = await getSupabase()
-        .from("Usuario")
+        .from("usuarios")
         .update(input)
         .eq("id", currentUsuarioId());
 

@@ -1,4 +1,4 @@
-import { apiDone, apiOk } from "@/lib/supabase/shapes";
+import { apiOk } from "@/lib/supabase/shapes";
 
 import type { Sede } from "./types";
 
@@ -9,5 +9,3 @@ import type { Sede } from "./types";
 export const shapeSedes = (rows: Sede[]) => rows;
 
 export const shapeSede = (row: Sede | null) => apiOk(row);
-
-export const contadorAjustado = () => apiDone("Contador actualizado");

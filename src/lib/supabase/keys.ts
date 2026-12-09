@@ -9,15 +9,15 @@
  */
 export const qk = {
   perfil: {
-    all: ["Usuario", "perfil"] as const,
-    me: (usuarioId: string) => ["Usuario", "perfil", usuarioId] as const,
+    all: ["usuarios", "perfil"] as const,
+    me: (usuarioId: number) => ["usuarios", "perfil", usuarioId] as const,
   },
   usuarios: {
-    all: ["Usuario"] as const,
-    detail: (id: string) => ["Usuario", id] as const,
+    all: ["usuarios"] as const,
+    detail: (id: number) => ["usuarios", id] as const,
     page: (params: { page: number; pageSize: number; search?: string }) =>
       [
-        "Usuario",
+        "usuarios",
         "page",
         params.page,
         params.pageSize,
@@ -25,69 +25,69 @@ export const qk = {
       ] as const,
   },
   rutas: {
-    all: ["Ruta"] as const,
+    all: ["rutas"] as const,
   },
   buses: {
-    all: ["Bus"] as const,
-    detail: (id: string) => ["Bus", id] as const,
+    all: ["buses"] as const,
+    detail: (id: number) => ["buses", id] as const,
   },
   sedes: {
-    all: ["Sede"] as const,
-    detail: (id: string) => ["Sede", id] as const,
+    all: ["sedes"] as const,
+    detail: (id: number) => ["sedes", id] as const,
   },
   viajes: {
-    all: ["Viaje"] as const,
-    detail: (id: string) => ["Viaje", id] as const,
+    all: ["viajes"] as const,
+    detail: (id: number) => ["viajes", id] as const,
     /** paginado con búsqueda: cada combinación es una entrada de caché distinta */
     page: (params: { page: number; pageSize: number; search?: string }) =>
       [
-        "Viaje",
+        "viajes",
         "page",
         params.page,
         params.pageSize,
         params.search ?? "",
       ] as const,
-    dia: (date: string) => ["Viaje", "dia", date] as const,
+    dia: (date: string) => ["viajes", "dia", date] as const,
     /** Endpoint de sólo lectura: el viaje que pinta el mapa de asientos. */
-    publico: (id: string) => ["Viaje", "publico", id] as const,
+    publico: (id: number) => ["viajes", "publico", id] as const,
   },
   conductores: {
-    all: ["Conductor"] as const,
-    detail: (id: string) => ["Conductor", id] as const,
-    porViaje: (viajeId: string) => ["Conductor", "viaje", viajeId] as const,
+    all: ["conductores"] as const,
+    detail: (id: number) => ["conductores", id] as const,
+    porViaje: (viajeId: number) => ["conductores", "viaje", viajeId] as const,
   },
   boletos: {
-    all: ["Boleto"] as const,
-    detail: (id: string) => ["Boleto", id] as const,
-    porViaje: (viajeId: string) => ["Boleto", "viaje", viajeId] as const,
-    mios: (viajeId: string, usuarioId: string) =>
-      ["Boleto", "mios", viajeId, usuarioId] as const,
-    ultimos6Meses: ["Boleto", "ultimos6Meses"] as const,
-    asientos: (viajeId: string, estado: string) =>
-      ["Boleto", "asientos", viajeId, estado] as const,
+    all: ["boletos"] as const,
+    detail: (id: number) => ["boletos", id] as const,
+    porViaje: (viajeId: number) => ["boletos", "viaje", viajeId] as const,
+    mios: (viajeId: number, usuarioId: number) =>
+      ["boletos", "mios", viajeId, usuarioId] as const,
+    ultimos6Meses: ["boletos", "ultimos6Meses"] as const,
+    asientos: (viajeId: number, estado: string) =>
+      ["boletos", "asientos", viajeId, estado] as const,
   },
   encomiendas: {
-    all: ["Encomienda"] as const,
-    detail: (id: string) => ["Encomienda", id] as const,
+    all: ["encomiendas"] as const,
+    detail: (id: number) => ["encomiendas", id] as const,
     page: (params: { page: number; pageSize: number; search?: string }) =>
       [
-        "Encomienda",
+        "encomiendas",
         "page",
         params.page,
         params.pageSize,
         params.search ?? "",
       ] as const,
-    ultimos6Meses: ["Encomienda", "ultimos6Meses"] as const,
-    rastreo: (codigo: string) => ["Encomienda", "rastreo", codigo] as const,
+    ultimos6Meses: ["encomiendas", "ultimos6Meses"] as const,
+    rastreo: (codigo: string) => ["encomiendas", "rastreo", codigo] as const,
   },
   clientes: {
-    dni: (dni: string) => ["Cliente", "dni", dni] as const,
+    dni: (dni: string) => ["clientes", "dni", dni] as const,
   },
   dashboard: {
-    all: ["Dashboard"] as const,
-    ocupacionHoy: ["Dashboard", "ocupacion-hoy"] as const,
-    conteoBoletos7Dias: ["Dashboard", "boletos-7d"] as const,
-    conteoEncomiendas7Dias: ["Dashboard", "encomiendas-7d"] as const,
-    kpisSemanales: ["Dashboard", "kpis-semanales"] as const,
+    all: ["dashboard"] as const,
+    ocupacionHoy: ["dashboard", "ocupacion-hoy"] as const,
+    conteoBoletos7Dias: ["dashboard", "boletos-7d"] as const,
+    conteoEncomiendas7Dias: ["dashboard", "encomiendas-7d"] as const,
+    kpisSemanales: ["dashboard", "kpis-semanales"] as const,
   },
 } as const;

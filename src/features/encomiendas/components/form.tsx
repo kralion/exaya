@@ -29,7 +29,6 @@ import { BankOutlined, ApartmentOutlined } from "@ant-design/icons";
 import { useValidarDni } from "@/shared/api/clientes/queries";
 import { useEffect, useState } from "react";
 import type { z } from "zod";
-import { customAlphabet } from "nanoid";
 import styles from "./form.module.css";
 const { Title, Text } = Typography;
 
@@ -41,22 +40,19 @@ export function EncomiendasForm({
   viajeId,
   salida,
 }: {
-  encomiendaIdToEdit: string;
-  setEncomiendaIdToEdit: (id: string) => void;
+  encomiendaIdToEdit: number | undefined;
+  setEncomiendaIdToEdit: (id: number | undefined) => void;
   isModalOpen: boolean;
   setIsModalOpen: (value: boolean) => void;
-  viajeId?: string;
+  viajeId?: number;
   salida?: string;
 }) {
   const [form] = Form.useForm();
   const { token } = theme.useToken();
   const { data: session } = useSession();
 
-  const nanoid = customAlphabet("0123456789abcdef", 6);
-
-  const [trackingCode, setTrackingCode] = useState(nanoid());
   const queryClient = useQueryClient();
-  const { data: singleEncomienda } = useEncomienda(encomiendaIdToEdit, {
+  const { data: singleEncomienda } = useEncomienda(encomiendaIdToEdit ?? 0, {
     enabled: !!encomiendaIdToEdit,
   });
   const [remitenteDNI, setRemitenteDNI] = useState("");
@@ -82,51 +78,47 @@ export function EncomiendasForm({
   const { data: receptorInformacion } = useValidarDni(destinatarioDNI, {
     enabled:
       destinatarioDNI.length === 8 &&
-      destinatarioDNI !== singleEncomienda?.response?.destinatarioDni,
+      destinatarioDNI !== singleEncomienda?.response?.destinatario_dni,
   });
   const { data: remitenteInformacion } = useValidarDni(
-    form.getFieldValue("remitenteDni") as string,
+    form.getFieldValue("remitente_dni") as string,
     {
       enabled:
         remitenteDNI.length === 8 &&
-        remitenteDNI !== singleEncomienda?.response?.remitenteDni,
+        remitenteDNI !== singleEncomienda?.response?.remitente_dni,
     }
   );
 
   async function handleUpdateEncomienda(
     values: z.infer<typeof encomiendaSchema>
   ) {
-    const serie: "B001" | "F001" = values.factura ? "F001" : "B001";
-
     await updateEncomiendaMutation(
       {
         ...values,
-        usuarioId: session?.user?.id as string,
-        codigoRastreo: trackingCode,
+        usuario_id: session!.user.id,
         precio: parseFloat(values.precio.toString()),
-        id: encomiendaIdToEdit,
-        serie,
-        razonSocial: values.razonSocial ?? null,
+        id: encomiendaIdToEdit!,
+        razon_social: values.razon_social ?? null,
         ruc: values.ruc ?? null,
-        fechaEnvio: toWallClock(values.fechaEnvio),
-        remitenteNombres: remitenteInformacion?.data?.nombres
+        fecha_envio: toWallClock(values.fecha_envio),
+        remitente_nombres: remitenteInformacion?.data?.nombres
           ? remitenteInformacion?.data?.nombres
-          : singleEncomienda?.response?.remitenteNombres || "",
-        remitenteApellidos:
+          : singleEncomienda?.response?.remitente_nombres || "",
+        remitente_apellidos:
           `${remitenteInformacion?.data?.apellidoPaterno ?? ""} ${
             remitenteInformacion?.data?.apellidoMaterno ?? ""
           }` ||
-          singleEncomienda?.response?.remitenteApellidos ||
+          singleEncomienda?.response?.remitente_apellidos ||
           "",
-        destinatarioNombres:
+        destinatario_nombres:
           receptorInformacion?.data?.nombres ||
-          singleEncomienda?.response?.destinatarioNombres ||
+          singleEncomienda?.response?.destinatario_nombres ||
           "",
-        destinatarioApellidos:
+        destinatario_apellidos:
           `${receptorInformacion?.data?.apellidoPaterno ?? ""} ${
             receptorInformacion?.data?.apellidoMaterno ?? ""
           }` ||
-          singleEncomienda?.response?.destinatarioApellidos ||
+          singleEncomienda?.response?.destinatario_apellidos ||
           "",
       },
 
@@ -155,8 +147,6 @@ export function EncomiendasForm({
   async function handleCreateEncomienda(
     values: z.infer<typeof encomiendaSchema>
   ) {
-    const serie: "B001" | "F001" = values.factura ? "F001" : "B001";
-
     if (remitenteInformacion?.data === undefined) {
       return openMessage({
         content: "El DNI no existe en la base de datos de la RENIEC",
@@ -174,17 +164,15 @@ export function EncomiendasForm({
     await createEncomiendaMutation(
       {
         ...values,
-        usuarioId: session?.user?.id as string,
+        usuario_id: session!.user.id,
         precio: parseFloat(values.precio.toString()),
-        codigoRastreo: trackingCode,
-        serie,
-        razonSocial: values.razonSocial ?? null,
+        razon_social: values.razon_social ?? null,
         ruc: values.ruc ?? null,
-        fechaEnvio: toWallClock(values.fechaEnvio),
-        remitenteNombres: remitenteInformacion.data.nombres,
-        remitenteApellidos: `${remitenteInformacion.data.apellidoPaterno} ${remitenteInformacion.data.apellidoMaterno}`,
-        destinatarioNombres: receptorInformacion.data.nombres,
-        destinatarioApellidos: `${receptorInformacion.data.apellidoPaterno} ${receptorInformacion.data.apellidoMaterno}`,
+        fecha_envio: toWallClock(values.fecha_envio),
+        remitente_nombres: remitenteInformacion.data.nombres,
+        remitente_apellidos: `${remitenteInformacion.data.apellidoPaterno} ${remitenteInformacion.data.apellidoMaterno}`,
+        destinatario_nombres: receptorInformacion.data.nombres,
+        destinatario_apellidos: `${receptorInformacion.data.apellidoPaterno} ${receptorInformacion.data.apellidoMaterno}`,
       },
 
       {
@@ -222,15 +210,14 @@ export function EncomiendasForm({
   useEffect(() => {
     if (encomiendaIdToEdit && singleEncomienda?.response) {
       form.setFieldsValue({
-        remitenteDni: singleEncomienda.response.remitenteDni,
-        destinatarioDni: singleEncomienda.response.destinatarioDni,
-        fechaEnvio: dayjs(singleEncomienda.response.fechaEnvio),
-        viajeId: singleEncomienda.response.viajeId,
-        codigoRastreo: setTrackingCode(singleEncomienda.response.codigoRastreo),
+        remitente_dni: singleEncomienda.response.remitente_dni,
+        destinatario_dni: singleEncomienda.response.destinatario_dni,
+        fecha_envio: dayjs(singleEncomienda.response.fecha_envio),
+        viaje_id: singleEncomienda.response.viaje_id,
         factura: singleEncomienda.response.factura,
         ruc: singleEncomienda.response.ruc,
         destino: singleEncomienda.response.destino,
-        razonSocial: singleEncomienda.response.razonSocial,
+        razon_social: singleEncomienda.response.razon_social,
         pagado: singleEncomienda.response.pagado,
         precio: singleEncomienda.response.precio,
         descripcion: singleEncomienda.response.descripcion,
@@ -247,14 +234,14 @@ export function EncomiendasForm({
 
     const fecha = salida ? dayjs(salida) : dayjs().startOf("day");
     setDateQuery(fecha.startOf("day"));
-    form.setFieldsValue({ viajeId, fechaEnvio: fecha });
+    form.setFieldsValue({ viaje_id: viajeId, fecha_envio: fecha });
   }, [isModalOpen, encomiendaIdToEdit, viajeId, salida, form]);
 
   function handleCancel() {
     setRemitenteDNI("");
     setDestinatarioDNI("");
     form.resetFields();
-    setEncomiendaIdToEdit("");
+    setEncomiendaIdToEdit(undefined);
     setIsModalOpen(false);
   }
 
@@ -277,7 +264,7 @@ export function EncomiendasForm({
         className={styles.form}
       >
         <Form.Item
-          name="remitenteDni"
+          name="remitente_dni"
           label="DNI del Remitente"
           rules={[
             {
@@ -326,7 +313,7 @@ export function EncomiendasForm({
         </Form.Item>
 
         <Form.Item
-          name="destinatarioDni"
+          name="destinatario_dni"
           label="DNI del Destinatario"
           rules={[
             {
@@ -374,7 +361,7 @@ export function EncomiendasForm({
           />
         </Form.Item>
         <Form.Item
-          name="fechaEnvio"
+          name="fecha_envio"
           label="Fecha de Envío"
           rules={[{ required: true, message: "Selecciona" }]}
         >
@@ -385,7 +372,7 @@ export function EncomiendasForm({
           />
         </Form.Item>
         <Form.Item
-          name="viajeId"
+          name="viaje_id"
           tooltip="En qué viaje llevará la encomienda"
           help="Sé cuidadoso, este valor es importante"
           label="Viaje"
@@ -403,12 +390,12 @@ export function EncomiendasForm({
           >
             {viajesDiariosDisponibles?.response?.map(
               (viaje: {
-                ruta: { ciudadOrigen: string; ciudadDestino: string };
-                id: string;
+                ruta: { ciudad_origen: string; ciudad_destino: string };
+                id: number;
                 salida: string;
               }) => (
                 <Select.Option key={viaje.id} value={viaje.id}>
-                  {viaje.ruta.ciudadOrigen} - {viaje.ruta.ciudadDestino} -{" "}
+                  {viaje.ruta.ciudad_origen} - {viaje.ruta.ciudad_destino} -{" "}
                   {new Date(viaje.salida).toLocaleTimeString([], {
                     hour: "2-digit",
                     minute: "2-digit",
@@ -481,7 +468,7 @@ export function EncomiendasForm({
         {facturaUI === true ? (
           <>
             <Form.Item
-              name="razonSocial"
+              name="razon_social"
               label="Razón Social"
               rules={[
                 {

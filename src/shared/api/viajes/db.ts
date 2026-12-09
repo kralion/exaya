@@ -2,7 +2,7 @@ import dayjs from "dayjs";
 
 import { getSupabase } from "@/lib/supabase/browser";
 import { toAppError } from "@/lib/supabase/errors";
-import { newId } from "@/lib/supabase/ids";
+import type { TablesInsert } from "@/types/public.types";
 
 import type {
   ViajeCompletoRow,
@@ -14,17 +14,18 @@ import type {
 /**
  * Backend de `viajes`.
  *
- * Los joins (`Ruta`, `Bus`, `Boleto`, `Encomienda`) los resuelve PostgREST con el embed
+ * Los joins (`ruta`, `bus`, `boletos`, `encomiendas`) los resuelve PostgREST con el embed
  * del `select`. El buscador es el único caso que la Data API no puede expresar: esta
  * versión de PostgREST (12.2.3) **rechaza** columnas de relación dentro de `or=`
  * (`PGRST100`, probado con alias y con `!inner`), así que se resuelven primero los
- * `rutaId`/`busId` que coinciden y el `or` se aplica sobre columnas del propio `Viaje`.
+ * `ruta_id`/`bus_id` que coinciden y el `or` se aplica sobre columnas del propio `viajes`.
  */
 
 const SELECT =
-  "*,Ruta(id,ciudadOrigen,ciudadDestino),Bus(id,placa,asientos,foto),Boleto(id,asiento,estado,codigo,metodoPago),Encomienda(id,pagado,precio)";
+  "*,ruta:rutas(id,ciudad_origen,ciudad_destino),bus:buses(id,placa,asientos,foto),boletos(id,asiento,estado,codigo,metodo_pago),encomiendas(id,pagado,precio)";
 
-const SELECT_COMPLETO = "*,Ruta(*),Bus(*),Boleto(*),Encomienda(*),Conductor(*)";
+const SELECT_COMPLETO =
+  "*,ruta:rutas(*),bus:buses(*),boletos(*),encomiendas(*),conductores(*)";
 
 /** Quita lo que rompería el árbol lógico de PostgREST. */
 const sanitize = (value: string) => value.replace(/[,()*%]/g, " ").trim();
@@ -34,10 +35,10 @@ async function filtroBusqueda(search: string): Promise<string | null> {
 
   const [rutas, buses] = await Promise.all([
     getSupabase()
-      .from("Ruta")
+      .from("rutas")
       .select("id")
-      .or(`ciudadOrigen.ilike.${term},ciudadDestino.ilike.${term}`),
-    getSupabase().from("Bus").select("id").ilike("placa", term),
+      .or(`ciudad_origen.ilike.${term},ciudad_destino.ilike.${term}`),
+    getSupabase().from("buses").select("id").ilike("placa", term),
   ]);
 
   if (rutas.error) throw toAppError(rutas.error);
@@ -45,10 +46,10 @@ async function filtroBusqueda(search: string): Promise<string | null> {
 
   const conditions: string[] = [];
   if (rutas.data.length) {
-    conditions.push(`rutaId.in.(${rutas.data.map((r) => r.id).join(",")})`);
+    conditions.push(`ruta_id.in.(${rutas.data.map((r) => r.id).join(",")})`);
   }
   if (buses.data.length) {
-    conditions.push(`busId.in.(${buses.data.map((b) => b.id).join(",")})`);
+    conditions.push(`bus_id.in.(${buses.data.map((b) => b.id).join(",")})`);
   }
 
   return conditions.length ? conditions.join(",") : null;
@@ -62,7 +63,7 @@ export async function fetchViajes({
   const from = (page - 1) * pageSize;
 
   const base = getSupabase()
-    .from("Viaje")
+    .from("viajes")
     .select(SELECT, { count: "exact" })
     .order("salida", { ascending: false })
     .range(from, from + pageSize - 1);
@@ -82,10 +83,10 @@ export async function fetchViajes({
 
 /** Un viaje para el mapa de asientos público (proyección reducida). */
 export async function fetchViaje(
-  id: string
+  id: number
 ): Promise<ViajeConRelaciones | null> {
   const { data, error } = await getSupabase()
-    .from("Viaje")
+    .from("viajes")
     .select(SELECT)
     .eq("id", id)
     .maybeSingle();
@@ -96,10 +97,10 @@ export async function fetchViaje(
 
 /** Detalle completo (manifiesto, edición). */
 export async function fetchViajeCompleto(
-  id: string
+  id: number
 ): Promise<ViajeCompletoRow | null> {
   const { data, error } = await getSupabase()
-    .from("Viaje")
+    .from("viajes")
     .select(SELECT_COMPLETO)
     .eq("id", id)
     .maybeSingle();
@@ -120,7 +121,7 @@ export async function fetchViajesPorFecha(
   const { start, end } = diaRange(date);
 
   const { data, error } = await getSupabase()
-    .from("Viaje")
+    .from("viajes")
     .select(SELECT)
     .gte("salida", start)
     .lt("salida", end);
@@ -135,7 +136,7 @@ export async function fetchViajesPorFechaCompleto(
   const { start, end } = diaRange(date);
 
   const { data, error } = await getSupabase()
-    .from("Viaje")
+    .from("viajes")
     .select(SELECT_COMPLETO)
     .gte("salida", start)
     .lt("salida", end);
@@ -147,15 +148,15 @@ export async function fetchViajesPorFechaCompleto(
 // ── Escrituras ────────────────────────────────────────────────────────────────
 
 export async function findViajeDuplicado(input: {
-  rutaId: string;
-  busId: string;
+  ruta_id: number;
+  bus_id: number;
   salida: string;
-}): Promise<string | null> {
+}): Promise<number | null> {
   const { data, error } = await getSupabase()
-    .from("Viaje")
+    .from("viajes")
     .select("id")
-    .eq("rutaId", input.rutaId)
-    .eq("busId", input.busId)
+    .eq("ruta_id", input.ruta_id)
+    .eq("bus_id", input.bus_id)
     .eq("salida", input.salida)
     .limit(1)
     .maybeSingle();
@@ -164,12 +165,12 @@ export async function findViajeDuplicado(input: {
   return data?.id ?? null;
 }
 
-export async function insertViaje(input: ViajeInput): Promise<string> {
+export async function insertViaje(input: ViajeInput): Promise<number> {
   const { conductores: _conductores, ...viaje } = input;
 
   const { data, error } = await getSupabase()
-    .from("Viaje")
-    .insert({ ...viaje, id: newId() })
+    .from("viajes")
+    .insert(viaje as TablesInsert<"viajes">)
     .select("id")
     .single();
 
@@ -178,18 +179,18 @@ export async function insertViaje(input: ViajeInput): Promise<string> {
 }
 
 export async function patchViaje(
-  id: string,
+  id: number,
   input: Omit<ViajeInput, "conductores">
 ): Promise<void> {
   const { error } = await getSupabase()
-    .from("Viaje")
+    .from("viajes")
     .update(input)
     .eq("id", id);
   if (error) throw toAppError(error);
 }
 
-export async function removeViaje(id: string): Promise<void> {
-  const { error } = await getSupabase().from("Viaje").delete().eq("id", id);
+export async function removeViaje(id: number): Promise<void> {
+  const { error } = await getSupabase().from("viajes").delete().eq("id", id);
   if (error) throw toAppError(error);
 }
 
@@ -198,22 +199,22 @@ export async function removeViaje(id: string): Promise<void> {
  * salen de la lista, después vincula los que entran.
  */
 export async function linkConductores(
-  viajeId: string,
-  ids: string[]
+  viajeId: number,
+  ids: number[]
 ): Promise<void> {
-  const from = getSupabase().from("Conductor").update({ viajeId: null });
+  const from = getSupabase().from("conductores").update({ viaje_id: null });
 
   const unlink =
     ids.length > 0
-      ? await from.eq("viajeId", viajeId).not("id", "in", `(${ids.join(",")})`)
-      : await from.eq("viajeId", viajeId);
+      ? await from.eq("viaje_id", viajeId).not("id", "in", `(${ids.join(",")})`)
+      : await from.eq("viaje_id", viajeId);
 
   if (unlink.error) throw toAppError(unlink.error);
   if (ids.length === 0) return;
 
   const { error } = await getSupabase()
-    .from("Conductor")
-    .update({ viajeId })
+    .from("conductores")
+    .update({ viaje_id: viajeId })
     .in("id", ids);
 
   if (error) throw toAppError(error);
@@ -221,17 +222,17 @@ export async function linkConductores(
 
 /** Cuenta lo que impide borrar un viaje (mismas reglas que el router viejo). */
 export async function contarDependenciasDelViaje(
-  viajeId: string
+  viajeId: number
 ): Promise<{ encomiendas: number; boletos: number }> {
   const [encomiendas, boletos] = await Promise.all([
     getSupabase()
-      .from("Encomienda")
+      .from("encomiendas")
       .select("id", { count: "exact", head: true })
-      .eq("viajeId", viajeId),
+      .eq("viaje_id", viajeId),
     getSupabase()
-      .from("Boleto")
+      .from("boletos")
       .select("id", { count: "exact", head: true })
-      .eq("viajeId", viajeId),
+      .eq("viaje_id", viajeId),
   ]);
 
   if (encomiendas.error) throw toAppError(encomiendas.error);

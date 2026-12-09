@@ -57,7 +57,7 @@ export function useBuses() {
   });
 }
 
-export function useBus(id: string, options?: { enabled?: boolean }) {
+export function useBus(id: number, options?: { enabled?: boolean }) {
   return useQuery({
     queryKey: qk.buses.detail(id),
     queryFn: async () => shapeBus(await fetchBusById(id)),
@@ -79,7 +79,7 @@ export function useCreateBus() {
 export function useUpdateBus() {
   const invalidate = useInvalidateBuses();
   return useMutation({
-    mutationFn: async ({ id, ...input }: BusInput & { id: string }) => {
+    mutationFn: async ({ id, ...input }: BusInput & { id: number }) => {
       await patchBus(id, input);
       return updatedBus();
     },
@@ -90,7 +90,7 @@ export function useUpdateBus() {
 export function useDeleteBus() {
   const invalidate = useInvalidateBuses();
   return useMutation({
-    mutationFn: async ({ id }: { id: string }) => {
+    mutationFn: async ({ id }: { id: number }) => {
       await removeBus(id);
       return deletedBus();
     },
@@ -107,7 +107,7 @@ export function useConductores() {
   });
 }
 
-export function useConductor(id: string, options?: { enabled?: boolean }) {
+export function useConductor(id: number, options?: { enabled?: boolean }) {
   return useQuery({
     queryKey: qk.conductores.detail(id),
     queryFn: async () => shapeConductor(await fetchConductorById(id)),
@@ -117,7 +117,7 @@ export function useConductor(id: string, options?: { enabled?: boolean }) {
 
 /** Conductores asignados a un viaje (manifiesto). */
 export function useConductoresPorViaje(
-  viajeId: string,
+  viajeId: number,
   options?: { enabled?: boolean }
 ) {
   return useQuery({
@@ -141,7 +141,7 @@ export function useCreateConductor() {
 export function useUpdateConductor() {
   const invalidate = useInvalidateConductores();
   return useMutation({
-    mutationFn: async ({ id, ...input }: ConductorInput & { id: string }) => {
+    mutationFn: async ({ id, ...input }: ConductorInput & { id: number }) => {
       await patchConductor(id, input);
       return updatedConductor();
     },
@@ -152,7 +152,7 @@ export function useUpdateConductor() {
 export function useDeleteConductor() {
   const invalidate = useInvalidateConductores();
   return useMutation({
-    mutationFn: async ({ id }: { id: string }) => {
+    mutationFn: async ({ id }: { id: number }) => {
       await removeConductor(id);
       return deletedConductor();
     },

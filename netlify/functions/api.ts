@@ -3,7 +3,7 @@
  *
  * Estas operaciones no pueden ir por PostgREST desde el navegador porque `anon` no tiene
  * grants en `public` (§5.1 del plan) y el sitio público no debe poder listar tablas
- * completas. La proyección de `Viaje` es reducida, sin datos de pasajeros. Las compras y
+ * completas. La proyección de `viajes` es reducida, sin datos de pasajeros. Las compras y
  * registros van por PostgREST con la sesión del usuario: aquí no se escribe nada.
  *
  * Las respuestas mantienen el sobre `{ status, response }` que devolvían los procedures
@@ -50,38 +50,38 @@ const db = () =>
 const ok = (response: unknown) => json({ status: "success", response });
 
 const SELECT_PUBLICO =
-  "id,salida,estado,tarifas,Ruta(ciudadOrigen,ciudadDestino),Bus(placa,asientos,foto),Boleto(id,asiento,estado,codigo,metodoPago)";
+  "id,salida,estado,tarifas,rutas(ciudad_origen,ciudad_destino),buses(placa,asientos,foto),boletos(id,asiento,estado,codigo,metodo_pago)";
 
 type ViajePublico = {
-  id: string;
+  id: number;
   salida: string;
   estado: string;
   tarifas: number[] | null;
-  ruta: { ciudadOrigen: string; ciudadDestino: string };
+  ruta: { ciudad_origen: string; ciudad_destino: string };
   bus: { placa: string; asientos: number; foto: string };
   boletos: {
-    id: string;
+    id: number;
     asiento: number;
     estado: string;
     codigo: string;
-    metodoPago: string;
+    metodo_pago: string;
   }[];
 };
 
-/** `ruta`/`bus` no son null: `rutaId`/`busId` son NOT NULL en `Viaje`. */
+/** `ruta`/`bus` no son null: `ruta_id`/`bus_id` son NOT NULL en `viajes`. */
 const toPublico = (row: unknown): ViajePublico => {
-  const { Ruta, Bus, Boleto, ...viaje } = row as {
-    Ruta: ViajePublico["ruta"];
-    Bus: ViajePublico["bus"];
-    Boleto: ViajePublico["boletos"];
+  const { rutas, buses, boletos, ...viaje } = row as {
+    rutas: ViajePublico["ruta"];
+    buses: ViajePublico["bus"];
+    boletos: ViajePublico["boletos"];
   } & Omit<ViajePublico, "ruta" | "bus" | "boletos">;
 
-  return { ...viaje, ruta: Ruta, bus: Bus, boletos: Boleto ?? [] };
+  return { ...viaje, ruta: rutas, bus: buses, boletos: boletos ?? [] };
 };
 
 async function elViaje(id: string) {
   const { data, error } = await db()
-    .from("Viaje")
+    .from("viajes")
     .select(SELECT_PUBLICO)
     .eq("id", id)
     .maybeSingle();
@@ -92,10 +92,10 @@ async function elViaje(id: string) {
 
 async function losAsientos(viajeId: string, estado: string) {
   const { data, error } = await db()
-    .from("Boleto")
+    .from("boletos")
     .select("id,asiento,estado")
     .eq("estado", estado)
-    .eq("viajeId", viajeId);
+    .eq("viaje_id", viajeId);
 
   if (error) return fail("UNKNOWN", error.message);
   return ok(data);
@@ -103,22 +103,22 @@ async function losAsientos(viajeId: string, estado: string) {
 
 async function elRastreo(codigo: string) {
   const { data, error } = await db()
-    .from("Encomienda")
-    .select("*,Viaje(*,Ruta(*))")
-    .eq("codigoRastreo", codigo)
+    .from("encomiendas")
+    .select("*,viajes(*,rutas(*))")
+    .eq("codigo_rastreo", codigo)
     .limit(1)
     .maybeSingle();
 
   if (error) return fail("UNKNOWN", error.message);
   if (!data) return ok(null);
 
-  const { Viaje, ...encomienda } = data as Record<string, unknown> & {
-    Viaje?: (Record<string, unknown> & { Ruta?: unknown }) | null;
+  const { viajes, ...encomienda } = data as Record<string, unknown> & {
+    viajes?: (Record<string, unknown> & { rutas?: unknown }) | null;
   };
 
   return ok({
     ...encomienda,
-    viaje: Viaje ? { ...Viaje, ruta: Viaje.Ruta ?? null } : null,
+    viaje: viajes ? { ...viajes, ruta: viajes.rutas ?? null } : null,
   });
 }
 

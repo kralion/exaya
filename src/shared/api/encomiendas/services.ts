@@ -2,12 +2,12 @@ import { apiDone, apiOk } from "@/lib/supabase/shapes";
 
 import type { EncomiendaConRelaciones, EncomiendaListado } from "./types";
 
-/** `Viaje`/`Usuario` → `viaje`/`usuario` (la forma que consumía la UI). */
+/** `viaje`/`usuario` ya vienen en minúscula de PostgREST (tabla lowercase). */
 export const toEncomiendaListado = (
   row: EncomiendaConRelaciones
 ): EncomiendaListado => {
-  const { Viaje, Usuario, ...encomienda } = row;
-  return { ...encomienda, viaje: Viaje, usuario: Usuario };
+  const { viaje, usuario, ...encomienda } = row;
+  return { ...encomienda, viaje, usuario };
 };
 
 export const shapeEncomiendasPage = (page: {
@@ -48,4 +48,4 @@ export const createdEncomienda = () => apiDone("Encomienda Registrada");
 export const updatedEncomienda = () => apiDone("Cambios Guardados");
 export const updatedEstadoEncomienda = () =>
   apiDone("Estado de la encomienda actualizado");
-export const deletedEncomienda = () => apiDone("Encomienda eliminada");
+export const anuladoEncomienda = () => apiDone("Encomienda anulada");

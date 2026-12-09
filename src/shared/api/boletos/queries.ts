@@ -12,17 +12,17 @@ import {
   fetchMisBoletos,
   insertBoleto,
   patchBoleto,
-  removeBoleto,
+  anularBoleto,
 } from "./db";
 import {
   createdBoleto,
-  deletedBoleto,
   shapeBoleto,
   shapeBoletos,
   shapeBoletosPorViaje,
   shapeBoletosPorViajeId,
   shapeConteoUltimos6Meses,
   updatedBoleto,
+  anuladoBoleto,
 } from "./services";
 import type { BoletoInput } from "./types";
 
@@ -33,7 +33,7 @@ export function useBoletos() {
   });
 }
 
-export function useBoleto(id: string, options?: { enabled?: boolean }) {
+export function useBoleto(id: number, options?: { enabled?: boolean }) {
   return useQuery({
     queryKey: qk.boletos.detail(id),
     queryFn: async () => shapeBoleto(await fetchBoletoById(id)),
@@ -42,7 +42,7 @@ export function useBoleto(id: string, options?: { enabled?: boolean }) {
 }
 
 export function useBoletosPorViaje(
-  viajeId: string,
+  viajeId: number,
   options?: { enabled?: boolean }
 ) {
   return useQuery({
@@ -54,7 +54,7 @@ export function useBoletosPorViaje(
 }
 
 export function useBoletosPorViajeId(
-  viajeId: string,
+  viajeId: number,
   options?: { enabled?: boolean }
 ) {
   return useQuery({
@@ -65,7 +65,7 @@ export function useBoletosPorViajeId(
   });
 }
 
-export function useMisBoletos(viajeId: string, usuarioId: string) {
+export function useMisBoletos(viajeId: number, usuarioId: number) {
   return useQuery({
     queryKey: qk.boletos.mios(viajeId, usuarioId),
     queryFn: async () =>
@@ -91,7 +91,7 @@ export function useUpdateBoleto() {
   const invalidate = useInvalidateBoletos();
 
   return useMutation({
-    mutationFn: async ({ id, ...input }: BoletoInput & { id: string }) => {
+    mutationFn: async ({ id, ...input }: BoletoInput & { id: number }) => {
       await patchBoleto(id, input);
       return updatedBoleto();
     },
@@ -99,13 +99,13 @@ export function useUpdateBoleto() {
   });
 }
 
-export function useDeleteBoleto() {
+export function useAnularBoleto() {
   const invalidate = useInvalidateBoletos();
 
   return useMutation({
-    mutationFn: async ({ id }: { id: string }) => {
-      await removeBoleto(id);
-      return deletedBoleto();
+    mutationFn: async ({ id }: { id: number }) => {
+      await anularBoleto(id);
+      return anuladoBoleto();
     },
     onSuccess: invalidate,
   });
@@ -116,16 +116,16 @@ export function useDeleteBoleto() {
  * Reemplaza `boletos.getBoletosByStatusAndViajeId`.
  */
 export function useAsientosOcupados(
-  viajeId: string,
+  viajeId: number,
   estado: "PAGADO" | "RESERVADO" | "DISPONIBLE",
   options?: { enabled?: boolean }
 ) {
   return useQuery({
     queryKey: qk.boletos.asientos(viajeId, estado),
     queryFn: () =>
-      apiGet<ApiOk<{ id: string; asiento: number; estado: string }[]>>(
+      apiGet<ApiOk<{ id: number; asiento: number; estado: string }[]>>(
         "/boletos/asientos",
-        { viajeId, estado }
+        { viajeId: String(viajeId), estado }
       ),
     enabled: (options?.enabled ?? true) && Boolean(viajeId),
   });

@@ -14,407 +14,238 @@ export type Database = {
   }
   public: {
     Tables: {
-      Boleto: {
+      boletos: {
         Row: {
           asiento: number
           codigo: string
           destino: string
-          estado: Database["public"]["Enums"]["BoletoEstado"]
-          fechaRegistro: string
-          id: string
-          metodoPago: string
-          pasajeroApellidos: string
-          pasajeroDni: string
-          pasajeroNombres: string
+          estado: string
+          fecha_registro: string
+          id: number
+          metodo_pago: string
+          numero: number
+          pasajero_apellidos: string
+          pasajero_dni: string
+          pasajero_nombres: string
           precio: number
-          tenantId: string
-          usuarioId: string
-          viajeId: string
+          sede_id: number
+          serie: string
+          tenant_id: number
+          usuario_id: number
+          viaje_id: number
         }
         ComputedFields: never
         Insert: {
           asiento: number
           codigo: string
-          destino?: string
-          estado?: Database["public"]["Enums"]["BoletoEstado"]
-          fechaRegistro?: string
-          id: string
-          metodoPago: string
-          pasajeroApellidos: string
-          pasajeroDni: string
-          pasajeroNombres: string
+          destino: string
+          estado?: string
+          fecha_registro?: string
+          id?: never
+          metodo_pago: string
+          numero: number
+          pasajero_apellidos: string
+          pasajero_dni: string
+          pasajero_nombres: string
           precio: number
-          tenantId?: string
-          usuarioId: string
-          viajeId: string
+          sede_id: number
+          serie: string
+          tenant_id: number
+          usuario_id: number
+          viaje_id: number
         }
         Update: {
           asiento?: number
           codigo?: string
           destino?: string
-          estado?: Database["public"]["Enums"]["BoletoEstado"]
-          fechaRegistro?: string
-          id?: string
-          metodoPago?: string
-          pasajeroApellidos?: string
-          pasajeroDni?: string
-          pasajeroNombres?: string
+          estado?: string
+          fecha_registro?: string
+          id?: never
+          metodo_pago?: string
+          numero?: number
+          pasajero_apellidos?: string
+          pasajero_dni?: string
+          pasajero_nombres?: string
           precio?: number
-          tenantId?: string
-          usuarioId?: string
-          viajeId?: string
+          sede_id?: number
+          serie?: string
+          tenant_id?: number
+          usuario_id?: number
+          viaje_id?: number
         }
         Relationships: [
           {
-            foreignKeyName: "Boleto_tenantId_fkey"
-            columns: ["tenantId"]
+            foreignKeyName: "boletos_sede_id_fkey"
+            columns: ["sede_id"]
             isOneToOne: false
-            referencedRelation: "tenants"
+            referencedRelation: "sedes"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "Boleto_usuarioId_fkey"
-            columns: ["usuarioId"]
+            foreignKeyName: "boletos_tenant_id_fkey"
+            columns: ["tenant_id"]
             isOneToOne: false
-            referencedRelation: "Usuario"
+            referencedRelation: "empresas"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "Boleto_viajeId_fkey"
-            columns: ["viajeId"]
+            foreignKeyName: "boletos_usuario_id_fkey"
+            columns: ["usuario_id"]
             isOneToOne: false
-            referencedRelation: "Viaje"
+            referencedRelation: "usuarios"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "boletos_viaje_id_fkey"
+            columns: ["viaje_id"]
+            isOneToOne: false
+            referencedRelation: "viajes"
             referencedColumns: ["id"]
           },
         ]
       }
-      Bus: {
+      buses: {
         Row: {
           asientos: number
-          fechaRegistro: string
+          created_at: string
           foto: string
-          id: string
+          id: number
           modelo: string
           placa: string
-          tenantId: string
+          tenant_id: number
         }
         ComputedFields: never
         Insert: {
           asientos: number
-          fechaRegistro?: string
-          foto?: string
-          id: string
-          modelo?: string
+          created_at?: string
+          foto: string
+          id?: never
+          modelo: string
           placa: string
-          tenantId?: string
+          tenant_id: number
         }
         Update: {
           asientos?: number
-          fechaRegistro?: string
+          created_at?: string
           foto?: string
-          id?: string
+          id?: never
           modelo?: string
           placa?: string
-          tenantId?: string
+          tenant_id?: number
         }
         Relationships: [
           {
-            foreignKeyName: "Bus_tenantId_fkey"
-            columns: ["tenantId"]
+            foreignKeyName: "buses_tenant_id_fkey"
+            columns: ["tenant_id"]
             isOneToOne: false
-            referencedRelation: "tenants"
+            referencedRelation: "empresas"
             referencedColumns: ["id"]
           },
         ]
       }
-      Conductor: {
+      comprobante_secuencia: {
+        Row: {
+          sede_id: number
+          serie: string
+          tenant_id: number
+          ultimo: number
+        }
+        ComputedFields: never
+        Insert: {
+          sede_id: number
+          serie: string
+          tenant_id: number
+          ultimo?: number
+        }
+        Update: {
+          sede_id?: number
+          serie?: string
+          tenant_id?: number
+          ultimo?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "comprobante_secuencia_sede_id_fkey"
+            columns: ["sede_id"]
+            isOneToOne: false
+            referencedRelation: "sedes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "comprobante_secuencia_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      conductores: {
         Row: {
           apellidos: string
-          claseLicencia: string
-          conductorDni: string
+          clase_licencia: string
+          conductor_dni: string
+          created_at: string
           disponibilidad: boolean
-          foto: string
-          id: string
+          foto: string | null
+          id: number
           nombres: string
-          numeroLicencia: string
+          numero_licencia: string
           telefono: string
-          tenantId: string
-          viajeId: string | null
+          tenant_id: number
+          viaje_id: number | null
         }
         ComputedFields: never
         Insert: {
           apellidos: string
-          claseLicencia: string
-          conductorDni: string
+          clase_licencia: string
+          conductor_dni: string
+          created_at?: string
           disponibilidad?: boolean
-          foto?: string
-          id: string
+          foto?: string | null
+          id?: never
           nombres: string
-          numeroLicencia: string
+          numero_licencia: string
           telefono: string
-          tenantId?: string
-          viajeId?: string | null
+          tenant_id: number
+          viaje_id?: number | null
         }
         Update: {
           apellidos?: string
-          claseLicencia?: string
-          conductorDni?: string
+          clase_licencia?: string
+          conductor_dni?: string
+          created_at?: string
           disponibilidad?: boolean
-          foto?: string
-          id?: string
+          foto?: string | null
+          id?: never
           nombres?: string
-          numeroLicencia?: string
+          numero_licencia?: string
           telefono?: string
-          tenantId?: string
-          viajeId?: string | null
+          tenant_id?: number
+          viaje_id?: number | null
         }
         Relationships: [
           {
-            foreignKeyName: "Conductor_tenantId_fkey"
-            columns: ["tenantId"]
+            foreignKeyName: "conductores_tenant_id_fkey"
+            columns: ["tenant_id"]
             isOneToOne: false
-            referencedRelation: "tenants"
+            referencedRelation: "empresas"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "Conductor_viajeId_fkey"
-            columns: ["viajeId"]
+            foreignKeyName: "conductores_viaje_id_fkey"
+            columns: ["viaje_id"]
             isOneToOne: false
-            referencedRelation: "Viaje"
+            referencedRelation: "viajes"
             referencedColumns: ["id"]
           },
         ]
       }
-      Encomienda: {
-        Row: {
-          codigoRastreo: string
-          descripcion: string
-          destinatarioApellidos: string
-          destinatarioDni: string
-          destinatarioNombres: string
-          destino: string
-          factura: boolean
-          fechaEnvio: string
-          fechaRecepcion: string
-          id: string
-          numero: number
-          pagado: boolean
-          precio: number
-          razonSocial: string | null
-          remitenteApellidos: string
-          remitenteDni: string
-          remitenteNombres: string
-          ruc: string | null
-          serie: Database["public"]["Enums"]["SerieEncomienda"]
-          tenantId: string
-          usuarioId: string
-          viajeId: string
-        }
-        ComputedFields: never
-        Insert: {
-          codigoRastreo?: string
-          descripcion: string
-          destinatarioApellidos: string
-          destinatarioDni: string
-          destinatarioNombres: string
-          destino: string
-          factura?: boolean
-          fechaEnvio: string
-          fechaRecepcion?: string
-          id: string
-          numero?: number
-          pagado?: boolean
-          precio: number
-          razonSocial?: string | null
-          remitenteApellidos: string
-          remitenteDni: string
-          remitenteNombres: string
-          ruc?: string | null
-          serie: Database["public"]["Enums"]["SerieEncomienda"]
-          tenantId?: string
-          usuarioId: string
-          viajeId: string
-        }
-        Update: {
-          codigoRastreo?: string
-          descripcion?: string
-          destinatarioApellidos?: string
-          destinatarioDni?: string
-          destinatarioNombres?: string
-          destino?: string
-          factura?: boolean
-          fechaEnvio?: string
-          fechaRecepcion?: string
-          id?: string
-          numero?: number
-          pagado?: boolean
-          precio?: number
-          razonSocial?: string | null
-          remitenteApellidos?: string
-          remitenteDni?: string
-          remitenteNombres?: string
-          ruc?: string | null
-          serie?: Database["public"]["Enums"]["SerieEncomienda"]
-          tenantId?: string
-          usuarioId?: string
-          viajeId?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "Encomienda_tenantId_fkey"
-            columns: ["tenantId"]
-            isOneToOne: false
-            referencedRelation: "tenants"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "Encomienda_usuarioId_fkey"
-            columns: ["usuarioId"]
-            isOneToOne: false
-            referencedRelation: "Usuario"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "Encomienda_viajeId_fkey"
-            columns: ["viajeId"]
-            isOneToOne: false
-            referencedRelation: "Viaje"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      GastoViaje: {
-        Row: {
-          categoria: string
-          descripcion: string | null
-          fechaGasto: string
-          id: string
-          monto: number
-          tenantId: string
-          viajeId: string
-        }
-        ComputedFields: never
-        Insert: {
-          categoria: string
-          descripcion?: string | null
-          fechaGasto?: string
-          id: string
-          monto: number
-          tenantId?: string
-          viajeId: string
-        }
-        Update: {
-          categoria?: string
-          descripcion?: string | null
-          fechaGasto?: string
-          id?: string
-          monto?: number
-          tenantId?: string
-          viajeId?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "GastoViaje_tenantId_fkey"
-            columns: ["tenantId"]
-            isOneToOne: false
-            referencedRelation: "tenants"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "GastoViaje_viaje_tenant_fkey"
-            columns: ["viajeId", "tenantId"]
-            isOneToOne: false
-            referencedRelation: "Viaje"
-            referencedColumns: ["id", "tenantId"]
-          },
-        ]
-      }
-      Ruta: {
-        Row: {
-          ciudadDestino: string
-          ciudadOrigen: string
-          duracionEstimada: number
-          id: string
-          tenantId: string
-          terminalDestino: string
-          terminalOrigen: string
-        }
-        ComputedFields: never
-        Insert: {
-          ciudadDestino: string
-          ciudadOrigen: string
-          duracionEstimada: number
-          id?: string
-          tenantId?: string
-          terminalDestino: string
-          terminalOrigen: string
-        }
-        Update: {
-          ciudadDestino?: string
-          ciudadOrigen?: string
-          duracionEstimada?: number
-          id?: string
-          tenantId?: string
-          terminalDestino?: string
-          terminalOrigen?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "Ruta_tenantId_fkey"
-            columns: ["tenantId"]
-            isOneToOne: false
-            referencedRelation: "tenants"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      Sede: {
-        Row: {
-          agencia: string
-          agenciaUbicacion: string
-          contadorBoletos: number
-          contadorFacturas: number
-          id: string
-          serieBoleto: Database["public"]["Enums"]["SerieBoleto"]
-          serieFactura: Database["public"]["Enums"]["SerieFactura"]
-          tenantId: string
-        }
-        ComputedFields: never
-        Insert: {
-          agencia: string
-          agenciaUbicacion: string
-          contadorBoletos: number
-          contadorFacturas: number
-          id: string
-          serieBoleto: Database["public"]["Enums"]["SerieBoleto"]
-          serieFactura: Database["public"]["Enums"]["SerieFactura"]
-          tenantId?: string
-        }
-        Update: {
-          agencia?: string
-          agenciaUbicacion?: string
-          contadorBoletos?: number
-          contadorFacturas?: number
-          id?: string
-          serieBoleto?: Database["public"]["Enums"]["SerieBoleto"]
-          serieFactura?: Database["public"]["Enums"]["SerieFactura"]
-          tenantId?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "Sede_tenantId_fkey"
-            columns: ["tenantId"]
-            isOneToOne: false
-            referencedRelation: "tenants"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      tenants: {
+      empresas: {
         Row: {
           created_at: string
           estado: string
-          id: string
+          id: number
           nombre: string
           plan_id: string | null
           slug: string
@@ -424,7 +255,7 @@ export type Database = {
         Insert: {
           created_at?: string
           estado?: string
-          id: string
+          id?: never
           nombre: string
           plan_id?: string | null
           slug: string
@@ -433,7 +264,7 @@ export type Database = {
         Update: {
           created_at?: string
           estado?: string
-          id?: string
+          id?: never
           nombre?: string
           plan_id?: string | null
           slug?: string
@@ -441,135 +272,382 @@ export type Database = {
         }
         Relationships: []
       }
-      Usuario: {
+      encomiendas: {
         Row: {
-          apellidos: string
-          email: string
-          foto: string
-          id: string
-          id_auth: string | null
-          isDeleted: boolean
-          nombres: string
-          rol: Database["public"]["Enums"]["Rol"]
-          sedeId: string
-          telefono: string
-          tenantId: string
-          usuarioDni: string
+          anulado: boolean
+          codigo_rastreo: string
+          descripcion: string
+          destinatario_apellidos: string
+          destinatario_dni: string
+          destinatario_nombres: string
+          destino: string
+          factura: boolean
+          fecha_envio: string
+          fecha_recepcion: string | null
+          id: number
+          numero: number
+          pagado: boolean
+          precio: number
+          razon_social: string | null
+          remitente_apellidos: string
+          remitente_dni: string
+          remitente_nombres: string
+          ruc: string | null
+          sede_id: number
+          serie: string
+          tenant_id: number
+          usuario_id: number
+          viaje_id: number
         }
         ComputedFields: never
         Insert: {
-          apellidos: string
-          email: string
-          foto?: string
-          id: string
-          id_auth?: string | null
-          isDeleted?: boolean
-          nombres: string
-          rol?: Database["public"]["Enums"]["Rol"]
-          sedeId: string
-          telefono: string
-          tenantId?: string
-          usuarioDni: string
+          anulado?: boolean
+          codigo_rastreo: string
+          descripcion: string
+          destinatario_apellidos: string
+          destinatario_dni: string
+          destinatario_nombres: string
+          destino: string
+          factura?: boolean
+          fecha_envio?: string
+          fecha_recepcion?: string | null
+          id?: never
+          numero: number
+          pagado?: boolean
+          precio: number
+          razon_social?: string | null
+          remitente_apellidos: string
+          remitente_dni: string
+          remitente_nombres: string
+          ruc?: string | null
+          sede_id: number
+          serie: string
+          tenant_id: number
+          usuario_id: number
+          viaje_id: number
         }
         Update: {
-          apellidos?: string
-          email?: string
-          foto?: string
-          id?: string
-          id_auth?: string | null
-          isDeleted?: boolean
-          nombres?: string
-          rol?: Database["public"]["Enums"]["Rol"]
-          sedeId?: string
-          telefono?: string
-          tenantId?: string
-          usuarioDni?: string
+          anulado?: boolean
+          codigo_rastreo?: string
+          descripcion?: string
+          destinatario_apellidos?: string
+          destinatario_dni?: string
+          destinatario_nombres?: string
+          destino?: string
+          factura?: boolean
+          fecha_envio?: string
+          fecha_recepcion?: string | null
+          id?: never
+          numero?: number
+          pagado?: boolean
+          precio?: number
+          razon_social?: string | null
+          remitente_apellidos?: string
+          remitente_dni?: string
+          remitente_nombres?: string
+          ruc?: string | null
+          sede_id?: number
+          serie?: string
+          tenant_id?: number
+          usuario_id?: number
+          viaje_id?: number
         }
         Relationships: [
           {
-            foreignKeyName: "Usuario_sedeId_fkey"
-            columns: ["sedeId"]
+            foreignKeyName: "encomiendas_sede_id_fkey"
+            columns: ["sede_id"]
             isOneToOne: false
-            referencedRelation: "Sede"
+            referencedRelation: "sedes"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "Usuario_tenantId_fkey"
-            columns: ["tenantId"]
+            foreignKeyName: "encomiendas_tenant_id_fkey"
+            columns: ["tenant_id"]
             isOneToOne: false
-            referencedRelation: "tenants"
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "encomiendas_usuario_id_fkey"
+            columns: ["usuario_id"]
+            isOneToOne: false
+            referencedRelation: "usuarios"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "encomiendas_viaje_id_fkey"
+            columns: ["viaje_id"]
+            isOneToOne: false
+            referencedRelation: "viajes"
             referencedColumns: ["id"]
           },
         ]
       }
-      Viaje: {
+      gastos_viaje: {
         Row: {
-          busId: string
-          completadoAt: string | null
-          estado: Database["public"]["Enums"]["ViajeEstado"]
-          id: string
-          rutaId: string
-          salida: string
-          salidaReal: string | null
-          tarifaGeneral: number
-          tarifas: number[] | null
-          tenantId: string
-          usuarioId: string
+          categoria: string
+          created_at: string
+          descripcion: string | null
+          fecha_gasto: string
+          id: number
+          monto: number
+          tenant_id: number
+          viaje_id: number
         }
         ComputedFields: never
         Insert: {
-          busId: string
-          completadoAt?: string | null
-          estado?: Database["public"]["Enums"]["ViajeEstado"]
-          id: string
-          rutaId: string
-          salida: string
-          salidaReal?: string | null
-          tarifaGeneral: number
-          tarifas?: number[] | null
-          tenantId?: string
-          usuarioId: string
+          categoria: string
+          created_at?: string
+          descripcion?: string | null
+          fecha_gasto?: string
+          id?: never
+          monto: number
+          tenant_id: number
+          viaje_id: number
         }
         Update: {
-          busId?: string
-          completadoAt?: string | null
-          estado?: Database["public"]["Enums"]["ViajeEstado"]
-          id?: string
-          rutaId?: string
-          salida?: string
-          salidaReal?: string | null
-          tarifaGeneral?: number
-          tarifas?: number[] | null
-          tenantId?: string
-          usuarioId?: string
+          categoria?: string
+          created_at?: string
+          descripcion?: string | null
+          fecha_gasto?: string
+          id?: never
+          monto?: number
+          tenant_id?: number
+          viaje_id?: number
         }
         Relationships: [
           {
-            foreignKeyName: "Viaje_busId_fkey"
-            columns: ["busId"]
+            foreignKeyName: "gastos_viaje_tenant_id_fkey"
+            columns: ["tenant_id"]
             isOneToOne: false
-            referencedRelation: "Bus"
+            referencedRelation: "empresas"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "Viaje_rutaId_fkey"
-            columns: ["rutaId"]
+            foreignKeyName: "gastos_viaje_viaje_id_fkey"
+            columns: ["viaje_id"]
             isOneToOne: false
-            referencedRelation: "Ruta"
+            referencedRelation: "viajes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      rutas: {
+        Row: {
+          ciudad_destino: string
+          ciudad_origen: string
+          created_at: string
+          duracion_estimada: number
+          id: number
+          tenant_id: number
+          terminal_destino: string
+          terminal_origen: string
+        }
+        ComputedFields: never
+        Insert: {
+          ciudad_destino: string
+          ciudad_origen: string
+          created_at?: string
+          duracion_estimada: number
+          id?: never
+          tenant_id: number
+          terminal_destino: string
+          terminal_origen: string
+        }
+        Update: {
+          ciudad_destino?: string
+          ciudad_origen?: string
+          created_at?: string
+          duracion_estimada?: number
+          id?: never
+          tenant_id?: number
+          terminal_destino?: string
+          terminal_origen?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rutas_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sedes: {
+        Row: {
+          agencia: string
+          agencia_ubicacion: string
+          created_at: string
+          id: number
+          serie_boleto: string
+          serie_factura: string
+          tenant_id: number
+        }
+        ComputedFields: never
+        Insert: {
+          agencia: string
+          agencia_ubicacion: string
+          created_at?: string
+          id?: never
+          serie_boleto: string
+          serie_factura: string
+          tenant_id: number
+        }
+        Update: {
+          agencia?: string
+          agencia_ubicacion?: string
+          created_at?: string
+          id?: never
+          serie_boleto?: string
+          serie_factura?: string
+          tenant_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sedes_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      usuarios: {
+        Row: {
+          apellidos: string
+          created_at: string
+          email: string
+          foto: string | null
+          id: number
+          id_auth: string | null
+          is_deleted: boolean
+          nombres: string
+          rol: string
+          sede_id: number
+          telefono: string
+          tenant_id: number
+          usuario_dni: string
+        }
+        ComputedFields: never
+        Insert: {
+          apellidos: string
+          created_at?: string
+          email: string
+          foto?: string | null
+          id?: never
+          id_auth?: string | null
+          is_deleted?: boolean
+          nombres: string
+          rol?: string
+          sede_id: number
+          telefono: string
+          tenant_id: number
+          usuario_dni: string
+        }
+        Update: {
+          apellidos?: string
+          created_at?: string
+          email?: string
+          foto?: string | null
+          id?: never
+          id_auth?: string | null
+          is_deleted?: boolean
+          nombres?: string
+          rol?: string
+          sede_id?: number
+          telefono?: string
+          tenant_id?: number
+          usuario_dni?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "usuarios_sede_id_fkey"
+            columns: ["sede_id"]
+            isOneToOne: false
+            referencedRelation: "sedes"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "Viaje_tenantId_fkey"
-            columns: ["tenantId"]
+            foreignKeyName: "usuarios_tenant_id_fkey"
+            columns: ["tenant_id"]
             isOneToOne: false
-            referencedRelation: "tenants"
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      viajes: {
+        Row: {
+          bus_id: number
+          completado_at: string | null
+          created_at: string
+          estado: string
+          id: number
+          ruta_id: number
+          salida: string
+          salida_real: string | null
+          tarifa_general: number
+          tarifas: number[] | null
+          tenant_id: number
+          usuario_id: number
+        }
+        ComputedFields: never
+        Insert: {
+          bus_id: number
+          completado_at?: string | null
+          created_at?: string
+          estado?: string
+          id?: never
+          ruta_id: number
+          salida: string
+          salida_real?: string | null
+          tarifa_general: number
+          tarifas?: number[] | null
+          tenant_id: number
+          usuario_id: number
+        }
+        Update: {
+          bus_id?: number
+          completado_at?: string | null
+          created_at?: string
+          estado?: string
+          id?: never
+          ruta_id?: number
+          salida?: string
+          salida_real?: string | null
+          tarifa_general?: number
+          tarifas?: number[] | null
+          tenant_id?: number
+          usuario_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "viajes_bus_id_fkey"
+            columns: ["bus_id"]
+            isOneToOne: false
+            referencedRelation: "buses"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "Viaje_usuarioId_fkey"
-            columns: ["usuarioId"]
+            foreignKeyName: "viajes_ruta_id_fkey"
+            columns: ["ruta_id"]
             isOneToOne: false
-            referencedRelation: "Usuario"
+            referencedRelation: "rutas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "viajes_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "viajes_usuario_id_fkey"
+            columns: ["usuario_id"]
+            isOneToOne: false
+            referencedRelation: "usuarios"
             referencedColumns: ["id"]
           },
         ]
@@ -579,11 +657,40 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      current_tenant_id: { Args: Record<PropertyKey, never>; Returns: string }
+      crear_empresa_con_admin: {
+        Args: {
+          p_estado?: string
+          p_id_auth?: string
+          p_nombre: string
+          p_plan_id?: string
+          p_rol?: string
+          p_sede_agencia?: string
+          p_sede_ubicacion?: string
+          p_serie_boleto?: string
+          p_serie_factura?: string
+          p_slug: string
+          p_usuario_apellidos?: string
+          p_usuario_dni?: string
+          p_usuario_email?: string
+          p_usuario_foto?: string
+          p_usuario_nombres?: string
+          p_usuario_telefono?: string
+        }
+        Returns: {
+          empresa_id: number
+          sede_id: number
+          usuario_id: number
+        }[]
+      }
+      current_tenant_id: { Args: Record<PropertyKey, never>; Returns: number }
       initialize_session: { Args: Record<PropertyKey, never>; Returns: Json }
       sede_contador_ajustar: {
         Args: { p_campo: string; p_delta: number; p_sede_id: string }
         Returns: undefined
+      }
+      siguiente_numero_comprobante: {
+        Args: { p_sede_id: number; p_serie: string; p_tenant_id: number }
+        Returns: number
       }
     }
     Enums: {

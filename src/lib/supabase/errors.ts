@@ -63,19 +63,20 @@ type SupabaseError = {
 
 /** Casos concretos con un mensaje mejor que el genérico. */
 const byDetails = (error: SupabaseError): string | null => {
-  if (error.details?.includes("Boleto_viajeId_asiento_key")) {
+  const details = error.details ?? "";
+  if (details.includes("asiento") && details.includes("viaje")) {
     return "Ese asiento ya está ocupado en este viaje.";
   }
-  if (error.details?.includes("Boleto_codigo_key")) {
+  if (details.includes("codigo")) {
     return "Ese código de boleto ya existe.";
   }
-  if (error.details?.includes("Usuario_email_key")) {
+  if (details.includes("email")) {
     return "Ese correo ya está registrado.";
   }
-  if (error.details?.includes("Usuario_usuarioDni_key")) {
+  if (details.includes("usuario_dni")) {
     return "Ese DNI ya está registrado.";
   }
-  if (error.details?.includes("Bus_placa_key")) {
+  if (details.includes("placa")) {
     return "Ese número de placa ya existe.";
   }
   return null;

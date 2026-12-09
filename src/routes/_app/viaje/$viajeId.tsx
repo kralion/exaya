@@ -13,7 +13,7 @@ function ViajeDetailPage() {
   return (
     <div className={layout.stack}>
       <Typography.Title level={3}>Viaje</Typography.Title>
-      <Manifiesto viajeId={viajeId} />
+      <Manifiesto viajeId={Number(viajeId)} />
     </div>
   );
 }

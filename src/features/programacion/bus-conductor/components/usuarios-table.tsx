@@ -23,9 +23,9 @@ export default function UsuariosTable({
   setUsuarioIdToEdit,
   setIsModalOpen,
 }: {
-  usuarioIdToEdit: string;
+  usuarioIdToEdit: number | undefined;
   isModalOpen: boolean;
-  setUsuarioIdToEdit: (id: string) => void;
+  setUsuarioIdToEdit: (id: number | undefined) => void;
   setIsModalOpen: (value: boolean) => void;
 }) {
   const [page, setPage] = useState(1);
@@ -54,7 +54,7 @@ export default function UsuariosTable({
       .join(" ");
   }
 
-  const handleDeleteUser = (id: string) => {
+  const handleDeleteUser = (id: number) => {
     usuarioDeleteMutation.mutate(
       { id },
       {
@@ -109,12 +109,12 @@ export default function UsuariosTable({
     },
     {
       title: "DNI",
-      dataIndex: "usuarioDni",
+      dataIndex: "usuario_dni",
       responsive: ["lg"],
 
-      key: "usuarioDni",
-      render: (usuarioDni: string) => (
-        <Tag className={styles.plate}>{usuarioDni}</Tag>
+      key: "usuario_dni",
+      render: (usuario_dni: string) => (
+        <Tag className={styles.plate}>{usuario_dni}</Tag>
       ),
     },
     {
@@ -148,7 +148,7 @@ export default function UsuariosTable({
     {
       title: "Acciones",
       key: "acciones",
-      render: (record: { id: string }) => {
+      render: (record: { id: number }) => {
         return (
           <TableActions
             items={[
@@ -208,7 +208,7 @@ export default function UsuariosTable({
             type="primary"
             icon={<PlusCircleOutlined />}
             onClick={() => {
-              setUsuarioIdToEdit("");
+              setUsuarioIdToEdit(undefined);
               setIsModalOpen(true);
             }}
           >

@@ -25,14 +25,14 @@ const columns: ColumnsType = [
   },
   {
     title: "Razon Social",
-    dataIndex: "razonSocial",
+    dataIndex: "razon_social",
     responsive: ["lg"],
 
-    key: "razonSocial",
-    render: (razonSocial: string) => {
+    key: "razon_social",
+    render: (razon_social: string) => {
       return (
-        <Tooltip title={razonSocial}>
-          <Text>{razonSocial.slice(0, 20)}</Text>
+        <Tooltip title={razon_social}>
+          <Text>{razon_social.slice(0, 20)}</Text>
         </Tooltip>
       );
     },
@@ -55,11 +55,11 @@ const columns: ColumnsType = [
     responsive: ["lg"],
 
     render: (viaje: {
-      ruta: { ciudadOrigen: string; ciudadDestino: string };
+      ruta: { ciudad_origen: string; ciudad_destino: string };
     }) => {
       return (
         <Text>
-          {viaje.ruta.ciudadOrigen} - {viaje.ruta.ciudadDestino}
+          {viaje.ruta.ciudad_origen} - {viaje.ruta.ciudad_destino}
         </Text>
       );
     },
@@ -67,10 +67,10 @@ const columns: ColumnsType = [
 
   {
     title: "Fecha Emisión",
-    dataIndex: "fechaEnvio",
-    key: "fechaEnvio",
-    render: (fechaEnvio: string) => {
-      const date = new Date(fechaEnvio);
+    dataIndex: "fecha_envio",
+    key: "fecha_envio",
+    render: (fecha_envio: string) => {
+      const date = new Date(fecha_envio);
       return date.toLocaleDateString("es-PE", {
         year: "numeric",
         month: "2-digit",

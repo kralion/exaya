@@ -8,15 +8,15 @@ import type { AppSessionUser } from "@/shared/auth/session";
  * `auth.uid()`; no id is ever sent from the client.
  */
 export type InitializeSessionPayload = Pick<
-  Database["public"]["Tables"]["Usuario"]["Row"],
+  Database["public"]["Tables"]["usuarios"]["Row"],
   | "id"
   | "email"
   | "nombres"
   | "apellidos"
   | "foto"
   | "rol"
-  | "sedeId"
-  | "tenantId"
+  | "sede_id"
+  | "tenant_id"
 >;
 
 export type AuthRefreshResult =
@@ -34,12 +34,12 @@ export function toAppUser(payload: unknown): AppSessionUser | null {
 
   const row = payload as Partial<InitializeSessionPayload>;
   if (
-    typeof row.id !== "string" ||
+    typeof row.id !== "number" ||
     typeof row.email !== "string" ||
     typeof row.nombres !== "string" ||
     typeof row.apellidos !== "string" ||
-    typeof row.sedeId !== "string" ||
-    typeof row.tenantId !== "string" ||
+    typeof row.sede_id !== "number" ||
+    typeof row.tenant_id !== "number" ||
     typeof row.rol !== "string" ||
     !ROLES.includes(row.rol)
   ) {
@@ -53,7 +53,7 @@ export function toAppUser(payload: unknown): AppSessionUser | null {
     apellidos: row.apellidos,
     foto: row.foto ?? "",
     rol: row.rol as Rol,
-    sedeId: row.sedeId,
-    tenantId: row.tenantId,
+    sedeId: row.sede_id,
+    tenantId: row.tenant_id,
   };
 }

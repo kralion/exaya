@@ -37,7 +37,7 @@ import type { z } from "zod";
 import { usuarioSchema } from "@/schemas";
 
 type Props = {
-  usuarioIdToEdit: string;
+  usuarioIdToEdit: number | undefined;
   isModalOpen: boolean;
   setIsModalOpen: (value: boolean) => void;
 };
@@ -100,7 +100,7 @@ export function UsuarioForm({
   const { data: sedes, isLoading: isLoadingSedes } = useSedes({
     enabled: isModalOpen,
   });
-  const { data: usuarioSingle, refetch } = useUsuario(usuarioIdToEdit, {
+  const { data: usuarioSingle, refetch } = useUsuario(usuarioIdToEdit ?? 0, {
     enabled: isModalOpen && !!usuarioIdToEdit,
   });
 
@@ -111,7 +111,7 @@ export function UsuarioForm({
     form.resetFields();
   };
 
-  const handleDisableUser = (id: string) => {
+  const handleDisableUser = (id: number) => {
     usuarioDisableMutation.mutate(
       { id },
 
@@ -230,17 +230,17 @@ export function UsuarioForm({
   useEffect(() => {
     if (usuarioSingle?.response && usuarioIdToEdit) {
       form.setFieldsValue({
-        usuarioDni: usuarioSingle.response.usuarioDni,
+        usuarioDni: usuarioSingle.response.usuario_dni,
         telefono: usuarioSingle.response.telefono,
         email: usuarioSingle.response.email,
-        isDeleted: usuarioSingle.response.isDeleted,
+        isDeleted: usuarioSingle.response.is_deleted,
         rol: usuarioSingle.response.rol,
-        sedeId: usuarioSingle.response.sedeId,
+        sedeId: usuarioSingle.response.sede_id,
         nombres: usuarioSingle.response.nombres,
         apellidos: usuarioSingle.response.apellidos,
       });
-      setSource(usuarioSingle.response.foto);
-      setUsuarioDni(usuarioSingle.response.usuarioDni);
+      setSource(usuarioSingle.response.foto ?? undefined);
+      setUsuarioDni(usuarioSingle.response.usuario_dni);
     }
   }, [usuarioSingle, usuarioIdToEdit, form]);
 

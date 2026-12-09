@@ -29,7 +29,7 @@ import styles from "./bus-conductor.module.css";
 
 const { Title, Text } = Typography;
 type Props = {
-  conductorIdToEdit: string;
+  conductorIdToEdit: number | undefined;
   isModalOpen: boolean;
   setIsModalOpen: (value: boolean) => void;
 };
@@ -52,7 +52,7 @@ export function ConductorForm({
   const [conductorDNI, setConductorDNI] = useState("");
   const createConductorMutation = useCreateConductor();
   const updateConductorMutation = useUpdateConductor();
-  const { data: conductorSingle } = useConductor(conductorIdToEdit, {
+  const { data: conductorSingle } = useConductor(conductorIdToEdit ?? 0, {
     enabled: isModalOpen && !!conductorIdToEdit,
   });
   const { data: reniecResponse, error: errorValidacionDNI } = useValidarDni(
@@ -73,7 +73,7 @@ export function ConductorForm({
       {
         ...values,
         foto: source,
-        id: conductorIdToEdit,
+        id: conductorIdToEdit!,
         nombres: reniecResponse.data.nombres,
         apellidos: apellidosConductor,
       },
@@ -151,11 +151,11 @@ export function ConductorForm({
   useEffect(() => {
     if (conductorSingle && conductorIdToEdit) {
       form.setFieldsValue({
-        conductorDni: conductorSingle?.response?.conductorDni,
+        conductor_dni: conductorSingle?.response?.conductor_dni,
         telefono: conductorSingle?.response?.telefono,
-        numeroLicencia: conductorSingle?.response?.numeroLicencia,
-        claseLicencia: conductorSingle?.response?.claseLicencia,
-        nivel: conductorSingle?.response?.claseLicencia,
+        numero_licencia: conductorSingle?.response?.numero_licencia,
+        clase_licencia: conductorSingle?.response?.clase_licencia,
+        nivel: conductorSingle?.response?.clase_licencia,
         disponibilidad: conductorSingle?.response?.disponibilidad,
       });
       setSource(conductorSingle.response?.foto ?? undefined);
@@ -207,7 +207,7 @@ export function ConductorForm({
         className={styles.grid}
       >
         <Form.Item
-          name="conductorDni"
+          name="conductor_dni"
           label="DNI"
           tooltip="DNI del conductor, esta información es validada con la RENIEC "
           rules={[
@@ -258,7 +258,7 @@ export function ConductorForm({
           />
         </Form.Item>
         <Form.Item
-          name="numeroLicencia"
+          name="numero_licencia"
           label="Numero Licencia"
           rules={[
             {
@@ -272,7 +272,7 @@ export function ConductorForm({
         </Form.Item>
 
         <Form.Item
-          name="claseLicencia"
+          name="clase_licencia"
           label="Clase Licencia"
           rules={[
             {

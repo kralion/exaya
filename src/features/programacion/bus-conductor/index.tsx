@@ -7,7 +7,7 @@ import { useState } from "react";
 import layout from "@/styles/stack.module.css";
 
 export function BusConductor() {
-  const [usuarioIdToEdit, setUsuarioIdToEdit] = useState("");
+  const [usuarioIdToEdit, setUsuarioIdToEdit] = useState<number | undefined>(undefined);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   return (

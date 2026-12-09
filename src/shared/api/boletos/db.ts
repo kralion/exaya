@@ -1,6 +1,6 @@
 import { getSupabase } from "@/lib/supabase/browser";
 import { toAppError } from "@/lib/supabase/errors";
-import { newId } from "@/lib/supabase/ids";
+import type { TablesInsert } from "@/types/public.types";
 
 import type {
   Boleto,
@@ -15,27 +15,31 @@ import type {
  * El mapa de asientos se arma con el endpoint de sólo lectura
  * `/api/boletos/asientos`: `anon` no tiene grants en `public`, así que esa lectura
  * va con service role (§7). Las escrituras pasan por aquí, con la sesión.
+ *
+ * `id`, `codigo`, `serie`, `numero` y `sede_id` los asigna la base (identity /
+ * trigger). El cliente solo envía los datos del pasajero y el viaje.
  */
 
-const CON_RELACIONES = "*,Viaje(*,Ruta(*),Usuario(*,Sede(*)))";
+const CON_RELACIONES =
+  "*,viaje:viajes(*,ruta:rutas(*),usuario:usuarios(*,sede:sedes(*)))";
 
 export async function fetchBoletos(): Promise<BoletoConRelaciones[]> {
   const { data, error } = await getSupabase()
-    .from("Boleto")
+    .from("boletos")
     .select(CON_RELACIONES)
-    .order("fechaRegistro", { ascending: false });
+    .order("fecha_registro", { ascending: false });
 
   if (error) throw toAppError(error);
   return data as unknown as BoletoConRelaciones[];
 }
 
 export async function fetchBoletoById(
-  id: string
+  id: number
 ): Promise<BoletoDetalle | null> {
   const { data, error } = await getSupabase()
-    .from("Boleto")
+    .from("boletos")
     .select(
-      "id,codigo,asiento,destino,precio,metodoPago,estado,fechaRegistro,pasajeroDni,pasajeroNombres,pasajeroApellidos,Viaje(salida,Ruta(ciudadOrigen)),Usuario(nombres,Sede(agenciaUbicacion))"
+      "id,codigo,asiento,destino,precio,metodo_pago,estado,fecha_registro,pasajero_dni,pasajero_nombres,pasajero_apellidos,viaje:viajes(salida,ruta:rutas(ciudad_origen)),usuario:usuarios(nombres,sede:sedes(agencia_ubicacion))"
     )
     .eq("id", id)
     .maybeSingle();
@@ -43,21 +47,21 @@ export async function fetchBoletoById(
   if (error) throw toAppError(error);
   if (!data) return null;
 
-  // `viajeId`/`usuarioId` son NOT NULL, así que las relaciones siempre existen.
+  // `viaje_id`/`usuario_id` son NOT NULL, así que las relaciones siempre existen.
   return {
     ...data,
-    viaje: { salida: data.Viaje.salida, ruta: data.Viaje.Ruta },
-    usuario: { nombres: data.Usuario.nombres, sede: data.Usuario.Sede },
+    viaje: { salida: data.viaje.salida, ruta: data.viaje.ruta },
+    usuario: { nombres: data.usuario.nombres, sede: data.usuario.sede },
   };
 }
 
 export async function fetchBoletosPorViaje(
-  viajeId: string
+  viajeId: number
 ): Promise<BoletoConRelaciones[]> {
   const { data, error } = await getSupabase()
-    .from("Boleto")
-    .select("*,Viaje(*,Ruta(*)),Usuario(*)")
-    .eq("viajeId", viajeId)
+    .from("boletos")
+    .select("*,viaje:viajes(*,ruta:rutas(*)),usuario:usuarios(*)")
+    .eq("viaje_id", viajeId)
     .order("asiento");
 
   if (error) throw toAppError(error);
@@ -65,12 +69,12 @@ export async function fetchBoletosPorViaje(
 }
 
 export async function fetchBoletosPorViajeId(
-  viajeId: string
+  viajeId: number
 ): Promise<Boleto[]> {
   const { data, error } = await getSupabase()
-    .from("Boleto")
+    .from("boletos")
     .select("*")
-    .eq("viajeId", viajeId)
+    .eq("viaje_id", viajeId)
     .order("asiento");
 
   if (error) throw toAppError(error);
@@ -78,14 +82,14 @@ export async function fetchBoletosPorViajeId(
 }
 
 export async function fetchMisBoletos(
-  viajeId: string,
-  usuarioId: string
+  viajeId: number,
+  usuarioId: number
 ): Promise<Boleto[]> {
   const { data, error } = await getSupabase()
-    .from("Boleto")
+    .from("boletos")
     .select("*")
-    .eq("viajeId", viajeId)
-    .eq("usuarioId", usuarioId)
+    .eq("viaje_id", viajeId)
+    .eq("usuario_id", usuarioId)
     .eq("estado", "PAGADO")
     .order("asiento");
 
@@ -99,34 +103,42 @@ export async function fetchFechasUltimos6Meses(): Promise<string[]> {
   desde.setMonth(desde.getMonth() - 5, 1);
 
   const { data, error } = await getSupabase()
-    .from("Boleto")
-    .select("fechaRegistro")
-    .gte("fechaRegistro", desde.toISOString().slice(0, 19));
+    .from("boletos")
+    .select("fecha_registro")
+    .gte("fecha_registro", desde.toISOString().slice(0, 19));
 
   if (error) throw toAppError(error);
-  return data.map((row) => row.fechaRegistro);
+  return data.map((row) => row.fecha_registro);
 }
 
-export async function insertBoleto(input: BoletoInput): Promise<void> {
-  const { error } = await getSupabase()
-    .from("Boleto")
-    .insert({ ...input, id: newId() });
+export async function insertBoleto(
+  input: BoletoInput
+): Promise<{ id: number; codigo: string }> {
+  const { data, error } = await getSupabase()
+    .from("boletos")
+    .insert(input as TablesInsert<"boletos">)
+    .select("id, codigo")
+    .single();
 
   if (error) throw toAppError(error);
+  return { id: data.id, codigo: data.codigo };
 }
 
 export async function patchBoleto(
-  id: string,
+  id: number,
   input: BoletoInput
 ): Promise<void> {
   const { error } = await getSupabase()
-    .from("Boleto")
+    .from("boletos")
     .update(input)
     .eq("id", id);
   if (error) throw toAppError(error);
 }
 
-export async function removeBoleto(id: string): Promise<void> {
-  const { error } = await getSupabase().from("Boleto").delete().eq("id", id);
+export async function anularBoleto(id: number): Promise<void> {
+  const { error } = await getSupabase()
+    .from("boletos")
+    .update({ estado: "ANULADO" })
+    .eq("id", id);
   if (error) throw toAppError(error);
 }

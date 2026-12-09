@@ -1,18 +1,18 @@
 import { getSupabase } from "@/lib/supabase/browser";
 import { toAppError } from "@/lib/supabase/errors";
 
-import type { AjusteContador, Sede } from "./types";
+import type { Sede } from "./types";
 
 /**
  * Backend de `sedes`.
  *
- * Los contadores son la única operación que **no** puede hacer PostgREST (`+=` no
- * existe en la Data API): van por la RPC `sede_contador_ajustar`, que la base expone con
- * `security definer` y solo permite `±1` (ver `sql/06_rpcs.sql`).
+ * Los contadores de boletos/facturas ya no existen en la tabla: la secuencia de
+ * comprobantes la maneja el trigger de `boletos`/`encomiendas` a través de la tabla
+ * `comprobante_secuencia`.
  */
 export async function fetchSedes(): Promise<Sede[]> {
   const { data, error } = await getSupabase()
-    .from("Sede")
+    .from("sedes")
     .select("*")
     .order("agencia");
 
@@ -20,27 +20,13 @@ export async function fetchSedes(): Promise<Sede[]> {
   return data;
 }
 
-export async function fetchSedeById(id: string): Promise<Sede | null> {
+export async function fetchSedeById(id: number): Promise<Sede | null> {
   const { data, error } = await getSupabase()
-    .from("Sede")
+    .from("sedes")
     .select("*")
     .eq("id", id)
     .maybeSingle();
 
   if (error) throw toAppError(error);
   return data;
-}
-
-export async function ajustarContador({
-  sedeId,
-  campo,
-  delta,
-}: AjusteContador): Promise<void> {
-  const { error } = await getSupabase().rpc("sede_contador_ajustar", {
-    p_sede_id: sedeId,
-    p_campo: campo,
-    p_delta: delta,
-  });
-
-  if (error) throw toAppError(error);
 }

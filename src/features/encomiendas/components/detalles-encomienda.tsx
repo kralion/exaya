@@ -12,7 +12,7 @@ import { useReactToPrint } from "react-to-print";
 import styles from "./detalles-encomienda.module.css";
 
 type Props = {
-  id: string;
+  id: number | undefined;
   open: boolean;
   onClose: () => void;
 };
@@ -20,12 +20,12 @@ type Props = {
 export default function EncomiendaDetails({ id, open, onClose }: Props) {
   const openMessage = useMessageStore((state) => state.openMessage);
   const { mutate: statusMutation } = useUpdateEstadoEncomienda();
-  const { data: encomienda } = useEncomienda(id, { enabled: open });
+  const { data: encomienda } = useEncomienda(id!, { enabled: open });
   const ref = useRef(null);
 
   const handlePrint = useReactToPrint({
     documentTitle: `Boleto de Encomienda - Remitente ${
-      encomienda?.response?.remitenteDni ?? ""
+      encomienda?.response?.remitente_dni ?? ""
     }`,
     contentRef: ref,
     pageStyle: "@media print { .page-break { page-break-before: always; } }",
@@ -33,7 +33,7 @@ export default function EncomiendaDetails({ id, open, onClose }: Props) {
 
   const handleOkStatusChange = () => {
     statusMutation(
-      { id, pagado: !encomienda?.response?.pagado },
+      { id: id!, pagado: !encomienda?.response?.pagado },
       {
         onSuccess: (response) => {
           openMessage({

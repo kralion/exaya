@@ -24,8 +24,8 @@ export function MisBoletosVendidosTable({
     },
     {
       title: "Pasajero",
-      dataIndex: "pasajeroDni",
-      key: "pasajeroDni",
+      dataIndex: "pasajero_dni",
+      key: "pasajero_dni",
     },
     {
       title: "Precio",

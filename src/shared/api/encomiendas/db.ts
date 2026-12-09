@@ -2,8 +2,8 @@ import dayjs from "dayjs";
 
 import { getSupabase } from "@/lib/supabase/browser";
 import { toAppError } from "@/lib/supabase/errors";
-import { newId } from "@/lib/supabase/ids";
 import { toWallClock } from "@/lib/supabase/dates";
+import type { TablesInsert } from "@/types/public.types";
 
 import type {
   Encomienda,
@@ -16,11 +16,14 @@ import type {
  * Backend de `encomiendas` para la app autenticada.
  *
  * El rastreo público (`getEncomiendaByTrackingCode`) se queda en el servidor: `anon` no
- * tiene grants (§5.1). El folio lo sigue dando el `SERIAL` de `numero`.
+ * tiene grants (§5.1).
+ *
+ * `id`, `codigo_rastreo`, `numero`, `serie` y `sede_id` los asigna la base
+ * (identity / trigger). El cliente solo envía los datos de la encomienda.
  */
 
 const CON_RELACIONES =
-  "*,Viaje(*,Ruta(*),Usuario(*,Sede(*))),Usuario(*,Sede(*))";
+  "*,viaje:viajes(*,ruta:rutas(*),usuario:usuarios(*,sede:sedes(*))),usuario:usuarios(*,sede:sedes(*))";
 
 const sanitize = (value: string) => value.replace(/[,()*%]/g, " ").trim();
 
@@ -35,15 +38,15 @@ export async function fetchEncomiendas({
   const from = (page - 1) * pageSize;
 
   let query = getSupabase()
-    .from("Encomienda")
+    .from("encomiendas")
     .select(CON_RELACIONES, { count: "exact" })
-    .order("fechaEnvio", { ascending: false })
+    .order("fecha_envio", { ascending: false })
     .range(from, from + pageSize - 1);
 
   if (search?.trim()) {
     const term = `%${sanitize(search)}%`;
     query = query.or(
-      `remitenteDni.ilike.${term},destinatarioDni.ilike.${term},codigoRastreo.ilike.${term}`
+      `remitente_dni.ilike.${term},destinatario_dni.ilike.${term},codigo_rastreo.ilike.${term}`
     );
   }
 
@@ -60,10 +63,10 @@ export async function fetchEncomiendasPorFactura(
   factura: boolean
 ): Promise<EncomiendaConRelaciones[]> {
   const { data, error } = await getSupabase()
-    .from("Encomienda")
+    .from("encomiendas")
     .select(CON_RELACIONES)
     .eq("factura", factura)
-    .order("fechaEnvio", { ascending: false });
+    .order("fecha_envio", { ascending: false });
 
   if (error) throw toAppError(error);
   return data as unknown as EncomiendaConRelaciones[];
@@ -71,12 +74,12 @@ export async function fetchEncomiendasPorFactura(
 
 /** Encomiendas de un viaje (tabla del manifiesto). */
 export async function fetchEncomiendasPorViaje(
-  viajeId: string
+  viajeId: number
 ): Promise<Encomienda[]> {
   const { data, error } = await getSupabase()
-    .from("Encomienda")
+    .from("encomiendas")
     .select("*")
-    .eq("viajeId", viajeId)
+    .eq("viaje_id", viajeId)
     .order("numero");
 
   if (error) throw toAppError(error);
@@ -84,11 +87,11 @@ export async function fetchEncomiendasPorViaje(
 }
 
 export async function fetchEncomiendaById(
-  id: string
+  id: number
 ): Promise<EncomiendaConRelaciones | null> {
   const { data, error } = await getSupabase()
-    .from("Encomienda")
-    .select("*,Viaje(*,Ruta(*),Usuario(*)),Usuario(*,Sede(*))")
+    .from("encomiendas")
+    .select("*,viaje:viajes(*,ruta:rutas(*),usuario:usuarios(*)),usuario:usuarios(*,sede:sedes(*))")
     .eq("id", id)
     .maybeSingle();
 
@@ -100,54 +103,70 @@ export async function fetchFechasEncomiendas6Meses(): Promise<string[]> {
   const desde = dayjs().subtract(5, "month").startOf("month");
 
   const { data, error } = await getSupabase()
-    .from("Encomienda")
-    .select("fechaEnvio")
-    .gte("fechaEnvio", desde.format("YYYY-MM-DDTHH:mm:ss"));
+    .from("encomiendas")
+    .select("fecha_envio")
+    .gte("fecha_envio", desde.format("YYYY-MM-DDTHH:mm:ss"));
 
   if (error) throw toAppError(error);
-  return data.map((row) => row.fechaEnvio);
+  return data.map((row) => row.fecha_envio);
 }
 
-export async function insertEncomienda(input: EncomiendaInput): Promise<void> {
-  const { error } = await getSupabase()
-    .from("Encomienda")
-    .insert({
-      ...input,
-      id: newId(),
-      fechaEnvio: toWallClock(input.fechaEnvio),
-    });
+export async function insertEncomienda(
+  input: EncomiendaInput
+): Promise<{
+  id: number;
+  codigo_rastreo: string;
+  numero: number;
+  serie: string;
+}> {
+  const payload = {
+    ...input,
+    fecha_envio: toWallClock(input.fecha_envio),
+  } as TablesInsert<"encomiendas">;
+
+  const { data, error } = await getSupabase()
+    .from("encomiendas")
+    .insert(payload)
+    .select("id, codigo_rastreo, numero, serie")
+    .single();
 
   if (error) throw toAppError(error);
+  return {
+    id: data.id,
+    codigo_rastreo: data.codigo_rastreo,
+    numero: data.numero,
+    serie: data.serie,
+  };
 }
 
 export async function patchEncomienda(
-  id: string,
+  id: number,
   input: EncomiendaInput
 ): Promise<void> {
   const { error } = await getSupabase()
-    .from("Encomienda")
-    .update({ ...input, fechaEnvio: toWallClock(input.fechaEnvio) })
+    .from("encomiendas")
+    .update({ ...input, fecha_envio: toWallClock(input.fecha_envio) })
     .eq("id", id);
 
   if (error) throw toAppError(error);
 }
 
 export async function patchEstadoEncomienda(
-  id: string,
+  id: number,
   pagado: boolean
 ): Promise<void> {
   const { error } = await getSupabase()
-    .from("Encomienda")
+    .from("encomiendas")
     .update({ pagado })
     .eq("id", id);
 
   if (error) throw toAppError(error);
 }
 
-export async function removeEncomienda(id: string): Promise<void> {
+export async function anularEncomienda(id: number): Promise<void> {
   const { error } = await getSupabase()
-    .from("Encomienda")
-    .delete()
+    .from("encomiendas")
+    .update({ anulado: true })
     .eq("id", id);
   if (error) throw toAppError(error);
 }

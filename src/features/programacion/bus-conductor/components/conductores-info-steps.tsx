@@ -27,7 +27,7 @@ function capitalizeFirstLetter(string: string | undefined) {
 
 export function ConductoresInformacion() {
   const { data: conductoresRegistrados, isLoading } = useConductores();
-  const [conductorIdToEdit, setConductorIdToEdit] = useState("");
+  const [conductorIdToEdit, setConductorIdToEdit] = useState<number | undefined>(undefined);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const deleteConductorMutation = useDeleteConductor();
   const { token } = theme.useToken();
@@ -43,14 +43,14 @@ export function ConductoresInformacion() {
     },
     {
       title: "Licencia",
-      dataIndex: "numeroLicencia",
-      key: "numeroLicencia",
+      dataIndex: "numero_licencia",
+      key: "numero_licencia",
       responsive: ["lg"],
     },
     {
       title: "Clase",
-      dataIndex: "claseLicencia",
-      key: "claseLicencia",
+      dataIndex: "clase_licencia",
+      key: "clase_licencia",
       responsive: ["lg"],
     },
     {
@@ -107,7 +107,7 @@ export function ConductoresInformacion() {
             type="primary"
             icon={<PlusCircleOutlined />}
             onClick={() => {
-              setConductorIdToEdit("");
+              setConductorIdToEdit(undefined);
               setIsModalOpen(true);
             }}
           >
