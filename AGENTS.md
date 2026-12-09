@@ -90,7 +90,7 @@ All features live under `features/`. Each feature maps to a navigation item or a
 features/
   <feature-name>/
     api/
-      types.ts      # Re-exports or extends types from external generated sources (Supabase, Drizzle, Convex, etc.)
+      types.ts      # Re-exports the generated Supabase types + UI-only types
       db.ts         # Direct backend calls (DB queries, server functions, API routes)
       services.ts   # Data transformation — raw backend data shaped for frontend consumption
       queries.ts    # TanStack Query hooks (or equivalent) — what components actually consume
@@ -109,13 +109,23 @@ features/
 - `index.tsx` is the only file imported by `routes/`. Never import internal feature files from outside the feature.
 - Routes live outside `features/` in a dedicated `routes/` folder.
 
-### Stack Adaptations
+### Stack
 
-This structure is stack-agnostic. Only the internals of `api/` change:
+The project runs on Supabase (PostgREST + RLS + RPC) and TanStack Query. There is no ORM: the schema lives in Supabase and `api/` calls it directly.
 
-| File          | Supabase                                 | Neon + Drizzle                                   | Convex                                            |
-| ------------- | ---------------------------------------- | ------------------------------------------------ | ------------------------------------------------- |
-| `types.ts`    | Re-exports from generated Supabase types | Re-exports Drizzle `$inferSelect`/`$inferInsert` | Re-exports Convex generated types + UI-only types |
-| `db.ts`       | Supabase client calls                    | Drizzle queries or server actions                | Convex functions (may be minimal)                 |
-| `services.ts` | Data transformers                        | Data transformers                                | Data transformers (if needed)                     |
-| `queries.ts`  | TanStack Query hooks                     | TanStack Query hooks                             | Convex `useQuery`/`useMutation` or wrapped hooks  |
+| File          | Supabase                                                       |
+| ------------- | -------------------------------------------------------------- |
+| `types.ts`    | Re-exports `Row`/`Insert`/`Update` from the generated `Database` |
+| `db.ts`       | Supabase client calls (PostgREST queries and `rpc()` calls)      |
+| `services.ts` | Data transformers                                              |
+| `queries.ts`  | TanStack Query hooks                                           |
+
+### Generated types
+
+`src/types/public.types.ts` is generated from the live schema. Never edit it by hand (it is excluded from Prettier and ESLint for that reason). Regenerate it after every DDL change, including enums, RPCs and triggers:
+
+```
+bunx supabase gen types typescript --project-id gghuvotutlefoksyefko --schema public > src/types/public.types.ts
+```
+
+`--linked` works instead of `--project-id` once the CLI is linked. Commit the file with the schema change: a typecheck against a stale `Database` hides exactly the errors the SQL introduced.
