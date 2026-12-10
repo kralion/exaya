@@ -5,9 +5,8 @@ import {
 } from "@/shared/api/encomiendas/queries";
 
 import React, { useState } from "react";
-import { Button, Tag, Typography } from "antd";
+import { Button, DatePicker, Space, Tag, Typography } from "antd";
 import { DataTable } from "@/components/common/data-table";
-import { TableToolbar } from "@/components/common/table-toolbar";
 import { TableActions } from "@/components/common/table-actions";
 import { confirmDelete } from "@/components/common/confirm-delete";
 import EncomiendaDetails from "./detalles-encomienda";
@@ -16,6 +15,7 @@ import { useMessageStore } from "@/stores/message-store";
 import { DeleteOutlined, EditOutlined, PlusCircleOutlined, InfoCircleOutlined } from "@ant-design/icons";
 import { useSession } from "@/hooks/use-session";
 import type { AnyObject } from "antd/es/_util/type";
+import dayjs, { type Dayjs } from "dayjs";
 import styles from "./table.module.css";
 
 const { Title } = Typography;
@@ -28,7 +28,7 @@ export function EncomiendasTable({
 }) {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
-  const [search, setSearch] = useState("");
+  const [fechaEnvio, setFechaEnvio] = useState<Dayjs | null>(null);
   const [encomiendaIdToView, setEncomiendaIdToView] = useState<number | undefined>(undefined);
   const {
     data: encomiendasPage,
@@ -37,7 +37,7 @@ export function EncomiendasTable({
   } = useEncomiendas({
     page,
     pageSize,
-    search: search || undefined,
+    fecha_envio: fechaEnvio?.format("YYYY-MM-DD"),
   });
   const openMessage = useMessageStore((state) => state.openMessage);
   const anularEncomiendaMutation = useAnularEncomienda();
@@ -149,13 +149,16 @@ export function EncomiendasTable({
   return (
     <div className={styles.wrapper}>
       
-      <TableToolbar
-        searchPlaceholder="Buscar por DNI o código de rastreo"
-        onSearch={(value) => {
-          setSearch(value);
-          setPage(1);
-        }}
-        actions={
+      <div className={styles.toolbar}>
+        <DatePicker
+          placeholder="Filtrar por fecha de envío"
+          onChange={(date) => {
+            setFechaEnvio(date);
+            setPage(1);
+          }}
+          className={styles.datePicker}
+        />
+        <Space className={styles.actions}>
           <Button
             type="primary"
             icon={<PlusCircleOutlined />}
@@ -166,8 +169,8 @@ export function EncomiendasTable({
           >
             Agregar encomienda
           </Button>
-        }
-      />
+        </Space>
+      </div>
       <DataTable
         dataSource={encomiendasPage?.response as AnyObject[]}
         columns={columns}

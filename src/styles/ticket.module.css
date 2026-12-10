@@ -11,12 +11,34 @@
   border-radius: 8px;
   background: #fff;
   color: #000;
+  max-width: 260px;
+  margin: 0 auto;
+  font-size: 12px;
 }
 
+.page {
+  padding: 8px 12px;
+}
+
+.pageBreak {
+  break-after: page;
+  page-break-after: always;
+  height: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+  display: block;
+}
+
+.pageShort {
+  padding: 8px 12px;
+}
+
+/* ============ Page 1 : full ticket ============ */
 .header {
-  padding-top: 12px;
-  border-radius: 8px 8px 0 0;
-  background: #f3f4f6;
+  padding-top: 8px;
+  border-bottom: 2px solid #000;
+  margin-bottom: 6px;
 }
 
 .center {
@@ -24,7 +46,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 6px;
   text-align: center;
 }
 
@@ -35,75 +57,66 @@
 
 .company {
   margin: 0;
-  font-size: 20px;
-  font-weight: 700;
-  line-height: 1.3;
-}
-
-.parcelTitle {
-  margin: 0;
-  font-size: 18px;
-  font-weight: 700;
-}
-
-.xs {
-  margin: 0;
   font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  line-height: 1.3;
 }
 
 .muted {
   margin: 0;
   font-size: 12px;
-  opacity: 0.7;
 }
 
 .address {
-  margin-bottom: 12px;
+  margin: 0;
   text-align: center;
   font-size: 12px;
-  opacity: 0.8;
 }
 
 .receipt {
   margin: 0;
   text-align: center;
-  font-weight: 600;
+  font-weight: 700;
+  text-transform: uppercase;
 }
 
-.parcelHeader {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  padding: 8px 16px 0;
-  border-radius: 8px 8px 0 0;
-  background: #facc15;
-  color: #000;
-  text-align: center;
+.divider {
+  margin: 4px 0;
 }
 
-.body {
-  padding: 0 16px;
-  background: #fff;
+.dividerTight {
+  margin: 2px 0;
 }
 
 .intro {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: 0 16px;
-  background: #fff;
+  gap: 2px;
+  font-size: 12px;
+  margin-bottom: 6px;
+}
+
+.padRight {
+  padding-right: 96px;
+}
+
+.inline {
+  display: flex;
+  gap: 8px;
   font-size: 12px;
 }
 
-.details {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 0 16px;
-  background: #fff;
-  font-size: 14px;
+.section {
+  margin-bottom: 8px;
+}
+
+.sectionTitle {
+  margin: 0 0 3px 0;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
 }
 
 .mono {
@@ -117,66 +130,10 @@
   text-transform: uppercase;
 }
 
-.monoCapitalize {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-weight: 700;
-  text-transform: capitalize;
-}
-
-.identifier {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 18px;
-  font-weight: 600;
-  text-transform: uppercase;
-}
-
-.capitalize {
-  font-weight: 700;
-  text-transform: capitalize;
-}
-
-.bold {
-  font-weight: 700;
-}
-
-.medium {
-  font-weight: 500;
-}
-
-.semibold {
-  font-weight: 600;
-}
-
-.padRight {
-  padding-right: 96px;
-}
-
-.inline {
-  display: flex;
-  gap: 8px;
-  font-size: 12px;
-}
-
 .row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 12px;
-}
-
-.stackLeft {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  font-size: 12px;
-}
-
-.stackCenter {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 2px;
-  text-align: center;
   font-size: 12px;
 }
 
@@ -195,111 +152,113 @@
   text-align: right;
 }
 
-.termsBlock {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  font-size: 12px;
+.semibold {
+  font-weight: 700;
 }
 
 .termsTitle {
-  margin: 0;
-  font-size: 14px;
-  color: #6b7280;
+  margin: 0 0 3px 0;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
 }
 
 .termsList {
-  margin-top: 16px;
-  padding-left: 24px;
-  list-style: disc;
+  margin: 2px 0 0 16px;
+  padding: 0;
+  font-size: 11px;
 }
 
-.termsNote {
-  padding-top: 4px;
+.termsList li {
+  margin-bottom: 2px;
 }
 
-.qrWrap {
-  display: flex;
-  justify-content: center;
-  background: #fff;
+/* ============ Page 2 : short physical control ticket ============ */
+.shortHeader {
+  border-bottom: 2px solid #000;
+  padding-bottom: 4px;
+  margin-bottom: 6px;
 }
 
-.qrBox {
-  display: flex;
-  width: 160px;
-  height: 160px;
-  align-items: center;
-  justify-content: center;
-  border-radius: 8px;
-  background: #fff;
-  box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+.shortCompany {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 800;
+  text-align: center;
+  text-transform: uppercase;
 }
 
-.qrImage {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
+.shortSub {
+  margin: 2px 0 4px 0;
+  font-size: 10px;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
 }
 
-.divider {
-  margin: 8px 0;
+.shortCode {
+  margin: 2px 0 0 0;
+  font-size: 11px;
+  font-weight: 700;
+  text-align: center;
+  text-transform: uppercase;
 }
 
-.dividerTight {
-  margin: 4px 0;
+.shortCodeValue {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  letter-spacing: 1px;
 }
 
-.footer {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: 16px;
-  border-radius: 8px;
-  background: #fff;
-  color: #000;
-}
-
-.footerSpaced {
-  margin-top: 16px;
-}
-
-.footerInner {
+.shortSection {
   display: flex;
   flex-direction: column;
-  justify-content: space-evenly;
-  border-radius: 8px 0 0 8px;
+  gap: 3px;
 }
 
-.footerTop {
+.shortRow {
   display: flex;
-  align-items: flex-start;
   justify-content: space-between;
+  align-items: baseline;
+  border-bottom: 1px solid #000;
+  padding: 2px 0;
+  font-size: 11.5px;
 }
 
-.footerNumber {
-  margin: 0;
+.shortLabel {
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.shortValue {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 36px;
   font-weight: 700;
 }
 
-.footerNumberLarge {
-  margin: 0;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 48px;
+.shortTag {
+  font-size: 10px;
   font-weight: 700;
+  text-transform: uppercase;
+  border: 1px solid #000;
+  padding: 1px 4px;
 }
 
-.footerTotal {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 30px;
-  font-weight: 700;
-}
-
-.statusTag {
-  padding: 0 10px 2px;
-  border-radius: 9999px;
-  font-size: 18px;
-  font-weight: 600;
-  text-transform: lowercase;
+/* Print adjustments: narrow thermal-paper look, no margins, black and white */
+@media print {
+  .ticket {
+    max-width: 260px;
+    width: 100%;
+    margin: 0;
+  }
+  @page {
+    margin: 0;
+  }
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    background: #fff;
+  }
+  .ant-divider {
+    border-color: #000 !important;
+  }
 }

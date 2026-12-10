@@ -57,7 +57,7 @@ export function BusForm({ busIdToEdit, isModalOpen, setIsModalOpen }: Props) {
         placa: busSingle.response.placa,
         modelo: busSingle.response.modelo,
       });
-      setSource(busSingle.response.foto);
+      setSource(busSingle.response.foto ?? undefined);
     }
   }, [busSingle, busIdToEdit, form]);
 

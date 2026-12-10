@@ -6,6 +6,7 @@ import {
   useUpdateBoleto,
 } from "@/shared/api/boletos/queries";
 
+import { TravelTicketDetails } from "./ticket-details";
 import TravelTicketPrint from "./travel-ticket";
 import { useMessageStore } from "@/stores/message-store";
 import { useViajePublico } from "@/shared/api/viajes/queries";
@@ -457,7 +458,12 @@ export const RegistrarPasajeModal = ({ viajeId }: { viajeId: number }) => {
         footer={null}
       >
         {selectedBoleto?.estado === "PAGADO" ? (
-          <TravelTicketPrint id={selectedBoleto?.id} ref={ref} />
+          <>
+            <TravelTicketDetails id={selectedBoleto?.id} />
+            <div ref={ref} className={styles.printTarget}>
+              <TravelTicketPrint id={selectedBoleto?.id} />
+            </div>
+          </>
         ) : (
           <Form
             layout="vertical"

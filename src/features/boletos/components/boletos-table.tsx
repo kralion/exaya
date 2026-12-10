@@ -5,16 +5,15 @@ import {
   useDeleteViaje,
   useViajesPorFechaCompleto,
 } from "@/shared/api/viajes/queries";
-import { Tag, Tooltip, Typography, theme } from "antd";
+import { Tag, Typography, theme } from "antd";
 import type { ColumnsType } from "antd/es/table";
+import dayjs from "dayjs";
 import type { Dayjs } from "dayjs";
 import {
-  CarOutlined,
   DeleteOutlined,
   EditOutlined,
   FileTextOutlined,
   FilterOutlined,
-  InboxOutlined,
   IeOutlined,
   PlusCircleOutlined,
 } from "@ant-design/icons";
@@ -130,28 +129,15 @@ export function BoletosTable({
       dataIndex: "salida",
       key: "horaSalida",
       render: (salida: string) => {
-        const salidaFormatted = new Date(salida);
-        return (
-          <Tag>
-            {salidaFormatted.toLocaleTimeString([], {
-              hour: "2-digit",
-              minute: "2-digit",
-            })}
-          </Tag>
-        );
+        return dayjs(salida).format("h:mm A");
       },
     },
     {
       title: "Placa",
       dataIndex: "bus",
       responsive: ["lg"],
-
       key: "placaBus",
-      render: (bus: { placa: string }) => (
-        <Tooltip className={styles.pointer} title={bus.placa}>
-          <CarOutlined />
-        </Tooltip>
-      ),
+      render: (bus: { placa: string }) => bus.placa,
     },
     {
       title: session ? "Tarifas" : "Precio",
@@ -159,16 +145,10 @@ export function BoletosTable({
       dataIndex: "tarifas",
       responsive: ["lg"],
       render: (tarifas: number[]) => {
-        const tarifaClassified = tarifas.map((tarifa) => {
-          if (tarifa <= 20) return "orange-inverse";
-          if (tarifa <= 40) return "blue-inverse";
-          if (tarifa <= 60) return "green-inverse";
-          return "red";
-        });
         const tarifaGeneral = tarifas[0];
         return session ? (
           tarifas.map((tarifa, index) => (
-            <Tag key={index} color={tarifaClassified[index]}>
+            <Tag key={index} color="green-inverse">
               {tarifa.toLocaleString("es-PE", {
                 style: "currency",
                 currency: "PEN",
@@ -211,16 +191,6 @@ export function BoletosTable({
                   </Typography>
                 </div>
               ),
-            },
-            {
-              key: "encomienda",
-              icon: <InboxOutlined />,
-              label: "Registrar encomienda",
-              onClick: () =>
-                void navigate({
-                  to: "/encomiendas",
-                  search: { viajeId: id, salida: record.salida },
-                }),
             },
             {
               key: "manifiesto",

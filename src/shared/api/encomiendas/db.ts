@@ -2,6 +2,7 @@ import dayjs from "dayjs";
 
 import { getSupabase } from "@/lib/supabase/browser";
 import { toAppError } from "@/lib/supabase/errors";
+import { useAuthStore } from "@/stores/auth";
 import { toWallClock } from "@/lib/supabase/dates";
 import type { TablesInsert } from "@/types/public.types";
 
@@ -25,12 +26,10 @@ import type {
 const CON_RELACIONES =
   "*,viaje:viajes(*,ruta:rutas(*),usuario:usuarios(*,sede:sedes(*))),usuario:usuarios(*,sede:sedes(*))";
 
-const sanitize = (value: string) => value.replace(/[,()*%]/g, " ").trim();
-
 export async function fetchEncomiendas({
   page,
   pageSize,
-  search,
+  fecha_envio,
 }: EncomiendaPage): Promise<{
   rows: EncomiendaConRelaciones[];
   total: number;
@@ -43,11 +42,10 @@ export async function fetchEncomiendas({
     .order("fecha_envio", { ascending: false })
     .range(from, from + pageSize - 1);
 
-  if (search?.trim()) {
-    const term = `%${sanitize(search)}%`;
-    query = query.or(
-      `remitente_dni.ilike.${term},destinatario_dni.ilike.${term},codigo_rastreo.ilike.${term}`
-    );
+  if (fecha_envio) {
+    const desde = dayjs(fecha_envio).startOf("day").toISOString();
+    const hasta = dayjs(fecha_envio).endOf("day").toISOString();
+    query = query.gte("fecha_envio", desde).lt("fecha_envio", hasta);
   }
 
   const { data, error, count } = await query;
@@ -119,9 +117,11 @@ export async function insertEncomienda(
   numero: number;
   serie: string;
 }> {
+  const tenantId = useAuthStore.getState().user?.tenantId;
   const payload = {
     ...input,
     fecha_envio: toWallClock(input.fecha_envio),
+    tenant_id: tenantId,
   } as TablesInsert<"encomiendas">;
 
   const { data, error } = await getSupabase()

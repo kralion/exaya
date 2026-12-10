@@ -1,5 +1,6 @@
 import { BusesInformacion } from "./components/buses-info";
 import { ConductoresInformacion } from "./components/conductores-info-steps";
+import { RutasInformacion } from "@/features/rutas";
 import { Tabs } from "antd";
 import UsuariosTable from "./components/usuarios-table";
 import { UsuarioForm } from "./components/usuario-form";
@@ -23,6 +24,11 @@ export function BusConductor() {
             key: "conductores",
             label: "Conductores",
             children: <ConductoresInformacion />,
+          },
+          {
+            key: "rutas",
+            label: "Rutas",
+            children: <RutasInformacion />,
           },
           {
             key: "usuarios",

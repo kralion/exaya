@@ -26,6 +26,7 @@ export const qk = {
   },
   rutas: {
     all: ["rutas"] as const,
+    detail: (id: number) => ["rutas", id] as const,
   },
   buses: {
     all: ["buses"] as const,
@@ -69,13 +70,13 @@ export const qk = {
   encomiendas: {
     all: ["encomiendas"] as const,
     detail: (id: number) => ["encomiendas", id] as const,
-    page: (params: { page: number; pageSize: number; search?: string }) =>
+    page: (params: { page: number; pageSize: number; fecha_envio?: string }) =>
       [
         "encomiendas",
         "page",
         params.page,
         params.pageSize,
-        params.search ?? "",
+        params.fecha_envio ?? "",
       ] as const,
     ultimos6Meses: ["encomiendas", "ultimos6Meses"] as const,
     rastreo: (codigo: string) => ["encomiendas", "rastreo", codigo] as const,

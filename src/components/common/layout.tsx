@@ -14,7 +14,6 @@ import { ThemeToggleFab } from "@/components/common/theme-toggle-fab";
 import styles from "./layout.module.css";
 
 import {
-  UpOutlined,
   CarOutlined,
   CalculatorOutlined,
   FileTextOutlined,
@@ -148,12 +147,6 @@ export default function AppLayout({ children }: LayoutProps) {
           <AsistenteFab onClick={() => setAsistenteOpen(true)} />
           <ThemeToggleFab />
           <SoporteFab onClick={() => setSoporteOpen(true)} />
-          <FloatButton
-            type="primary"
-            icon={<UpOutlined />}
-            tooltip="Subir"
-            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-          />
         </FloatButton.Group>
         <AsistenteSheet
           open={asistenteOpen}

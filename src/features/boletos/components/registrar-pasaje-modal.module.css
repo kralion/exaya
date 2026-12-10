@@ -101,3 +101,9 @@
 .full {
   width: 100%;
 }
+
+@media screen {
+  .printTarget {
+    display: none;
+  }
+}

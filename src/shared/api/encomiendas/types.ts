@@ -25,7 +25,7 @@ export type EncomiendaListado = Omit<
 export type EncomiendaPage = {
   page: number;
   pageSize: number;
-  search?: string;
+  fecha_envio?: string;
 };
 
 /** `id`, `codigo_rastreo`, `numero`, `serie`, `sede_id`, `tenant_id` y `anulado` los asigna la base. */

@@ -1,5 +1,6 @@
 import { getSupabase } from "@/lib/supabase/browser";
 import { toAppError } from "@/lib/supabase/errors";
+import { useAuthStore } from "@/stores/auth";
 import type { TablesInsert } from "@/types/public.types";
 
 import type {
@@ -114,9 +115,10 @@ export async function fetchFechasUltimos6Meses(): Promise<string[]> {
 export async function insertBoleto(
   input: BoletoInput
 ): Promise<{ id: number; codigo: string }> {
+  const tenantId = useAuthStore.getState().user?.tenantId;
   const { data, error } = await getSupabase()
     .from("boletos")
-    .insert(input as TablesInsert<"boletos">)
+    .insert({ ...input, tenant_id: tenantId } as TablesInsert<"boletos">)
     .select("id, codigo")
     .single();
 

@@ -50,7 +50,7 @@ export type Database = {
           precio: number
           sede_id: number
           serie: string
-          tenant_id: number
+          tenant_id?: number
           usuario_id: number
           viaje_id: number
         }
@@ -108,9 +108,9 @@ export type Database = {
         Row: {
           asientos: number
           created_at: string
-          foto: string
+          foto: string | null
           id: number
-          modelo: string
+          modelo: string | null
           placa: string
           tenant_id: number
         }
@@ -118,18 +118,18 @@ export type Database = {
         Insert: {
           asientos: number
           created_at?: string
-          foto: string
-          id?: never
-          modelo: string
+          foto?: string | null
+          id?: number
+          modelo?: string | null
           placa: string
-          tenant_id: number
+          tenant_id?: number
         }
         Update: {
           asientos?: number
           created_at?: string
-          foto?: string
-          id?: never
-          modelo?: string
+          foto?: string | null
+          id?: number
+          modelo?: string | null
           placa?: string
           tenant_id?: number
         }
@@ -154,7 +154,7 @@ export type Database = {
         Insert: {
           sede_id: number
           serie: string
-          tenant_id: number
+          tenant_id?: number
           ultimo?: number
         }
         Update: {
@@ -207,7 +207,7 @@ export type Database = {
           nombres: string
           numero_licencia: string
           telefono: string
-          tenant_id: number
+          tenant_id?: number
           viaje_id?: number | null
         }
         Update: {
@@ -297,7 +297,7 @@ export type Database = {
           serie: string
           tenant_id: number
           usuario_id: number
-          viaje_id: number
+          viaje_id: number | null
         }
         ComputedFields: never
         Insert: {
@@ -322,9 +322,9 @@ export type Database = {
           ruc?: string | null
           sede_id: number
           serie: string
-          tenant_id: number
+          tenant_id?: number
           usuario_id: number
-          viaje_id: number
+          viaje_id?: number | null
         }
         Update: {
           anulado?: boolean
@@ -350,7 +350,7 @@ export type Database = {
           serie?: string
           tenant_id?: number
           usuario_id?: number
-          viaje_id?: number
+          viaje_id?: number | null
         }
         Relationships: [
           {
@@ -402,7 +402,7 @@ export type Database = {
           fecha_gasto?: string
           id?: never
           monto: number
-          tenant_id: number
+          tenant_id?: number
           viaje_id: number
         }
         Update: {
@@ -450,7 +450,7 @@ export type Database = {
           created_at?: string
           duracion_estimada: number
           id?: never
-          tenant_id: number
+          tenant_id?: number
           terminal_destino: string
           terminal_origen: string
         }
@@ -492,7 +492,7 @@ export type Database = {
           id?: never
           serie_boleto: string
           serie_factura: string
-          tenant_id: number
+          tenant_id?: number
         }
         Update: {
           agencia?: string
@@ -542,7 +542,7 @@ export type Database = {
           rol?: string
           sede_id: number
           telefono: string
-          tenant_id: number
+          tenant_id?: number
           usuario_dni: string
         }
         Update: {
@@ -604,7 +604,7 @@ export type Database = {
           salida_real?: string | null
           tarifa_general: number
           tarifas?: number[] | null
-          tenant_id: number
+          tenant_id?: number
           usuario_id: number
         }
         Update: {
@@ -657,6 +657,72 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      _admin_actor: {
+        Args: { p_id_auth: string }
+        Returns: {
+          apellidos: string
+          created_at: string
+          email: string
+          foto: string | null
+          id: number
+          id_auth: string | null
+          is_deleted: boolean
+          nombres: string
+          rol: string
+          sede_id: number
+          telefono: string
+          tenant_id: number
+          usuario_dni: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "usuarios"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      admin_actualizar_usuario: {
+        Args: {
+          p_actor_auth_id: string
+          p_apellidos: string
+          p_email: string
+          p_foto?: string
+          p_nombres: string
+          p_rol?: string
+          p_sede_id: number
+          p_telefono: string
+          p_user_id: number
+          p_usuario_dni: string
+        }
+        Returns: {
+          email_anterior: string
+          email_nuevo: string
+          id_auth: string
+        }[]
+      }
+      admin_crear_usuario_perfil: {
+        Args: {
+          p_actor_auth_id: string
+          p_apellidos: string
+          p_email: string
+          p_foto?: string
+          p_id_auth: string
+          p_nombres: string
+          p_rol?: string
+          p_sede_id: number
+          p_telefono: string
+          p_usuario_dni: string
+        }
+        Returns: number
+      }
+      admin_deshabilitar_usuario: {
+        Args: { p_actor_auth_id: string; p_user_id: number }
+        Returns: string
+      }
+      admin_preparar_borrado_usuario: {
+        Args: { p_actor_auth_id: string; p_user_id: number }
+        Returns: string
+      }
       crear_empresa_con_admin: {
         Args: {
           p_estado?: string
@@ -684,6 +750,10 @@ export type Database = {
       }
       current_tenant_id: { Args: Record<PropertyKey, never>; Returns: number }
       initialize_session: { Args: Record<PropertyKey, never>; Returns: Json }
+      next_comprobante_numero: {
+        Args: { p_serie: string; p_tipo_comprobante: string }
+        Returns: number
+      }
       sede_contador_ajustar: {
         Args: { p_campo: string; p_delta: number; p_sede_id: string }
         Returns: undefined

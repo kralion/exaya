@@ -49,7 +49,7 @@ export const encomiendaSchema = z.object({
   remitente_nombres: z.string(),
   remitente_apellidos: z.string(),
   precio: z.number().nonnegative().min(1),
-  viaje_id: z.number().int().positive(),
+  viaje_id: z.number().int().positive().optional(),
   razon_social: z.string().optional(),
   ruc: z.string().optional(),
   fecha_envio: z.date(),

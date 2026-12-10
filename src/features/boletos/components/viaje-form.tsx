@@ -65,11 +65,7 @@ export function ViajeForm({
         estado: "DISPONIBLE",
         tarifa_general: values.tarifaGeneral,
         conductores: values.conductores,
-        tarifas: [
-          values.tarifaGeneral,
-          values.tarifaGeneral - 5,
-          values.tarifaGeneral - 8,
-        ],
+        tarifas: [values.tarifaGeneral],
       },
       {
         onSuccess: (response) => {
@@ -100,11 +96,7 @@ export function ViajeForm({
         estado: "DISPONIBLE",
         tarifa_general: values.tarifaGeneral,
         conductores: values.conductores,
-        tarifas: [
-          values.tarifaGeneral,
-          values.tarifaGeneral - 5,
-          values.tarifaGeneral - 8,
-        ],
+        tarifas: [values.tarifaGeneral],
       },
       {
         onSuccess: (response) => {
@@ -142,6 +134,7 @@ export function ViajeForm({
           (conductor) => conductor.id
         ),
         tarifas: singleViaje?.response?.tarifas ?? [],
+        tarifaGeneral: singleViaje?.response?.tarifas?.[0] ?? "",
       });
     }
   }, [singleViaje, form, idToEdit]);

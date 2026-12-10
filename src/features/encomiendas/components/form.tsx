@@ -11,10 +11,12 @@ import { useViajesPorFechaCompleto } from "@/shared/api/viajes/queries";
 
 import {
   Button,
+  Col,
   DatePicker,
   Form,
   Input,
   Modal,
+  Row,
   Select,
   Switch,
   Typography,
@@ -98,6 +100,7 @@ export function EncomiendasForm({
         usuario_id: session!.user.id,
         precio: parseFloat(values.precio.toString()),
         id: encomiendaIdToEdit!,
+        viaje_id: values.viaje_id ?? null,
         razon_social: values.razon_social ?? null,
         ruc: values.ruc ?? null,
         fecha_envio: toWallClock(values.fecha_envio),
@@ -166,6 +169,7 @@ export function EncomiendasForm({
         ...values,
         usuario_id: session!.user.id,
         precio: parseFloat(values.precio.toString()),
+        viaje_id: values.viaje_id ?? null,
         razon_social: values.razon_social ?? null,
         ruc: values.ruc ?? null,
         fecha_envio: toWallClock(values.fecha_envio),
@@ -263,125 +267,195 @@ export function EncomiendasForm({
         scrollToFirstError
         className={styles.form}
       >
+        <Row gutter={[12, 0]}>
+          <Col span={12}>
+            <Form.Item
+              name="remitente_dni"
+              label="DNI del Remitente"
+              rules={[
+                {
+                  required: true,
+                  message: "Ingresa el DNI",
+                  whitespace: true,
+                },
+                {
+                  pattern: /^[0-9]+(\.[0-9]+)?$/,
+                  message: "Solo valores numéricos",
+                },
+              ]}
+              validateStatus={
+                remitenteDNI === ""
+                  ? ""
+                  : remitenteInformacion?.status === "error"
+                  ? "error"
+                  : remitenteInformacion?.status === "success"
+                  ? "success"
+                  : "validating"
+              }
+              help={
+                remitenteDNI === "" ? (
+                  ""
+                ) : remitenteInformacion?.status === "error" ? (
+                  "El DNI no existe"
+                ) : remitenteInformacion?.status === "success" ? (
+                  <Text>
+                    {remitenteInformacion?.data?.nombres}{" "}
+                    {remitenteInformacion?.data?.apellidoPaterno}{" "}
+                    {remitenteInformacion?.data?.apellidoMaterno}
+                  </Text>
+                ) : (
+                  ""
+                )
+              }
+            >
+              <Input
+                onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
+                  setRemitenteDNI(event.target.value);
+                }}
+                type="number"
+                maxLength={8}
+                className={styles.full}
+              />
+            </Form.Item>
+          </Col>
+          <Col span={12}>
+            <Form.Item
+              name="destinatario_dni"
+              label="DNI del Destinatario"
+              rules={[
+                {
+                  required: true,
+                  message: "Ingresa el DNI",
+                  whitespace: true,
+                },
+                {
+                  pattern: /^[0-9]+(\.[0-9]+)?$/,
+                  message: "Solo valores numéricos",
+                },
+              ]}
+              validateStatus={
+                destinatarioDNI === ""
+                  ? ""
+                  : receptorInformacion?.status === "error"
+                  ? "error"
+                  : receptorInformacion?.status === "success"
+                  ? "success"
+                  : "validating"
+              }
+              help={
+                destinatarioDNI === "" ? (
+                  ""
+                ) : receptorInformacion?.status === "error" ? (
+                  "El DNI no existe"
+                ) : receptorInformacion?.status === "success" ? (
+                  <Text>
+                    {receptorInformacion?.data?.nombres}{" "}
+                    {receptorInformacion?.data?.apellidoPaterno}{" "}
+                    {receptorInformacion?.data?.apellidoMaterno}
+                  </Text>
+                ) : (
+                  ""
+                )
+              }
+            >
+              <Input
+                onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
+                  setDestinatarioDNI(event.target.value);
+                }}
+                type="number"
+                maxLength={8}
+                className={styles.full}
+              />
+            </Form.Item>
+          </Col>
+        </Row>
+        <Row gutter={[12, 0]}>
+          <Col span={12}>
+            <Form.Item
+              name="fecha_envio"
+              label="Fecha de Envío"
+              rules={[{ required: true, message: "Selecciona" }]}
+            >
+              <DatePicker
+                onChange={(date) => setDateQuery(date)}
+                placeholder=""
+                className={styles.full}
+              />
+            </Form.Item>
+          </Col>
+          <Col span={12}>
+            <Form.Item
+              name="destino"
+              label="Destino"
+              rules={[{ required: true, message: "Requerido" }]}
+            >
+              <Select className={styles.full}>
+                <Select.Option value="Huanta">Huanta</Select.Option>
+                <Select.Option value="Ayacucho">Ayacucho</Select.Option>
+                <Select.Option value="Huancayo">Huancayo</Select.Option>
+              </Select>
+            </Form.Item>
+          </Col>
+        </Row>
         <Form.Item
-          name="remitente_dni"
-          label="DNI del Remitente"
+          name="precio"
+          label="Precio"
           rules={[
             {
+              min: 1,
               required: true,
-              message: "Ingresa el DNI",
-              whitespace: true,
+              message: "Requerido",
             },
             {
               pattern: /^[0-9]+(\.[0-9]+)?$/,
               message: "Solo valores numéricos",
             },
           ]}
-          validateStatus={
-            remitenteDNI === ""
-              ? ""
-              : remitenteInformacion?.status === "error"
-              ? "error"
-              : remitenteInformacion?.status === "success"
-              ? "success"
-              : "validating"
-          }
-          help={
-            remitenteDNI === "" ? (
-              ""
-            ) : remitenteInformacion?.status === "error" ? (
-              "El DNI no existe"
-            ) : remitenteInformacion?.status === "success" ? (
-              <Text>
-                {remitenteInformacion?.data?.nombres}{" "}
-                {remitenteInformacion?.data?.apellidoPaterno}{" "}
-                {remitenteInformacion?.data?.apellidoMaterno}
-              </Text>
-            ) : (
-              ""
-            )
-          }
         >
-          <Input
-            onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
-              setRemitenteDNI(event.target.value);
-            }}
-            type="number"
-            maxLength={8}
-            className={styles.full}
-          />
+          <Input addonBefore="S/." type="number" className={styles.full} />
         </Form.Item>
-
-        <Form.Item
-          name="destinatario_dni"
-          label="DNI del Destinatario"
-          rules={[
-            {
-              required: true,
-              message: "Ingresa el DNI",
-              whitespace: true,
-            },
-            {
-              pattern: /^[0-9]+(\.[0-9]+)?$/,
-              message: "Solo valores numéricos",
-            },
-          ]}
-          validateStatus={
-            destinatarioDNI === ""
-              ? ""
-              : receptorInformacion?.status === "error"
-              ? "error"
-              : receptorInformacion?.status === "success"
-              ? "success"
-              : "validating"
-          }
-          help={
-            destinatarioDNI === "" ? (
-              ""
-            ) : receptorInformacion?.status === "error" ? (
-              "El DNI no existe"
-            ) : receptorInformacion?.status === "success" ? (
-              <Text>
-                {receptorInformacion?.data?.nombres}{" "}
-                {receptorInformacion?.data?.apellidoPaterno}{" "}
-                {receptorInformacion?.data?.apellidoMaterno}
-              </Text>
-            ) : (
-              ""
-            )
-          }
-        >
-          <Input
-            onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
-              setDestinatarioDNI(event.target.value);
-            }}
-            type="number"
-            maxLength={8}
-            className={styles.full}
-          />
-        </Form.Item>
-        <Form.Item
-          name="fecha_envio"
-          label="Fecha de Envío"
-          rules={[{ required: true, message: "Selecciona" }]}
-        >
-          <DatePicker
-            onChange={(date) => setDateQuery(date)}
-            placeholder=""
-            className={styles.full}
-          />
+        <Row gutter={[12, 0]}>
+          <Col span={12}>
+            <Form.Item
+              name="factura"
+              label="Comprobante"
+              rules={[
+                {
+                  required: true,
+                  message: "Selecciona",
+                },
+              ]}
+            >
+              <Select onChange={(value) => setFacturaUI(value as boolean)}>
+                <Select.Option value={false}>Boleto</Select.Option>
+                <Select.Option value={true}>Factura</Select.Option>
+              </Select>
+            </Form.Item>
+          </Col>
+          <Col span={12}>
+            <Form.Item
+              name="pagado"
+              tooltip="¿La encomienda va ir pagada
+              ?"
+              label="Pagado"
+            >
+              <Switch
+                checkedChildren="Sí"
+                unCheckedChildren="No"
+                className={styles.switch}
+                style={{ backgroundColor: token.colorError }}
+              />
+            </Form.Item>
+          </Col>
+        </Row>
+        <Form.Item name="descripcion" label="Descripción de la Encomienda">
+          <Input.TextArea autoSize={{ minRows: 1, maxRows: 2 }} />
         </Form.Item>
         <Form.Item
           name="viaje_id"
           tooltip="En qué viaje llevará la encomienda"
-          help="Sé cuidadoso, este valor es importante"
+          help="Opcional: deja sin seleccionar si aún no hay viaje asignado"
           label="Viaje"
-          rules={[
-            {
-              required: true,
-              message: "Selecciona",
-            },
-          ]}
         >
           <Select
             status="warning"
@@ -405,65 +479,6 @@ export function EncomiendasForm({
               )
             )}
           </Select>
-        </Form.Item>
-        <Form.Item
-          name="precio"
-          label="Precio"
-          rules={[
-            {
-              min: 1,
-              required: true,
-              message: "Requerido",
-            },
-            {
-              pattern: /^[0-9]+(\.[0-9]+)?$/,
-              message: "Solo valores numéricos",
-            },
-          ]}
-        >
-          <Input addonBefore="S/." type="number" className={styles.full} />
-        </Form.Item>
-        <Form.Item
-          name="destino"
-          label="Destino"
-          rules={[{ required: true, message: "Requerido" }]}
-        >
-          <Select className={styles.full}>
-            <Select.Option value="Huanta">Huanta</Select.Option>
-            <Select.Option value="Ayacucho">Ayacucho</Select.Option>
-            <Select.Option value="Huancayo">Huancayo</Select.Option>
-          </Select>
-        </Form.Item>
-        <Form.Item
-          name="factura"
-          label="Comprobante"
-          rules={[
-            {
-              required: true,
-              message: "Selecciona",
-            },
-          ]}
-        >
-          <Select onChange={(value) => setFacturaUI(value as boolean)}>
-            <Select.Option value={false}>Boleto</Select.Option>
-            <Select.Option value={true}>Factura</Select.Option>
-          </Select>
-        </Form.Item>
-        <Form.Item
-          name="pagado"
-          tooltip="¿La encomienda va ir pagada
-          ?"
-          label="Pagado"
-        >
-          <Switch
-            checkedChildren="Sí"
-            unCheckedChildren="No"
-            className={styles.switch}
-            style={{ backgroundColor: token.colorError }}
-          />
-        </Form.Item>
-        <Form.Item name="descripcion" label="Descripción de la Encomienda">
-          <Input.TextArea autoSize={{ minRows: 1, maxRows: 2 }} />
         </Form.Item>
         {facturaUI === true ? (
           <>

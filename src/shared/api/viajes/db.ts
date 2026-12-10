@@ -2,6 +2,7 @@ import dayjs from "dayjs";
 
 import { getSupabase } from "@/lib/supabase/browser";
 import { toAppError } from "@/lib/supabase/errors";
+import { useAuthStore } from "@/stores/auth";
 import type { TablesInsert } from "@/types/public.types";
 
 import type {
@@ -166,11 +167,11 @@ export async function findViajeDuplicado(input: {
 }
 
 export async function insertViaje(input: ViajeInput): Promise<number> {
-  const { conductores: _conductores, ...viaje } = input;
-
+  const { conductores, ...viaje } = input;
+  const tenantId = useAuthStore.getState().user?.tenantId;
   const { data, error } = await getSupabase()
     .from("viajes")
-    .insert(viaje as TablesInsert<"viajes">)
+    .insert({ ...viaje, tenant_id: tenantId } as TablesInsert<"viajes">)
     .select("id")
     .single();
 

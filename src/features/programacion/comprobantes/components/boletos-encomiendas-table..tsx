@@ -3,8 +3,8 @@ import { useEncomiendasSinFactura } from "@/shared/api/encomiendas/queries";
 import { Tag, Typography } from "antd";
 import { DataTable } from "@/components/common/data-table";
 import type { ColumnsType } from "antd/es/table";
-import styles from "./comprobantes.module.css";
-const { Title, Text } = Typography;
+import layout from "@/styles/stack.module.css";
+const { Text } = Typography;
 
 const columns: ColumnsType = [
   {
@@ -85,19 +85,7 @@ const columns: ColumnsType = [
 export default function BoletosEncomiendasTable() {
   const { data: boletas, isLoading } = useEncomiendasSinFactura();
   return (
-    <div className={styles.section}>
-      <div className={styles.headerRow}>
-        <Title level={5}>Boletos de Encomienda Recientes</Title>
-        {/* TODO: Implementar Configuracion de comprobante
-        <Tooltip title="search">
-          <Button
-            onClick={handleConfigurar}
-            shape="circle"
-            icon={<LuSettings size={16} />}
-          />
-        </Tooltip> */}
-      </div>
-
+    <div className={layout.stackTight}>
       <DataTable columns={columns} loading={isLoading} dataSource={boletas} />
     </div>
   );

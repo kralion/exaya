@@ -1,5 +1,6 @@
 import { getSupabase } from "@/lib/supabase/browser";
 import { toAppError } from "@/lib/supabase/errors";
+import { useAuthStore } from "@/stores/auth";
 import type { TablesInsert } from "@/types/public.types";
 
 import type {
@@ -48,9 +49,10 @@ export async function fetchBusById(id: number): Promise<Bus | null> {
 }
 
 export async function insertBus(input: BusInput): Promise<void> {
+  const tenantId = useAuthStore.getState().user?.tenantId;
   const { error } = await getSupabase()
     .from("buses")
-    .insert(input as TablesInsert<"buses">);
+    .insert({ ...input, tenant_id: tenantId } as TablesInsert<"buses">);
 
   if (error) throw toAppError(error);
 }
