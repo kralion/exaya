@@ -4,7 +4,6 @@ import { CloseOutlined, MenuFoldOutlined, MenuOutlined, MenuUnfoldOutlined } fro
 import type { MenuProps } from "antd";
 import { Button, Layout, Menu, FloatButton } from "antd";
 import { useMenuStore } from "@/stores/menu-store";
-import { esAdministrador } from "@/lib/auth/roles";
 import { useSession } from "@/hooks/use-session";
 import { useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
@@ -71,7 +70,6 @@ export default function AppLayout({ children }: LayoutProps) {
   const setSelectedKey = useMenuStore((state) => state.setSelectedKey);
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const { data: session } = useSession();
   const [asistenteOpen, setAsistenteOpen] = useState(false);
   const [perfilOpen, setPerfilOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
@@ -112,14 +110,7 @@ export default function AppLayout({ children }: LayoutProps) {
           mode="inline"
           selectable={true}
           selectedKeys={[selectedKey]}
-          items={
-            esAdministrador(session?.user?.rol)
-              ? items
-              : items.filter(
-                  (item) =>
-                    item?.key !== "administracion" && item?.key !== "contable"
-                )
-          }
+          items={items}
           onSelect={(item) => {
             setSelectedKey(String(item.key));
             const key = String(item.key);

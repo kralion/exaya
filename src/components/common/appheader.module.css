@@ -1,6 +1,8 @@
 .brand {
   display: flex;
+  flex-direction: column;
   align-items: center;
+  margin-top: 20px;
   justify-content: center;
   cursor: pointer;
   filter: drop-shadow(0 4px 6px rgb(0 0 0 / 0.1));
@@ -8,11 +10,6 @@
 
 .logo:hover {
   animation: spinIn 0.5s ease-out;
-}
-
-.title {
-  padding-top: 12px;
-  font-family: "Black Ops One", sans-serif;
 }
 
 @keyframes spinIn {

@@ -48,6 +48,41 @@ function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
 
+  const handleDemo = async () => {
+    setLoading(true);
+    const { error } = await supabase.auth.signInWithPassword({
+      email: "exaya@mail.com",
+      password: "exaya123",
+    });
+
+    if (error) {
+      setLoading(false);
+      openMessage({ type: "error", content: error.message });
+      return;
+    }
+
+    const result = await refreshAuth();
+
+    if (!result.ok) {
+      if (result.reason === "stale") {
+        setLoading(false);
+        return;
+      }
+      await supabase.auth.signOut();
+      setLoading(false);
+      openMessage({
+        type: "error",
+        content:
+          result.reason === "denied"
+            ? "Tu cuenta no tiene acceso habilitado. Contacta con un administrador."
+            : "No se pudo iniciar sesión. Inténtalo de nuevo.",
+      });
+      return;
+    }
+
+    await navigate({ to: "/" });
+  };
+
   useEffect(() => {
     const check = () => setIsMobile(window.innerWidth < 768);
     check();
@@ -76,7 +111,10 @@ function LoginPage() {
     const result = await refreshAuth();
 
     if (!result.ok) {
-      if (result.reason === "stale") return;
+      if (result.reason === "stale") {
+        setLoading(false);
+        return;
+      }
       // A Supabase account without a linked Usuario row has no application
       // access; sign it back out instead of bouncing between "/" and "/login".
       await supabase.auth.signOut();
@@ -172,6 +210,14 @@ function LoginPage() {
             <Form.Item>
               <Button type="primary" htmlType="submit" loading={loading} block>
                 Ingresar
+              </Button>
+              <Button
+                onClick={handleDemo}
+                loading={loading}
+                block
+                style={{ marginTop: 8 }}
+              >
+                Ingresar como invitado
               </Button>
             </Form.Item>
           </Form>

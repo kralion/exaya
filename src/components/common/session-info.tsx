@@ -1,6 +1,5 @@
 import { useMenuStore } from "@/stores/menu-store";
-import { esAdministrador } from "@/lib/auth/roles";
-import { Avatar, Space, Tag, Typography, theme } from "antd";
+import { Avatar, Space, Typography, theme } from "antd";
 import { useSession } from "@/hooks/use-session";
 import styles from "./session-info.module.css";
 const { Text } = Typography;
@@ -45,20 +44,6 @@ export default function SessionInfo({
               {capitalizeFirstLetter(sessionData?.user.nombres.split(" ")[0])}{" "}
               {capitalizeFirstLetter(sessionData?.user.apellidos.split(" ")[0])}
             </Text>
-            {sessionData?.user && (
-              <Tag
-                color={
-                  esAdministrador(sessionData?.user.rol)
-                    ? "cyan-inverse"
-                    : sessionData?.user.rol === "USER"
-                    ? "gold-inverse"
-                    : "volcano-inverse"
-                }
-                className={styles.roleTag}
-              >
-                {sessionData?.user.rol}
-              </Tag>
-            )}
           </Space>
         )}
       </Space>

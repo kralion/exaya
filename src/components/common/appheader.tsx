@@ -1,5 +1,4 @@
 import { Typography } from "antd";
-import React from "react";
 import SessionInfo from "./session-info";
 import styles from "./appheader.module.css";
 const { Title } = Typography;
@@ -20,10 +19,7 @@ export default function AppHeader({
           className={styles.logo}
         />
 
-        <Title level={3} className={styles.title}>
-          Exaya
-        </Title>
-      </div>
+             </div>
 
       <SessionInfo onOpenPerfil={onOpenPerfil} />
     </div>
