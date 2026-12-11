@@ -230,6 +230,49 @@ export async function fetchGastosRango({
   return rows;
 }
 
+/** Resumen por viaje del periodo via RPC. Agrega conteos e importes de boletos y encomiendas en SQL. */
+export type ContableResumenRow = {
+  id: number;
+  ruta_ciudad_origen: string;
+  ruta_ciudad_destino: string;
+  salida: string;
+  bus_placa: string;
+  boletos_count: number;
+  encomiendas_count: number;
+  boletos_total: number;
+  encomiendas_total: number;
+  total_income: number;
+};
+
+export async function fetchResumenPeriodo({
+  tenantId,
+  desde,
+  hasta,
+  ruta_id,
+  bus_id,
+  search,
+}: {
+  tenantId: number;
+  desde: string;
+  hasta: string;
+  ruta_id?: number | null;
+  bus_id?: number | null;
+  search?: string | null;
+}): Promise<ContableResumenRow[]> {
+  const db = serviceClient();
+  const { data, error } = await db.rpc("contable_resumen_periodo", {
+    p_tenant_id: tenantId,
+    p_desde: desde,
+    p_hasta: hasta,
+    p_ruta_id: ruta_id ?? null,
+    p_bus_id: bus_id ?? null,
+    p_search: search ?? null,
+  });
+
+  if (error) throw error;
+  return (data as unknown as ContableResumenRow[]) ?? [];
+}
+
 /** Conductores de varios viajes, en chunks de viaje_id y paginado por chunk. */
 export async function fetchConductoresViajes({
   tenantId,

@@ -1,6 +1,7 @@
 import type { Database } from "@/types/public.types";
 
 type Tables = Database["public"]["Tables"];
+type Functions = Database["public"]["Functions"];
 
 export type Viaje = Tables["viajes"]["Row"];
 
@@ -57,7 +58,17 @@ export type ViajeListado = Viaje & {
   encomiendas: ViajeEncomienda[];
 };
 
-export type ViajePage = { page: number; pageSize: number; search?: string };
+/** Forma devuelta por el RPC `contable_resumen_periodo` (tipos generados por Supabase). */
+export type ContableResumenRow = Functions["contable_resumen_periodo"]["Returns"][number];
+
+/** Params del RPC: rango de fechas + filtros opcionales. */
+export type ContablePage = {
+  desde: string;
+  hasta: string;
+  ruta_id?: number | null;
+  bus_id?: number | null;
+  search?: string | null;
+};
 
 /** Payload de alta/edición, ya normalizado por `queries.ts`. */
 export type ViajeInput = {

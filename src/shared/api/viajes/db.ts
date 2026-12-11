@@ -7,10 +7,11 @@ import { useAuthStore } from "@/stores/auth";
 import type { Database, TablesInsert } from "@/types/public.types";
 
 import type {
+  ContableResumenRow,
+  ContablePage,
   ViajeCompletoRow,
   ViajeConRelaciones,
   ViajeInput,
-  ViajePage,
 } from "./types";
 
 /**
@@ -29,56 +30,26 @@ const SELECT =
 const SELECT_COMPLETO =
   "*,ruta:rutas(*),bus:buses(*),boletos(*),encomiendas(*),conductores(*)";
 
-/** Quita lo que rompería el árbol lógico de PostgREST. */
-const sanitize = (value: string) => value.replace(/[,()*%]/g, " ").trim();
-
-async function filtroBusqueda(search: string): Promise<string | null> {
-  const term = `%${sanitize(search)}%`;
-
-  const [rutas, buses] = await Promise.all([
-    getSupabase()
-      .from("rutas")
-      .select("id")
-      .or(`ciudad_origen.ilike.${term},ciudad_destino.ilike.${term}`),
-    getSupabase().from("buses").select("id").ilike("placa", term),
-  ]);
-
-  if (rutas.error) throw toAppError(rutas.error);
-  if (buses.error) throw toAppError(buses.error);
-
-  const conditions: string[] = [];
-  if (rutas.data.length) {
-    conditions.push(`ruta_id.in.(${rutas.data.map((r) => r.id).join(",")})`);
-  }
-  if (buses.data.length) {
-    conditions.push(`bus_id.in.(${buses.data.map((b) => b.id).join(",")})`);
-  }
-
-  return conditions.length ? conditions.join(",") : null;
-}
-
 export async function fetchViajes({
-  page,
-  pageSize,
+  desde,
+  hasta,
+  ruta_id,
+  bus_id,
   search,
-}: ViajePage): Promise<{ rows: ViajeConRelaciones[]; total: number }> {
-  const from = (page - 1) * pageSize;
-
-  const base = getSupabase()
-    .from("viajes")
-    .select(SELECT, { count: "exact" })
-    .order("salida", { ascending: false })
-    .range(from, from + pageSize - 1);
-
-  const or = search?.trim() ? await filtroBusqueda(search.trim()) : null;
-
-  // El término no coincide con ninguna ruta ni bus: la página está vacía y el total es 0.
-  if (search?.trim() && !or) return { rows: [], total: 0 };
-
-  const { data, error, count } = or ? await base.or(or) : await base;
+}: ContablePage): Promise<{ rows: ContableResumenRow[]; total: number }> {
+  const { data, error } = await getSupabase().rpc("contable_resumen_periodo", {
+    p_desde: desde,
+    p_hasta: hasta,
+    p_ruta_id: ruta_id ?? undefined,
+    p_bus_id: bus_id ?? undefined,
+    p_search: search ?? undefined,
+  });
 
   if (error) throw toAppError(error);
-  return { rows: data as unknown as ViajeConRelaciones[], total: count ?? 0 };
+  return {
+    rows: (data as unknown as ContableResumenRow[]) ?? [],
+    total: (data as unknown as ContableResumenRow[])?.length ?? 0,
+  };
 }
 
 // ── Lecturas públicas y de detalle ────────────────────────────────────────────
