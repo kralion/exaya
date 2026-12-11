@@ -1,4 +1,4 @@
-import { ApiError, caller, requireAdmin, type AppErrorCode } from "../auth";
+import { ApiError, caller, fail, json, requireAdmin } from "../auth";
 
 import {
   ajustesDeEmpresa,
@@ -26,25 +26,7 @@ import {
  * `PUT  /api/facturacion/configuracion`  — ADMIN/OWNER
  * `POST /api/facturacion/boletos/:id`    — emite (o devuelve) el comprobante
  */
-const STATUS: Record<AppErrorCode, number> = {
-  UNAUTHORIZED: 401,
-  FORBIDDEN: 403,
-  NOT_FOUND: 404,
-  CONFLICT: 409,
-  VALIDATION: 422,
-  UNKNOWN: 500,
-};
-
-const json = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), {
-    status,
-    headers: { "content-type": "application/json" },
-  });
-
 const ok = (response: unknown) => json({ status: "success", response });
-
-const fail = (code: AppErrorCode, message: string) =>
-  json({ code, message }, STATUS[code]);
 
 type Payload = {
   entorno?: string;
@@ -69,7 +51,7 @@ async function configuracionDeEmpresa(request: Request) {
 }
 
 async function guardarConfiguracion(request: Request) {
-  const perfil = await requireAdmin(request);
+  const perfil = requireAdmin(await caller(request));
   const payload = (await request.json().catch(() => null)) as Payload | null;
 
   if (!payload) throw new ApiError("VALIDATION", "Faltan los datos enviados.");
@@ -234,32 +216,27 @@ export async function facturacion(
   request: Request,
   segments: string[]
 ): Promise<Response> {
-  try {
-    if (segments[0] === "configuracion" && request.method === "GET") {
-      return await configuracionDeEmpresa(request);
-    }
-
-    if (segments[0] === "configuracion" && request.method === "PUT") {
-      return await guardarConfiguracion(request);
-    }
-
-    if (segments[0] === "boletos" && segments[1]) {
-      if (request.method !== "POST") {
-        return fail("NOT_FOUND", "Ruta no encontrada");
-      }
-
-      const boletoId = Number(segments[1]);
-      if (!Number.isInteger(boletoId) || boletoId <= 0) {
-        return fail("VALIDATION", "El id del boleto no es válido.");
-      }
-
-      const perfil = await caller(request);
-      return ok(await emitir(perfil, boletoId));
-    }
-
-    return fail("NOT_FOUND", "Ruta no encontrada");
-  } catch (error) {
-    if (error instanceof ApiError) return fail(error.code, error.message);
-    return fail("UNKNOWN", "Ocurrió un error inesperado.");
+  if (segments[0] === "configuracion" && request.method === "GET") {
+    return await configuracionDeEmpresa(request);
   }
+
+  if (segments[0] === "configuracion" && request.method === "PUT") {
+    return await guardarConfiguracion(request);
+  }
+
+  if (segments[0] === "boletos" && segments[1]) {
+    if (request.method !== "POST") {
+      return fail("NOT_FOUND", "Ruta no encontrada");
+    }
+
+    const boletoId = Number(segments[1]);
+    if (!Number.isInteger(boletoId) || boletoId <= 0) {
+      return fail("VALIDATION", "El id del boleto no es válido.");
+    }
+
+    const perfil = await caller(request);
+    return ok(await emitir(perfil, boletoId));
+  }
+
+  return fail("NOT_FOUND", "Ruta no encontrada");
 }

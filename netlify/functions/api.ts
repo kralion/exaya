@@ -1,52 +1,58 @@
 /**
- * Superficie pública sin sesión (sólo lecturas).
+ * Superficie pública sin sesión (sólo lecturas) más las ramas autenticadas de
+ * exportes (PDF/XLSX de manifiestos, boletos y cierre del contador) y de
+ * facturación electrónica (configuración por empresa y emisión del comprobante).
  *
- * Estas operaciones no pueden ir por PostgREST desde el navegador porque `anon` no tiene
- * grants en `public` (§5.1 del plan) y el sitio público no debe poder listar tablas
- * completas. La proyección de `viajes` es reducida, sin datos de pasajeros. Las compras y
- * registros van por PostgREST con la sesión del usuario: aquí no se escribe nada.
+ * Las operaciones públicas no pueden ir por PostgREST desde el navegador porque `anon` no
+ * tiene grants en `public` (§5.1 del plan). Las compras y registros van por PostgREST con
+ * la sesión del usuario: aquí no se escribe nada.
  *
  * Las respuestas mantienen el sobre `{ status, response }` que devolvían los procedures
  * de tRPC, para que el cliente sólo cambie de transporte y no de forma.
  */
-import { createClient } from "@supabase/supabase-js";
-
+import { serviceClient } from "../lib/supabase";
 import { facturacion } from "../lib/facturacion/router";
-
-type AppErrorCode =
-  | "UNAUTHORIZED"
-  | "FORBIDDEN"
-  | "NOT_FOUND"
-  | "CONFLICT"
-  | "VALIDATION"
-  | "UNKNOWN";
-
-const STATUS: Record<AppErrorCode, number> = {
-  UNAUTHORIZED: 401,
-  FORBIDDEN: 403,
-  NOT_FOUND: 404,
-  CONFLICT: 409,
-  VALIDATION: 422,
-  UNKNOWN: 500,
-};
-
-const json = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), {
-    status,
-    headers: { "content-type": "application/json" },
-  });
-
-const fail = (code: AppErrorCode, message: string) =>
-  json({ code, message }, STATUS[code]);
+import {
+  ApiError,
+  caller,
+  fail,
+  json,
+  requireAdmin,
+  type Perfil,
+} from "../lib/auth";
+import {
+  fetchBoletosRango,
+  fetchConductoresViajes,
+  fetchEncomiendasRango,
+  fetchEmpresa,
+  fetchGastosRango,
+  fetchViajeCompleto,
+  fetchViajesByIds,
+  type Empresa,
+  type ViajeCompleto,
+} from "../lib/exportes/db";
+import {
+  reportePeriodo,
+  reporteViaje,
+  type GastoReporte,
+  type ReportePeriodo,
+  type ReporteViaje,
+  type ViajeReporteInput,
+} from "../lib/exportes/reporte";
+import {
+  manifiestoPdf as manifiestoPdfRenderer,
+  boletosPdf as boletosPdfRenderer,
+  periodoPdf as periodoPdfRenderer,
+} from "../lib/exportes/pdf";
+import {
+  manifiestoXlsx as manifiestoXlsxRenderer,
+  boletosXlsx as boletosXlsxRenderer,
+  periodoXlsx as periodoXlsxRenderer,
+} from "../lib/exportes/xlsx";
 
 const supabaseUrl =
   process.env.SUPABASE_URL ?? process.env.VITE_SUPABASE_URL ?? "";
 const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY ?? "";
-
-const db = () =>
-  createClient(supabaseUrl, serviceRoleKey, {
-    auth: { autoRefreshToken: false, persistSession: false },
-  });
 
 /** `{ status, response }` como los procedures de tRPC. */
 const ok = (response: unknown) => json({ status: "success", response });
@@ -82,7 +88,7 @@ const toPublico = (row: unknown): ViajePublico => {
 };
 
 async function elViaje(id: string) {
-  const { data, error } = await db()
+  const { data, error } = await serviceClient()
     .from("viajes")
     .select(SELECT_PUBLICO)
     .eq("id", id)
@@ -93,7 +99,7 @@ async function elViaje(id: string) {
 }
 
 async function losAsientos(viajeId: string, estado: string) {
-  const { data, error } = await db()
+  const { data, error } = await serviceClient()
     .from("boletos")
     .select("id,asiento,estado")
     .eq("estado", estado)
@@ -104,7 +110,7 @@ async function losAsientos(viajeId: string, estado: string) {
 }
 
 async function elRastreo(codigo: string) {
-  const { data, error } = await db()
+  const { data, error } = await serviceClient()
     .from("encomiendas")
     .select("*,viajes(*,rutas(*))")
     .eq("codigo_rastreo", codigo)
@@ -157,48 +163,478 @@ async function elDni(dni: string) {
   }
 }
 
+// ── Exportes ──────────────────────────────────────────────────────────────
+
+const EMPRESA_FALLBACK: Empresa = {
+  nombre: "Empresa de Transporte",
+  slug: "empresa",
+};
+
+function archivoPdf(nombre: string, bytes: Uint8Array) {
+  // Copia a un Uint8Array<ArrayBuffer>: el BodyInit del lib DOM no acepta
+  // Uint8Array<ArrayBufferLike> (TS 5.7+, typed arrays genericos).
+  return new Response(new Uint8Array(bytes), {
+    status: 200,
+    headers: {
+      "content-type": "application/pdf",
+      "content-disposition": `attachment; filename="${nombre}"`,
+    },
+  });
+}
+
+function archivoXlsx(nombre: string, bytes: Buffer) {
+  return new Response(new Uint8Array(bytes), {
+    status: 200,
+    headers: {
+      "content-type":
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "content-disposition": `attachment; filename="${nombre}"`,
+    },
+  });
+}
+
+/** Slug ASCII para nombres de archivo: sin tildes ni espacios. */
+function slugAscii(texto: string): string {
+  const slug = texto
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+  return slug || "ruta";
+}
+
+/** `manifiesto-lim-tru-2025-05-24-814.pdf` (estable, ASCII-only). */
+function nombreArchivoViaje(
+  reporte: ReporteViaje,
+  tipo: "manifiesto" | "boletos",
+  extension: "pdf" | "xlsx"
+) {
+  const fecha = reporte.salida.slice(0, 10);
+  return `${tipo}-${slugAscii(reporte.ruta_origen)}-${slugAscii(
+    reporte.ruta_destino
+  )}-${fecha}-${reporte.id}.${extension}`;
+}
+
+/** `contable-<empresa>-2025-05.xlsx` si el rango es un mes calendario completo. */
+function nombreArchivoPeriodo(
+  reporte: ReportePeriodo,
+  extension: "pdf" | "xlsx"
+) {
+  const slug = slugAscii(reporte.empresa.slug || reporte.empresa.nombre);
+  const [anio, mes] = (reporte.desde.slice(0, 7) || "-").split("-");
+  const ultimoDia = Number(
+    new Date(Date.UTC(Number(anio), Number(mes), 0)).getUTCDate()
+  );
+  const esMesCompleto =
+    reporte.desde.slice(8) === "01" &&
+    reporte.hasta.slice(0, 7) === reporte.desde.slice(0, 7) &&
+    Number(reporte.hasta.slice(8)) === ultimoDia;
+
+  return esMesCompleto
+    ? `contable-${slug}-${reporte.desde.slice(0, 7)}.${extension}`
+    : `contable-${slug}-${reporte.desde}-${reporte.hasta}.${extension}`;
+}
+
+function aGasto(g: {
+  viaje_id: number;
+  categoria: string;
+  descripcion: string | null;
+  monto: number;
+  fecha_gasto: string;
+}): GastoReporte {
+  return {
+    viaje_id: g.viaje_id,
+    categoria: g.categoria,
+    descripcion: g.descripcion,
+    monto: g.monto,
+    fecha_gasto: g.fecha_gasto,
+  };
+}
+
+function agruparPorViaje<T extends { viaje_id: number | null }>(filas: T[]) {
+  const mapa = new Map<number, T[]>();
+  for (const fila of filas) {
+    if (fila.viaje_id == null) continue;
+    const arr = mapa.get(fila.viaje_id) ?? [];
+    arr.push(fila);
+    mapa.set(fila.viaje_id, arr);
+  }
+  return mapa;
+}
+
+/** De la fila embebida de PostgREST a la entrada plana del reporte. */
+function inputDesdeViajeCompleto(viaje: ViajeCompleto): ViajeReporteInput {
+  return {
+    id: viaje.id,
+    salida: viaje.salida,
+    salida_real: viaje.salida_real,
+    estado: viaje.estado,
+    ruta_origen: viaje.ruta.ciudad_origen,
+    ruta_destino: viaje.ruta.ciudad_destino,
+    placa: viaje.bus.placa,
+    modelo: viaje.bus.modelo ?? null,
+    asientos: viaje.bus.asientos,
+    conductores: viaje.conductores.map((c) => ({
+      conductor_dni: c.conductor_dni,
+      nombres: c.nombres,
+      apellidos: c.apellidos,
+      numero_licencia: c.numero_licencia,
+      clase_licencia: c.clase_licencia,
+      telefono: c.telefono,
+    })),
+    boletos: viaje.boletos.map((b) => ({
+      asiento: b.asiento,
+      pasajero_dni: b.pasajero_dni,
+      pasajero_nombres: b.pasajero_nombres,
+      pasajero_apellidos: b.pasajero_apellidos,
+      serie: b.serie,
+      numero: b.numero,
+      precio: b.precio,
+      metodo_pago: b.metodo_pago,
+      estado: b.estado,
+      fecha_registro: b.fecha_registro,
+      sede_agencia: b.sedes?.agencia ?? null,
+    })),
+    encomiendas: viaje.encomiendas.map((e) => ({
+      serie: e.serie,
+      numero: e.numero,
+      codigo_rastreo: e.codigo_rastreo,
+      remitente_nombres: e.remitente_nombres,
+      remitente_apellidos: e.remitente_apellidos,
+      destinatario_nombres: e.destinatario_nombres,
+      destinatario_apellidos: e.destinatario_apellidos,
+      destino: e.destino,
+      precio: e.precio,
+      pagado: e.pagado,
+      anulado: e.anulado,
+      fecha_envio: e.fecha_envio,
+    })),
+    gastos: (viaje.gastos ?? []).map(aGasto),
+  };
+}
+
+async function obtenerReporteViaje(
+  viajeId: string,
+  perfil: Perfil
+): Promise<ReporteViaje> {
+  const id = Number(viajeId);
+  if (!Number.isInteger(id) || id <= 0) {
+    throw new ApiError("VALIDATION", "Viaje inválido");
+  }
+
+  const [viaje, empresa] = await Promise.all([
+    fetchViajeCompleto({ viajeId: id, tenantId: perfil.tenant_id }),
+    fetchEmpresa(perfil.tenant_id),
+  ]);
+  if (!viaje) throw new ApiError("NOT_FOUND", "Viaje no encontrado");
+
+  return reporteViaje(
+    inputDesdeViajeCompleto(viaje),
+    empresa ?? EMPRESA_FALLBACK
+  );
+}
+
+function validarRango(
+  desde: string | null,
+  hasta: string | null
+): { desde: string; hasta: string } {
+  if (!desde || !hasta) {
+    throw new ApiError("VALIDATION", "Faltan desde y hasta");
+  }
+
+  const utcDe = (valor: string): number | null => {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(valor);
+    if (!m || m[1] === undefined || m[2] === undefined || m[3] === undefined) {
+      return null;
+    }
+    const anio = Number(m[1]);
+    const mes = Number(m[2]);
+    const dia = Number(m[3]);
+    const utc = Date.UTC(anio, mes - 1, dia);
+    const fecha = new Date(utc);
+    const valida =
+      fecha.getUTCFullYear() === anio &&
+      fecha.getUTCMonth() === mes - 1 &&
+      fecha.getUTCDate() === dia;
+    return valida ? utc : null;
+  };
+
+  const dDesde = utcDe(desde);
+  const dHasta = utcDe(hasta);
+  if (dDesde == null || dHasta == null) {
+    throw new ApiError(
+      "VALIDATION",
+      "desde y hasta deben ser fechas YYYY-MM-DD válidas"
+    );
+  }
+
+  const diferenciaDias = (dHasta - dDesde) / 86_400_000;
+  if (diferenciaDias < 0) {
+    throw new ApiError(
+      "VALIDATION",
+      "hasta debe ser mayor o igual que desde"
+    );
+  }
+  if (diferenciaDias > 62) {
+    throw new ApiError(
+      "VALIDATION",
+      "El rango no puede superar los 62 días"
+    );
+  }
+
+  return { desde, hasta };
+}
+
+/**
+ * Cierre del contador por fecha de venta/registro (decisión #1): boletos por
+ * `fecha_registro`, encomiendas por `fecha_envio`, gastos por `fecha_gasto`.
+ * Los viajes del cierre son los que tienen al menos un movimiento en el rango.
+ */
+async function obtenerReportePeriodo(
+  desdeParam: string | null,
+  hastaParam: string | null,
+  perfil: Perfil
+): Promise<ReportePeriodo> {
+  const { desde, hasta } = validarRango(desdeParam, hastaParam);
+  const tenantId = perfil.tenant_id;
+
+  const [empresa, boletos, encomiendas, gastos] = await Promise.all([
+    fetchEmpresa(tenantId),
+    fetchBoletosRango({ tenantId, desde, hasta }),
+    fetchEncomiendasRango({ tenantId, desde, hasta }),
+    fetchGastosRango({ tenantId, desde, hasta }),
+  ]);
+  const emp = empresa ?? EMPRESA_FALLBACK;
+  const gastosReporte = gastos.map(aGasto);
+
+  const viajeIds = [
+    ...new Set([
+      ...boletos.map((b) => b.viaje_id),
+      ...encomiendas.flatMap((e): number[] =>
+        e.viaje_id == null ? [] : [e.viaje_id]
+      ),
+      ...gastos.map((g) => g.viaje_id),
+    ]),
+  ].sort((a, b) => a - b);
+
+  if (viajeIds.length === 0) {
+    return reportePeriodo({
+      desde,
+      hasta,
+      empresa: emp,
+      viajes: [],
+      gastos: gastosReporte,
+    });
+  }
+
+  const [viajesRows, conductores] = await Promise.all([
+    fetchViajesByIds({ tenantId, ids: viajeIds }),
+    fetchConductoresViajes({ tenantId, viajeIds }),
+  ]);
+
+  const condPorViaje = agruparPorViaje(conductores);
+  const boletoPorViaje = agruparPorViaje(boletos);
+  const encomPorViaje = agruparPorViaje(encomiendas);
+  const gastoPorViaje = agruparPorViaje(gastos);
+
+  const viajesInput: ViajeReporteInput[] = viajesRows.map((base) => ({
+    id: base.id,
+    salida: base.salida,
+    salida_real: base.salida_real,
+    estado: base.estado,
+    ruta_origen: base.ruta.ciudad_origen,
+    ruta_destino: base.ruta.ciudad_destino,
+    placa: base.bus.placa,
+    modelo: base.bus.modelo ?? null,
+    asientos: base.bus.asientos,
+    conductores: (condPorViaje.get(base.id) ?? []).map((c) => ({
+      conductor_dni: c.conductor_dni,
+      nombres: c.nombres,
+      apellidos: c.apellidos,
+      numero_licencia: c.numero_licencia,
+      clase_licencia: c.clase_licencia,
+      telefono: c.telefono,
+    })),
+    boletos: (boletoPorViaje.get(base.id) ?? []).map((b) => ({
+      asiento: b.asiento,
+      pasajero_dni: b.pasajero_dni,
+      pasajero_nombres: b.pasajero_nombres,
+      pasajero_apellidos: b.pasajero_apellidos,
+      serie: b.serie,
+      numero: b.numero,
+      precio: b.precio,
+      metodo_pago: b.metodo_pago,
+      estado: b.estado,
+      fecha_registro: b.fecha_registro,
+      sede_agencia: b.sedes?.agencia ?? null,
+    })),
+    encomiendas: (encomPorViaje.get(base.id) ?? []).map((e) => ({
+      serie: e.serie,
+      numero: e.numero,
+      codigo_rastreo: e.codigo_rastreo,
+      remitente_nombres: e.remitente_nombres,
+      remitente_apellidos: e.remitente_apellidos,
+      destinatario_nombres: e.destinatario_nombres,
+      destinatario_apellidos: e.destinatario_apellidos,
+      destino: e.destino,
+      precio: e.precio,
+      pagado: e.pagado,
+      anulado: e.anulado,
+      fecha_envio: e.fecha_envio,
+    })),
+    gastos: (gastoPorViaje.get(base.id) ?? []).map(aGasto),
+  }));
+
+  return reportePeriodo({
+    desde,
+    hasta,
+    empresa: emp,
+    viajes: viajesInput,
+    gastos: gastosReporte,
+  });
+}
+
+function generadoPorDe(perfil: Perfil): string {
+  const nombre = `${perfil.nombres ?? ""} ${perfil.apellidos ?? ""}`.trim();
+  return nombre || `usuario #${perfil.id}`;
+}
+
+async function exporteViaje(
+  viajeId: string,
+  perfil: Perfil,
+  tipo: "manifiesto" | "boletos",
+  formato: "pdf" | "xlsx"
+) {
+  const reporte = await obtenerReporteViaje(viajeId, perfil);
+
+  if (tipo === "manifiesto" && formato === "pdf") {
+    return archivoPdf(
+      nombreArchivoViaje(reporte, tipo, formato),
+      manifiestoPdfRenderer(reporte, generadoPorDe(perfil))
+    );
+  }
+  if (tipo === "manifiesto") {
+    return archivoXlsx(
+      nombreArchivoViaje(reporte, tipo, formato),
+      await manifiestoXlsxRenderer(reporte)
+    );
+  }
+  if (formato === "pdf") {
+    return archivoPdf(
+      nombreArchivoViaje(reporte, tipo, formato),
+      boletosPdfRenderer(reporte)
+    );
+  }
+  return archivoXlsx(
+    nombreArchivoViaje(reporte, tipo, formato),
+    await boletosXlsxRenderer(reporte)
+  );
+}
+
+async function exportePeriodo(
+  desde: string | null,
+  hasta: string | null,
+  perfil: Perfil,
+  formato: "pdf" | "xlsx"
+) {
+  const reporte = await obtenerReportePeriodo(desde, hasta, perfil);
+
+  return formato === "pdf"
+    ? archivoPdf(
+        nombreArchivoPeriodo(reporte, formato),
+        periodoPdfRenderer(reporte, generadoPorDe(perfil))
+      )
+    : archivoXlsx(
+        nombreArchivoPeriodo(reporte, formato),
+        await periodoXlsxRenderer(reporte)
+      );
+}
+
 export default async (request: Request) => {
   if (!supabaseUrl || !serviceRoleKey) {
     return fail("UNKNOWN", "Falta configuración del servidor");
   }
 
-  const { pathname, searchParams } = new URL(request.url);
+  const { pathname } = new URL(request.url);
   // El path configurado es /api/*, así que se quita ese prefijo.
-  const path = pathname.replace(/^\/api\/?/, "");
-  const segments = path.split("/").filter(Boolean);
+  const segments = pathname
+    .replace(/^\/api\/?/, "")
+    .split("/")
+    .filter(Boolean);
 
-  if (segments[0] === "reniec" && segments[1]) {
-    return elDni(segments[1]);
-  }
+  try {
+    // ── Rama de exportes (PDF/XLSX de manifiestos, boletos, cierre del contador) ──
+    if (segments[0] === "exportes" && segments[1] === "viaje" && segments[2]) {
+      const viajeId = segments[2];
+      const tipo = segments[3]; // manifiesto | boletos
+      const formato = segments[4]; // pdf | xlsx
 
-  if (segments[0] === "shared" && segments[1] === "viaje" && segments[2]) {
-    return elViaje(segments[2]);
-  }
+      const perfil = requireAdmin(await caller(request));
 
-  if (segments[0] === "boletos" && segments[1] === "asientos") {
-    const viajeId = searchParams.get("viajeId");
-    const estado = searchParams.get("estado");
-    if (!viajeId || !estado) {
-      return fail("VALIDATION", "Faltan viajeId y estado");
+      if (tipo === "manifiesto" || tipo === "boletos") {
+        if (formato === "pdf" || formato === "xlsx") {
+          return exporteViaje(viajeId, perfil, tipo, formato);
+        }
+      }
+      return fail("NOT_FOUND", "Ruta no encontrada");
     }
-    return losAsientos(viajeId, estado);
-  }
 
-  if (
-    segments[0] === "encomiendas" &&
-    segments[1] === "rastreo" &&
-    segments[2]
-  ) {
-    return elRastreo(decodeURIComponent(segments[2]));
-  }
+    if (segments[0] === "exportes" && segments[1] === "periodo") {
+      const formato = segments[2]; // pdf | xlsx
+      const { searchParams } = new URL(request.url);
+      const desde = searchParams.get("desde");
+      const hasta = searchParams.get("hasta");
 
-  // Facturación electrónica: verifica la sesión y habla con Nubefact por la
-  // empresa, así que el token del proveedor nunca llega al navegador.
-  if (segments[0] === "facturacion") {
-    return facturacion(request, segments.slice(1));
-  }
+      const perfil = requireAdmin(await caller(request));
 
-  return fail("NOT_FOUND", "Ruta no encontrada");
+      if (formato === "pdf" || formato === "xlsx") {
+        return exportePeriodo(desde, hasta, perfil, formato);
+      }
+      return fail("NOT_FOUND", "Ruta no encontrada");
+    }
+
+    // ── Rutas públicas (sin sesión) ──
+    if (segments[0] === "reniec" && segments[1]) {
+      return elDni(segments[1]);
+    }
+
+    if (segments[0] === "shared" && segments[1] === "viaje" && segments[2]) {
+      return elViaje(segments[2]);
+    }
+
+    if (segments[0] === "boletos" && segments[1] === "asientos") {
+      const { searchParams } = new URL(request.url);
+      const viajeId = searchParams.get("viajeId");
+      const estado = searchParams.get("estado");
+      if (!viajeId || !estado) {
+        return fail("VALIDATION", "Faltan viajeId y estado");
+      }
+      return losAsientos(viajeId, estado);
+    }
+
+    if (
+      segments[0] === "encomiendas" &&
+      segments[1] === "rastreo" &&
+      segments[2]
+    ) {
+      return elRastreo(decodeURIComponent(segments[2]));
+    }
+
+    // ── Facturación electrónica: configuración por empresa y emisión ──
+    // La rama verifica la sesión y habla con Nubefact por la empresa, así que
+    // el token del proveedor nunca llega al navegador.
+    if (segments[0] === "facturacion") {
+      return facturacion(request, segments.slice(1));
+    }
+
+    return fail("NOT_FOUND", "Ruta no encontrada");
+  } catch (error) {
+    if (error instanceof ApiError) {
+      return fail(error.code, error.message);
+    }
+    return fail("UNKNOWN", "Ocurrió un error inesperado.");
+  }
 };
 
 export const config = { path: "/api/*" };

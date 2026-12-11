@@ -1,9 +1,10 @@
 import dayjs from "dayjs";
 
 import { getSupabase } from "@/lib/supabase/browser";
+import { toWallClock } from "@/lib/supabase/dates";
 import { toAppError } from "@/lib/supabase/errors";
 import { useAuthStore } from "@/stores/auth";
-import type { TablesInsert } from "@/types/public.types";
+import type { Database, TablesInsert } from "@/types/public.types";
 
 import type {
   ViajeCompletoRow,
@@ -181,11 +182,51 @@ export async function insertViaje(input: ViajeInput): Promise<number> {
 
 export async function patchViaje(
   id: number,
-  input: Omit<ViajeInput, "conductores">
+  input: Partial<Omit<ViajeInput, "conductores">>
 ): Promise<void> {
   const { error } = await getSupabase()
     .from("viajes")
     .update(input)
+    .eq("id", id);
+  if (error) throw toAppError(error);
+}
+
+/** Registra o corrige la hora real de salida (hora de pared, Lima). */
+export async function marcarSalidaReal(
+  id: number,
+  salidaReal: Date | string | null
+): Promise<void> {
+  const { error } = await getSupabase()
+    .from("viajes")
+    .update({
+      salida_real: salidaReal ? toWallClock(salidaReal) : null,
+    })
+    .eq("id", id);
+  if (error) throw toAppError(error);
+}
+
+/** Registra o corrige la hora de finalización del viaje. */
+export async function marcarCompletado(
+  id: number,
+  completadoAt: Date | string | null
+): Promise<void> {
+  const { error } = await getSupabase()
+    .from("viajes")
+    .update({
+      completado_at: completadoAt ? toWallClock(completadoAt) : null,
+    })
+    .eq("id", id);
+  if (error) throw toAppError(error);
+}
+
+/** Cancela o reactiva un viaje (estado CANCELADO / DISPONIBLE). */
+export async function marcarCancelado(
+  id: number,
+  estado: Database["public"]["Enums"]["ViajeEstado"]
+): Promise<void> {
+  const { error } = await getSupabase()
+    .from("viajes")
+    .update({ estado })
     .eq("id", id);
   if (error) throw toAppError(error);
 }

@@ -6,6 +6,7 @@ import { qk } from "@/lib/supabase/keys";
 import { useAuthStore } from "@/stores/auth";
 import { esAdministrador } from "@/lib/auth/roles";
 import { apiGet, type ApiOk } from "@/shared/api/http";
+import type { Database } from "@/types/public.types";
 import type { ViajePublicoApi } from "./types";
 
 import {
@@ -16,6 +17,9 @@ import {
   findViajeDuplicado,
   insertViaje,
   linkConductores,
+  marcarCancelado,
+  marcarCompletado,
+  marcarSalidaReal,
   patchViaje,
   removeViaje,
 } from "./db";
@@ -69,10 +73,16 @@ export function useViajesPorFechaCompleto(date: string) {
   });
 }
 
-type ViajeFormInput = Omit<ViajeInput, "salida"> & { salida: Date | string };
+type ViajeFormInput = Omit<ViajeInput, "salida" | "estado"> & {
+  salida: Date | string;
+  /** Solo se envía en alta. En edición no se fuerza para no reactivar viajes cancelados. */
+  estado?: ViajeInput["estado"];
+};
 
-const normalize = (input: ViajeFormInput): ViajeInput => ({
+const normalize = (input: ViajeFormInput) => ({
   ...input,
+  // `estado` solo se envía en alta; en edición se omite del patch (ver useUpdateViaje).
+  estado: input.estado ?? "DISPONIBLE",
   // Hora de pared: `toISOString()` desplazaría el viaje 5 h (ver lib/supabase/dates).
   salida: toWallClock(input.salida),
 });
@@ -107,7 +117,7 @@ export function useUpdateViaje() {
     mutationFn: async ({ id, ...input }: ViajeFormInput & { id: number }) => {
       const viaje = normalize(input);
 
-      const { conductores, ...patch } = viaje;
+      const { conductores, estado, ...patch } = viaje;
       await patchViaje(id, patch);
       await linkConductores(id, conductores);
       return updatedViaje();
@@ -144,6 +154,42 @@ export function useDeleteViaje() {
 
       await removeViaje(id);
       return deletedViaje();
+    },
+    onSuccess: invalidate,
+  });
+}
+
+/** Registra o corrige la salida real de un viaje. */
+export function useMarcarSalidaReal() {
+  const invalidate = useInvalidateViajes();
+
+  return useMutation({
+    mutationFn: async ({ id, salidaReal }: { id: number; salidaReal: Date | string | null }) => {
+      await marcarSalidaReal(id, salidaReal);
+    },
+    onSuccess: invalidate,
+  });
+}
+
+/** Marca o desmarca un viaje como completado. */
+export function useMarcarCompletado() {
+  const invalidate = useInvalidateViajes();
+
+  return useMutation({
+    mutationFn: async ({ id, completadoAt }: { id: number; completadoAt: Date | string | null }) => {
+      await marcarCompletado(id, completadoAt);
+    },
+    onSuccess: invalidate,
+  });
+}
+
+/** Cancela o reactiva un viaje. */
+export function useMarcarCancelado() {
+  const invalidate = useInvalidateViajes();
+
+  return useMutation({
+    mutationFn: async ({ id, estado }: { id: number; estado: Database["public"]["Enums"]["ViajeEstado"] }) => {
+      await marcarCancelado(id, estado);
     },
     onSuccess: invalidate,
   });

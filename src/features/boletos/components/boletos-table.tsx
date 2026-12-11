@@ -3,8 +3,12 @@ import { useSession } from "@/hooks/use-session";
 import { useMessageStore } from "@/stores/message-store";
 import {
   useDeleteViaje,
+  useMarcarCancelado,
+  useMarcarCompletado,
+  useMarcarSalidaReal,
   useViajesPorFechaCompleto,
 } from "@/shared/api/viajes/queries";
+import { GastosViaje } from "./gastos-viaje-modal";
 import { Tag, Typography, theme } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import dayjs from "dayjs";
@@ -28,11 +32,15 @@ import type { AnyObject } from "antd/es/_util/type";
 import styles from "./boletos-table.module.css";
 
 type Viaje = {
+  id: number;
   ruta: {
     ciudad_origen: string;
     ciudad_destino: string;
   };
   salida: string;
+  salida_real: string | null;
+  completado_at: string | null;
+  estado: string;
 };
 
 export function BoletosTable({
@@ -50,6 +58,9 @@ export function BoletosTable({
     isLoading,
   } = useViajesPorFechaCompleto(dayQuery.format("YYYY-MM-DD"));
   const deleteViajeMutation = useDeleteViaje();
+  const marcarSalidaRealMutation = useMarcarSalidaReal();
+  const marcarCompletadoMutation = useMarcarCompletado();
+  const marcarCanceladoMutation = useMarcarCancelado();
   const openMessage = useMessageStore((state) => state.openMessage);
   const navigate = useNavigate();
   const { data: session } = useSession();
@@ -83,6 +94,109 @@ export function BoletosTable({
         onSuccess: (response) => {
           openMessage({
             content: response.message,
+            duration: 3,
+            type: "success",
+          });
+          void refetch();
+        },
+        onError: (error: unknown) => {
+          openMessage({
+            content: asAppError(error).message,
+            duration: 3,
+            type: "error",
+          });
+        },
+      }
+    );
+  };
+
+  const handleSalidaReal = (record: AnyObject) => {
+    const viaje = record as Viaje;
+    const yaRegistrada = Boolean(viaje.salida_real);
+    const ahora = new Date();
+
+    marcarSalidaRealMutation.mutate(
+      { id: viaje.id, salidaReal: ahora },
+      {
+        onSuccess: () => {
+          openMessage({
+            content: yaRegistrada
+              ? "Salida real corregida"
+              : "Salida real registrada",
+            duration: 3,
+            type: "success",
+          });
+          void refetch();
+        },
+        onError: (error: unknown) => {
+          openMessage({
+            content: asAppError(error).message,
+            duration: 3,
+            type: "error",
+          });
+        },
+      }
+    );
+  };
+
+  const handleCompletado = (record: AnyObject) => {
+    const viaje = record as Viaje;
+    if (viaje.estado === "CANCELADO") {
+      openMessage({
+        content: "No se puede completar un viaje cancelado",
+        duration: 3,
+        type: "error",
+      });
+      return;
+    }
+    if (!viaje.salida_real) {
+      openMessage({
+        content: "Primero registra la salida real",
+        duration: 3,
+        type: "error",
+      });
+      return;
+    }
+    const yaCompletado = Boolean(viaje.completado_at);
+    const ahora = new Date();
+
+    marcarCompletadoMutation.mutate(
+      { id: viaje.id, completadoAt: ahora },
+      {
+        onSuccess: () => {
+          openMessage({
+            content: yaCompletado
+              ? "Finalización corregida"
+              : "Viaje marcado como completado",
+            duration: 3,
+            type: "success",
+          });
+          void refetch();
+        },
+        onError: (error: unknown) => {
+          openMessage({
+            content: asAppError(error).message,
+            duration: 3,
+            type: "error",
+          });
+        },
+      }
+    );
+  };
+
+  const handleCancelar = (record: AnyObject) => {
+    const viaje = record as Viaje;
+    const estaCancelado = viaje.estado === "CANCELADO";
+    const nuevoEstado = estaCancelado ? "DISPONIBLE" : "CANCELADO";
+
+    marcarCanceladoMutation.mutate(
+      { id: viaje.id, estado: nuevoEstado },
+      {
+        onSuccess: () => {
+          openMessage({
+            content: estaCancelado
+              ? "Viaje reactivado"
+              : "Viaje cancelado",
             duration: 3,
             type: "success",
           });
@@ -201,6 +315,32 @@ export function BoletosTable({
               key: "mis-boletos",
               icon: <IeOutlined />,
               label: <MisBoletos viajeId={id} />,
+            },
+            {
+              key: "salida-real",
+              label: record.salida_real
+                ? "Corregir salida real"
+                : "Registrar salida real",
+              disabled: record.estado === "CANCELADO",
+              onClick: () => handleSalidaReal(record),
+            },
+            {
+              key: "completado",
+              label: record.completado_at
+                ? "Corregir finalización"
+                : "Marcar completado",
+              disabled: record.estado === "CANCELADO",
+              onClick: () => handleCompletado(record),
+            },
+            {
+              key: "cancelar",
+              label: record.estado === "CANCELADO" ? "Reactivar viaje" : "Cancelar viaje",
+              danger: record.estado !== "CANCELADO",
+              onClick: () => handleCancelar(record),
+            },
+            {
+              key: "gastos",
+              label: <GastosViaje viajeId={id} />,
             },
             {
               key: "editar",

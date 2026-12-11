@@ -43,6 +43,45 @@ export function apiGet<T>(path: string, params?: Record<string, string>) {
 }
 
 /**
+ * Descarga un archivo del endpoint `/api/exportes/*`.
+ *
+ * Manda el JWT de la sesión en `Authorization` y devuelve `{ blob, filename }` leyendo
+ * `content-disposition`. Si la respuesta no es `ok`, levanta `AppError` desde el sobre
+ * JSON de error.
+ */
+export async function apiDownload(
+  path: string,
+  params?: Record<string, string>
+): Promise<{ blob: Blob; filename: string }> {
+  const {
+    data: { session },
+  } = await getSupabase().auth.getSession();
+
+  const query = params ? `?${new URLSearchParams(params).toString()}` : "";
+  const response = await fetch(`${BASE_URL}${path}${query}`, {
+    headers: {
+      accept: "*/*",
+      ...(session ? { Authorization: `Bearer ${session.access_token}` } : {}),
+    },
+  });
+
+  if (!response.ok) {
+    const body = (await response.json().catch(() => null)) as ErrorBody | null;
+    throw new AppError(
+      body?.code ?? "UNKNOWN",
+      body?.message ?? "Ocurrió un error inesperado."
+    );
+  }
+
+  const disposition = response.headers.get("content-disposition") ?? "";
+  const filenameMatch = disposition.match(/filename="?([^"]+)"?/);
+  const filename = filenameMatch?.[1] ?? "documento";
+
+  const blob = await response.blob();
+  return { blob, filename };
+}
+
+/**
  * Operaciones con `auth.admin` (service role) en la Edge Function `admin`.
  *
  * Mandan el JWT de la sesión: la función verifica quién llama y, para las acciones de
