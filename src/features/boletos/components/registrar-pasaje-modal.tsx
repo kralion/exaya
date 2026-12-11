@@ -17,6 +17,10 @@ import {
 import { useValidarDni } from "@/shared/api/clientes/queries";
 import { useSede } from "@/shared/api/sedes/queries";
 import {
+  useConfiguracionFacturacion,
+  useEmitirComprobante,
+} from "@/shared/api/facturacion/queries";
+import {
   Button,
   Divider,
   Form,
@@ -65,6 +69,9 @@ export const RegistrarPasajeModal = ({ viajeId }: { viajeId: number }) => {
   const { data: boletosReservados, refetch: refetchBoletosReservados } =
     useAsientosOcupados(viajeId, "RESERVADO", { enabled: open });
   const { mutateAsync: createBoletoMutation, isLoading } = useCreateBoleto();
+  // Emisión: sólo si la empresa la tiene activa; nunca bloquea la venta.
+  const { data: facturacion } = useConfiguracionFacturacion();
+  const { mutateAsync: emitirComprobanteMutation } = useEmitirComprobante();
   const selectedBoleto = viaje?.response?.boletos.find(
     (boleto) => boleto.asiento === selectedSeat
   );
@@ -121,6 +128,29 @@ export const RegistrarPasajeModal = ({ viajeId }: { viajeId: number }) => {
     );
   }
 
+  /**
+   * Emisión del comprobante del boleto recién vendido.
+   *
+   * La venta ya está guardada, así que un fallo del proveedor sólo avisa: el
+   * comprobante queda pendiente y se puede reintentar.
+   */
+  async function emitirComprobante(boletoId: number) {
+    try {
+      const response = await emitirComprobanteMutation({ boletoId });
+      openMessage({
+        content: response.message,
+        type: "success",
+        duration: 3,
+      });
+    } catch (error) {
+      openMessage({
+        content: asAppError(error).message,
+        type: "warning",
+        duration: 4,
+      });
+    }
+  }
+
   const printDocument = useReactToPrint({
     documentTitle: `Boleto de Viaje - Asiento ${selectedBoleto?.asiento ?? ""}`,
     contentRef: ref,
@@ -162,6 +192,15 @@ export const RegistrarPasajeModal = ({ viajeId }: { viajeId: number }) => {
           setOpenRegister(false);
           form.resetFields();
           setPasajeroDNI("");
+
+          // La venta ya está guardada: un fallo del comprobante no la deshace.
+          if (
+            boletoStatus === "PAGADO" &&
+            facturacion?.activo &&
+            facturacion.emitirAutomaticamente
+          ) {
+            void emitirComprobante(response.id);
+          }
         },
 
         onError: (error: unknown) => {

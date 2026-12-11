@@ -11,6 +11,8 @@
  */
 import { createClient } from "@supabase/supabase-js";
 
+import { facturacion } from "../lib/facturacion/router";
+
 type AppErrorCode =
   | "UNAUTHORIZED"
   | "FORBIDDEN"
@@ -188,6 +190,12 @@ export default async (request: Request) => {
     segments[2]
   ) {
     return elRastreo(decodeURIComponent(segments[2]));
+  }
+
+  // Facturación electrónica: verifica la sesión y habla con Nubefact por la
+  // empresa, así que el token del proveedor nunca llega al navegador.
+  if (segments[0] === "facturacion") {
+    return facturacion(request, segments.slice(1));
   }
 
   return fail("NOT_FOUND", "Ruta no encontrada");

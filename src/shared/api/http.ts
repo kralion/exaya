@@ -82,3 +82,45 @@ export async function apiAdmin<T>(
 
   return (body as { response: T } | null)?.response as T;
 }
+
+/**
+ * Operaciones autenticadas del mismo origen (`/api/*`).
+ *
+ * Mandan el JWT de la sesión: la función verifica quién llama, filtra por su
+ * `tenant_id` y habla con los servicios externos por él. Por eso las credenciales
+ * de facturación (ruta y token de Nubefact) nunca pasan por aquí.
+ */
+export async function apiAuth<T>(
+  method: "GET" | "PUT" | "POST",
+  path: string,
+  body?: unknown
+): Promise<T> {
+  const {
+    data: { session },
+  } = await getSupabase().auth.getSession();
+
+  const response = await fetch(`${BASE_URL}${path}`, {
+    method,
+    headers: {
+      accept: "application/json",
+      ...(body === undefined ? {} : { "content-type": "application/json" }),
+      ...(session ? { Authorization: `Bearer ${session.access_token}` } : {}),
+    },
+    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+  });
+
+  const respuesta = (await response.json().catch(() => null)) as
+    | T
+    | ErrorBody
+    | null;
+
+  if (!response.ok) {
+    const error = respuesta as ErrorBody | null;
+    throw new AppError(
+      error?.code ?? "UNKNOWN",
+      error?.message ?? "Ocurrió un error inesperado."
+    );
+  }
+
+  return respuesta as T;
+}

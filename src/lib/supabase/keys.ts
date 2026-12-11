@@ -67,6 +67,9 @@ export const qk = {
     asientos: (viajeId: number, estado: string) =>
       ["boletos", "asientos", viajeId, estado] as const,
   },
+  facturacion: {
+    configuracion: ["facturacion", "configuracion"] as const,
+  },
   encomiendas: {
     all: ["encomiendas"] as const,
     detail: (id: number) => ["encomiendas", id] as const,

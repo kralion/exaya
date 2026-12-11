@@ -137,8 +137,9 @@ export function useCreateBoleto() {
 
   return useMutation({
     mutationFn: async (input: BoletoInput) => {
-      await insertBoleto(input);
-      return createdBoleto();
+      const boleto = await insertBoleto(input);
+      // El id lo necesita la emisión del comprobante; el mensaje, la UI.
+      return { ...createdBoleto(), id: boleto.id };
     },
     onSuccess: invalidate,
   });
