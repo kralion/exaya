@@ -26,7 +26,9 @@ export type Database = {
           numero: number
           pasajero_apellidos: string
           pasajero_dni: string
+          pasajero_email: string | null
           pasajero_nombres: string
+          pasajero_telefono: string | null
           precio: number
           sede_id: number
           serie: string
@@ -46,7 +48,9 @@ export type Database = {
           numero: number
           pasajero_apellidos: string
           pasajero_dni: string
+          pasajero_email?: string | null
           pasajero_nombres: string
+          pasajero_telefono?: string | null
           precio: number
           sede_id: number
           serie: string
@@ -65,7 +69,9 @@ export type Database = {
           numero?: number
           pasajero_apellidos?: string
           pasajero_dni?: string
+          pasajero_email?: string | null
           pasajero_nombres?: string
+          pasajero_telefono?: string | null
           precio?: number
           sede_id?: number
           serie?: string
@@ -241,6 +247,78 @@ export type Database = {
           },
         ]
       }
+      empresa_whatsapp: {
+        Row: {
+          activo: boolean
+          created_at: string
+          enviar_automaticamente: boolean
+          idioma: string
+          numero_remitente: string | null
+          phone_number_id: string | null
+          plantilla: string
+          tenant_id: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          activo?: boolean
+          created_at?: string
+          enviar_automaticamente?: boolean
+          idioma?: string
+          numero_remitente?: string | null
+          phone_number_id?: string | null
+          plantilla?: string
+          tenant_id: number
+          updated_at?: string
+        }
+        Update: {
+          activo?: boolean
+          created_at?: string
+          enviar_automaticamente?: boolean
+          idioma?: string
+          numero_remitente?: string | null
+          phone_number_id?: string | null
+          plantilla?: string
+          tenant_id?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "empresa_whatsapp_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: true
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      empresa_whatsapp_secreto: {
+        Row: {
+          api_key: string | null
+          tenant_id: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          api_key?: string | null
+          tenant_id: number
+          updated_at?: string
+        }
+        Update: {
+          api_key?: string | null
+          tenant_id?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "empresa_whatsapp_secreto_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: true
+            referencedRelation: "empresa_whatsapp"
+            referencedColumns: ["tenant_id"]
+          },
+        ]
+      }
       empresas: {
         Row: {
           created_at: string
@@ -379,6 +457,118 @@ export type Database = {
             columns: ["viaje_id"]
             isOneToOne: false
             referencedRelation: "viajes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      entrega_eventos: {
+        Row: {
+          entrega_id: number | null
+          evento: string
+          id: number
+          idempotencia: string
+          payload: NonNullable<Json>
+          proveedor_mensaje_id: string | null
+          recibido_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          entrega_id?: number | null
+          evento: string
+          id?: never
+          idempotencia: string
+          payload: NonNullable<Json>
+          proveedor_mensaje_id?: string | null
+          recibido_at?: string
+        }
+        Update: {
+          entrega_id?: number | null
+          evento?: string
+          id?: never
+          idempotencia?: string
+          payload?: NonNullable<Json>
+          proveedor_mensaje_id?: string | null
+          recibido_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "entrega_eventos_entrega_id_fkey"
+            columns: ["entrega_id"]
+            isOneToOne: false
+            referencedRelation: "entregas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      entregas: {
+        Row: {
+          boleto_id: number
+          canal: string
+          created_at: string
+          destinatario: string
+          entregado_at: string | null
+          enviado_at: string | null
+          error_codigo: string | null
+          estado: string
+          id: number
+          idempotency_key: string
+          intentos: number
+          proveedor: string
+          proveedor_mensaje_id: string | null
+          tenant_id: number
+          ultimo_error: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          boleto_id: number
+          canal: string
+          created_at?: string
+          destinatario: string
+          entregado_at?: string | null
+          enviado_at?: string | null
+          error_codigo?: string | null
+          estado?: string
+          id?: never
+          idempotency_key: string
+          intentos?: number
+          proveedor?: string
+          proveedor_mensaje_id?: string | null
+          tenant_id?: number
+          ultimo_error?: string | null
+          updated_at?: string
+        }
+        Update: {
+          boleto_id?: number
+          canal?: string
+          created_at?: string
+          destinatario?: string
+          entregado_at?: string | null
+          enviado_at?: string | null
+          error_codigo?: string | null
+          estado?: string
+          id?: never
+          idempotency_key?: string
+          intentos?: number
+          proveedor?: string
+          proveedor_mensaje_id?: string | null
+          tenant_id?: number
+          ultimo_error?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "entregas_boleto_id_fkey"
+            columns: ["boleto_id"]
+            isOneToOne: false
+            referencedRelation: "boletos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "entregas_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
             referencedColumns: ["id"]
           },
         ]
