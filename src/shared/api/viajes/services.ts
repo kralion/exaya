@@ -1,6 +1,7 @@
 import { apiDone, apiOk } from "@/lib/supabase/shapes";
 
 import type {
+  ContableResumenRow,
   ViajeCompleto,
   ViajeCompletoRow,
   ViajeConRelaciones,
@@ -20,6 +21,22 @@ export function toViajeListado(row: ViajeConRelaciones): ViajeListado {
     ...row,
     boletos: row.boletos ?? [],
     encomiendas: row.encomiendas ?? [],
+  };
+}
+
+/** Mapea una fila del RPC `contable_resumen_periodo` a la forma que consume la tabla. */
+export function toContableResumen(row: ContableResumenRow): ContableResumenRow {
+  return {
+    id: row.id,
+    ruta_ciudad_origen: row.ruta_ciudad_origen,
+    ruta_ciudad_destino: row.ruta_ciudad_destino,
+    salida: row.salida,
+    bus_placa: row.bus_placa,
+    boletos_count: row.boletos_count ?? 0,
+    encomiendas_count: row.encomiendas_count ?? 0,
+    boletos_total: row.boletos_total ?? 0,
+    encomiendas_total: row.encomiendas_total ?? 0,
+    total_income: row.total_income ?? 0,
   };
 }
 
@@ -60,11 +77,11 @@ export const toViajeDia = (row: ViajeConRelaciones): ViajeDia => ({
 });
 
 export const shapeViajesPage = (page: {
-  rows: ViajeConRelaciones[];
+  rows: ContableResumenRow[];
   total: number;
 }) => ({
   status: "success" as const,
-  response: page.rows.map(toViajeListado),
+  response: page.rows.map(toContableResumen),
   total: page.total,
 });
 

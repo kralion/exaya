@@ -1,8 +1,15 @@
 import { useDescargarReporte } from "@/shared/api/exportes/queries";
 import { solicitudPeriodo } from "@/shared/api/exportes/services";
 import TableContable from "./components/table";
-import { Button, DatePicker, Space, Typography } from "antd";
-import { FileExcelOutlined, FilePdfOutlined } from "@ant-design/icons";
+import {
+  Button,
+  DatePicker,
+  Modal,
+  Radio,
+  Space,
+  Typography,
+} from "antd";
+import { DownloadOutlined } from "@ant-design/icons";
 import dayjs from "dayjs";
 import type { Dayjs } from "dayjs";
 import { useState } from "react";
@@ -20,6 +27,10 @@ export function Contable() {
   const [rango, setRango] = useState<[Dayjs, Dayjs] | null>(
     mesCompletoPasado()
   );
+  const [modalAbierto, setModalAbierto] = useState(false);
+  const [formatoSeleccionado, setFormatoSeleccionado] = useState<
+    "pdf" | "xlsx" | null
+  >(null);
   const descargar = useDescargarReporte();
 
   const descargarFormato = (formato: "pdf" | "xlsx") => {
@@ -36,10 +47,21 @@ export function Contable() {
     );
   };
 
+  const abrirModal = () => {
+    if (!rango) return;
+    setModalAbierto(true);
+  };
+
+  const confirmarDescarga = () => {
+    if (!formatoSeleccionado) return;
+    descargarFormato(formatoSeleccionado);
+    setModalAbierto(false);
+    setFormatoSeleccionado(null);
+  };
+
   return (
     <div className={styles.stack}>
       <Space direction="horizontal" size="middle" wrap>
-        <Title level={5}>Cierre del Contador</Title>
         <RangePicker
           picker="month"
           value={rango}
@@ -52,22 +74,34 @@ export function Contable() {
           format="YYYY-MM"
         />
         <Button
-          icon={<FileExcelOutlined />}
+          icon={<DownloadOutlined />}
           loading={descargar.isLoading}
           disabled={!rango || descargar.isLoading}
-          onClick={() => descargarFormato("xlsx")}
+          onClick={abrirModal}
         >
-          Descargar Excel
-        </Button>
-        <Button
-          icon={<FilePdfOutlined />}
-          loading={descargar.isLoading}
-          disabled={!rango || descargar.isLoading}
-          onClick={() => descargarFormato("pdf")}
-        >
-          Descargar PDF
+          Descargar
         </Button>
       </Space>
+      <Modal
+        open={modalAbierto}
+        title="Descargar reporte"
+        okText="Descargar"
+        cancelText="Cancelar"
+        onCancel={() => {
+          setModalAbierto(false);
+          setFormatoSeleccionado(null);
+        }}
+        onOk={confirmarDescarga}
+      >
+        <Radio.Group
+          value={formatoSeleccionado}
+          onChange={(e) => setFormatoSeleccionado(e.target.value)}
+          buttonStyle="solid"
+        >
+          <Radio.Button value="xlsx">Excel</Radio.Button>
+          <Radio.Button value="pdf">PDF</Radio.Button>
+        </Radio.Group>
+      </Modal>
       <TableContable />
     </div>
   );

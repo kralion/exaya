@@ -1,3 +1,5 @@
+import dayjs from "dayjs";
+
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { AppError } from "@/lib/supabase/errors";
@@ -31,16 +33,23 @@ import {
   updatedViaje,
   shapeViajesPorFechaCompleto,
 } from "./services";
-import type { ViajeInput, ViajePage } from "./types";
+import type { ContablePage, ViajeInput } from "./types";
 
-/** Mismos defaults que tenía el router cuando no se le pasaba paginación. */
-const DEFAULT_PAGE = { page: 1, pageSize: 1000 };
+/** Rango por defecto: mes actual completo. */
+const defaultContablePage = (): ContablePage => {
+  const now = dayjs();
+  return {
+    desde: now.startOf("month").format("YYYY-MM-DD"),
+    hasta: now.endOf("month").format("YYYY-MM-DD"),
+  };
+};
 
-export function useViajes(params?: Partial<ViajePage>) {
-  const page: ViajePage = {
-    page: params?.page ?? DEFAULT_PAGE.page,
-    pageSize: params?.pageSize ?? DEFAULT_PAGE.pageSize,
-    search: params?.search,
+export function useViajes(params?: Partial<ContablePage>) {
+  const page: ContablePage = {
+    ...defaultContablePage(),
+    ruta_id: params?.ruta_id ?? null,
+    bus_id: params?.bus_id ?? null,
+    search: params?.search ?? null,
   };
 
   return useQuery({

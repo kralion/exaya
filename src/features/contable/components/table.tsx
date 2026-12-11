@@ -1,34 +1,31 @@
 import { useViajes } from "@/shared/api/viajes/queries";
-import { Tag, Tooltip } from "antd";
+import type { ContableResumenRow } from "@/shared/api/viajes/types";
 import { DataTable } from "@/components/common/data-table";
 import type { ColumnsType } from "antd/es/table";
 import type { AnyObject } from "antd/lib/_util/type";
 import { FilterOutlined } from "@ant-design/icons";
 import { splitIgv, formatoMoneda } from "@/lib/contable/igv";
 
-interface Ruta {
-  ciudad_origen: string;
-  ciudad_destino: string;
-}
-
-interface IContable {
-  ruta: Ruta;
-}
-
 export default function TableContable() {
   const { data: contables, isLoading } = useViajes();
 
-  const filterItems = ((contables?.response as IContable[]) || []).map(
-    (contable) => ({
-      text: `${contable.ruta.ciudad_origen} - ${contable.ruta.ciudad_destino}`,
-      value: `${contable.ruta.ciudad_origen} - ${contable.ruta.ciudad_destino}`,
-    })
+  const rutasUnicas = Array.from(
+    new Set(
+      ((contables?.response as ContableResumenRow[]) || []).map(
+        (c) => `${c.ruta_ciudad_origen} - ${c.ruta_ciudad_destino}`
+      )
+    )
   );
+
+  const filterItems = rutasUnicas.map((ruta) => ({
+    text: ruta,
+    value: ruta,
+  }));
 
   const columns: ColumnsType = [
     {
       title: "Ruta",
-      dataIndex: "ruta",
+      dataIndex: "ruta_ciudad_origen",
       responsive: ["lg"],
 
       key: "ruta",
@@ -36,11 +33,13 @@ export default function TableContable() {
       filterOnClose: true,
       filterIcon: <FilterOutlined />,
       width: "25%",
-      render: (ruta: { ciudad_origen: string; ciudad_destino: string }) =>
-        `${ruta.ciudad_origen} - ${ruta.ciudad_destino}`,
+      render: (_, record: AnyObject) =>
+        `${(record as ContableResumenRow).ruta_ciudad_origen} - ${
+          (record as ContableResumenRow).ruta_ciudad_destino
+        }`,
       onFilter: (value, record: AnyObject) =>
-        `${(record as IContable).ruta.ciudad_origen} - ${
-          (record as IContable).ruta.ciudad_destino
+        `${(record as ContableResumenRow).ruta_ciudad_origen} - ${
+          (record as ContableResumenRow).ruta_ciudad_destino
         }`.includes(value as string),
     },
 
@@ -65,91 +64,52 @@ export default function TableContable() {
     },
     {
       title: "Bus",
-      dataIndex: "bus",
+      dataIndex: "bus_placa",
       responsive: ["lg"],
       key: "bus",
-      render: (bus: { placa: string }) => bus.placa,
     },
     {
-      title: "NB",
-      dataIndex: "boletos",
+      title: "# boletos",
+      dataIndex: "boletos_count",
       responsive: ["lg"],
 
-      key: "boletos",
-      render: (boletos: { length: number }) => boletos.length,
+      key: "boletos_count",
     },
     {
-      title: "NE",
-      dataIndex: "encomiendas",
+      title: "# encomiendas",
+      dataIndex: "encomiendas_count",
       responsive: ["lg"],
 
-      key: "encomiendas",
-      render: (encomiendas: { length: number }) => encomiendas.length,
+      key: "encomiendas_count",
     },
 
     {
-      title: "MB",
-      dataIndex: "boletos",
-      key: "boletos",
-      render: (boletos: { precio: number }[]) => {
-        const total = boletos.reduce(
-          (acc: number, boleto: { precio: number }) => acc + boleto.precio,
-          0
+      title: "S/. Boletas",
+      dataIndex: "boletos_total",
+      key: "boletos_total",
+    },
+    {
+      title: "S/. Encomiendas",
+      dataIndex: "encomiendas_total",
+      key: "encomiendas_total",
+    },
+    {
+      title: "IGV",
+      key: "igv",
+      render: (_, record: AnyObject) => {
+        const { igv } = splitIgv(
+          (record as ContableResumenRow).total_income
         );
-        return total;
+        return formatoMoneda(igv);
       },
     },
     {
-      title: "ME",
-      dataIndex: "encomiendas",
-      key: "encomiendas",
-      render: (encomiendas: { precio: number }[]) => {
-        const total = encomiendas.reduce(
-          (acc: number, encomienda: { precio: number }) =>
-            acc + encomienda.precio,
-          0
-        );
-        return total;
-      },
-    },
-    {
-      title: "Total - IGV",
+      title: "Total",
       key: "total",
-      render: (record: {
-        boletos: { precio: number }[];
-        encomiendas: { precio: number }[];
-      }) => {
-        const totalBoletos = record.boletos.reduce(
-          (acc: number, boleto: { precio: number }) => acc + boleto.precio,
-          0
-        );
-        const totalEncomiendas = record.encomiendas.reduce(
-          (acc: number, encomienda: { precio: number }) =>
-            acc + encomienda.precio,
-          0
-        );
-        const totalIncome = totalBoletos + totalEncomiendas;
+      render: (_, record: AnyObject) => {
+        const totalIncome = (record as ContableResumenRow).total_income;
         const { base, igv } = splitIgv(totalIncome);
-        const totalConIgv = base + igv;
-
-        return (
-          <Tooltip
-            placement="top"
-            title="Estará de rojo hasta alcanzar la meta"
-          >
-            <Tag
-              color={
-                totalConIgv > 1000
-                  ? "green"
-                  : totalConIgv > 800
-                  ? "blue"
-                  : "red"
-              }
-            >
-              {formatoMoneda(totalConIgv)}
-            </Tag>
-          </Tooltip>
-        );
+        return formatoMoneda(base + igv);
       },
     },
   ];

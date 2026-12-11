@@ -26,8 +26,8 @@ import {
   fetchEncomiendasRango,
   fetchEmpresa,
   fetchGastosRango,
+  fetchResumenPeriodo,
   fetchViajeCompleto,
-  fetchViajesByIds,
   type Empresa,
   type ViajeCompleto,
 } from "../lib/exportes/db";
@@ -399,26 +399,33 @@ async function obtenerReportePeriodo(
   const { desde, hasta } = validarRango(desdeParam, hastaParam);
   const tenantId = perfil.tenant_id;
 
-  const [empresa, boletos, encomiendas, gastos] = await Promise.all([
+  const [empresa, boletos, encomiendas, gastos, resumen] = await Promise.all([
     fetchEmpresa(tenantId),
     fetchBoletosRango({ tenantId, desde, hasta }),
     fetchEncomiendasRango({ tenantId, desde, hasta }),
     fetchGastosRango({ tenantId, desde, hasta }),
+    fetchResumenPeriodo({ desde, hasta }),
   ]);
   const emp = empresa ?? EMPRESA_FALLBACK;
   const gastosReporte = gastos.map(aGasto);
 
-  const viajeIds = [
-    ...new Set([
-      ...boletos.map((b) => b.viaje_id),
-      ...encomiendas.flatMap((e): number[] =>
-        e.viaje_id == null ? [] : [e.viaje_id]
-      ),
-      ...gastos.map((g) => g.viaje_id),
-    ]),
-  ].sort((a, b) => a - b);
+  // Filtrar resumen por tenant_id: el RPC no recibe tenant_id, así que se valida
+  // contra la tabla viajes para evitar fuga de datos entre tenants.
+  const viajeIdsResumen = resumen.map((r) => r.id);
+  let viajeIds: number[] = [];
 
-  if (viajeIds.length === 0) {
+  if (viajeIdsResumen.length > 0) {
+    const { data: viajesTenant } = await serviceClient()
+      .from("viajes")
+      .select("id")
+      .in("id", viajeIdsResumen)
+      .eq("tenant_id", tenantId);
+    viajeIds = ((viajesTenant ?? []) as { id: number }[])
+      .map((v) => v.id)
+      .sort((a, b) => a - b);
+  }
+
+  if (viajeIds.length === 0 && gastosReporte.length === 0) {
     return reportePeriodo({
       desde,
       hasta,
@@ -428,63 +435,84 @@ async function obtenerReportePeriodo(
     });
   }
 
-  const [viajesRows, conductores] = await Promise.all([
-    fetchViajesByIds({ tenantId, ids: viajeIds }),
-    fetchConductoresViajes({ tenantId, viajeIds }),
-  ]);
+  const viajesRes = await serviceClient()
+    .from("viajes")
+    .select("id, salida_real, estado, bus:buses(modelo, asientos)")
+    .in("id", viajeIds);
+  if (viajesRes.error) throw viajesRes.error;
+
+  const conductores = await fetchConductoresViajes({ tenantId, viajeIds });
+
+  const viajesDetails = (viajesRes.data ?? []) as unknown as {
+    id: number;
+    salida_real: string | null;
+    estado: string;
+    bus: { modelo: string | null; asientos: number } | null;
+  }[];
+
+  const resumenPorViaje = new Map(
+    resumen
+      .filter((r) => viajeIds.includes(r.id))
+      .map((r) => [r.id, r] as const)
+  );
 
   const condPorViaje = agruparPorViaje(conductores);
   const boletoPorViaje = agruparPorViaje(boletos);
   const encomPorViaje = agruparPorViaje(encomiendas);
   const gastoPorViaje = agruparPorViaje(gastos);
 
-  const viajesInput: ViajeReporteInput[] = viajesRows.map((base) => ({
-    id: base.id,
-    salida: base.salida,
-    salida_real: base.salida_real,
-    estado: base.estado,
-    ruta_origen: base.ruta.ciudad_origen,
-    ruta_destino: base.ruta.ciudad_destino,
-    placa: base.bus.placa,
-    modelo: base.bus.modelo ?? null,
-    asientos: base.bus.asientos,
-    conductores: (condPorViaje.get(base.id) ?? []).map((c) => ({
-      conductor_dni: c.conductor_dni,
-      nombres: c.nombres,
-      apellidos: c.apellidos,
-      numero_licencia: c.numero_licencia,
-      clase_licencia: c.clase_licencia,
-      telefono: c.telefono,
-    })),
-    boletos: (boletoPorViaje.get(base.id) ?? []).map((b) => ({
-      asiento: b.asiento,
-      pasajero_dni: b.pasajero_dni,
-      pasajero_nombres: b.pasajero_nombres,
-      pasajero_apellidos: b.pasajero_apellidos,
-      serie: b.serie,
-      numero: b.numero,
-      precio: b.precio,
-      metodo_pago: b.metodo_pago,
-      estado: b.estado,
-      fecha_registro: b.fecha_registro,
-      sede_agencia: b.sedes?.agencia ?? null,
-    })),
-    encomiendas: (encomPorViaje.get(base.id) ?? []).map((e) => ({
-      serie: e.serie,
-      numero: e.numero,
-      codigo_rastreo: e.codigo_rastreo,
-      remitente_nombres: e.remitente_nombres,
-      remitente_apellidos: e.remitente_apellidos,
-      destinatario_nombres: e.destinatario_nombres,
-      destinatario_apellidos: e.destinatario_apellidos,
-      destino: e.destino,
-      precio: e.precio,
-      pagado: e.pagado,
-      anulado: e.anulado,
-      fecha_envio: e.fecha_envio,
-    })),
-    gastos: (gastoPorViaje.get(base.id) ?? []).map(aGasto),
-  }));
+  const viajesInput: ViajeReporteInput[] = viajesDetails.map((base) => {
+    const r = resumenPorViaje.get(base.id);
+    const bus = base.bus;
+
+    return {
+      id: base.id,
+      salida: r?.salida ?? "",
+      salida_real: base.salida_real,
+      estado: base.estado,
+      ruta_origen: r?.ruta_ciudad_origen ?? "",
+      ruta_destino: r?.ruta_ciudad_destino ?? "",
+      placa: r?.bus_placa ?? "",
+      modelo: bus?.modelo ?? null,
+      asientos: bus?.asientos ?? 0,
+      conductores: (condPorViaje.get(base.id) ?? []).map((c) => ({
+        conductor_dni: c.conductor_dni,
+        nombres: c.nombres,
+        apellidos: c.apellidos,
+        numero_licencia: c.numero_licencia,
+        clase_licencia: c.clase_licencia,
+        telefono: c.telefono,
+      })),
+      boletos: (boletoPorViaje.get(base.id) ?? []).map((b) => ({
+        asiento: b.asiento,
+        pasajero_dni: b.pasajero_dni,
+        pasajero_nombres: b.pasajero_nombres,
+        pasajero_apellidos: b.pasajero_apellidos,
+        serie: b.serie,
+        numero: b.numero,
+        precio: b.precio,
+        metodo_pago: b.metodo_pago,
+        estado: b.estado,
+        fecha_registro: b.fecha_registro,
+        sede_agencia: b.sedes?.agencia ?? null,
+      })),
+      encomiendas: (encomPorViaje.get(base.id) ?? []).map((e) => ({
+        serie: e.serie,
+        numero: e.numero,
+        codigo_rastreo: e.codigo_rastreo,
+        remitente_nombres: e.remitente_nombres,
+        remitente_apellidos: e.remitente_apellidos,
+        destinatario_nombres: e.destinatario_nombres,
+        destinatario_apellidos: e.destinatario_apellidos,
+        destino: e.destino,
+        precio: e.precio,
+        pagado: e.pagado,
+        anulado: e.anulado,
+        fecha_envio: e.fecha_envio,
+      })),
+      gastos: (gastoPorViaje.get(base.id) ?? []).map(aGasto),
+    };
+  });
 
   return reportePeriodo({
     desde,

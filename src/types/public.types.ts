@@ -723,6 +723,27 @@ export type Database = {
         Args: { p_actor_auth_id: string; p_user_id: number }
         Returns: string
       }
+      contable_resumen_periodo: {
+        Args: {
+          p_bus_id?: number
+          p_desde: string
+          p_hasta: string
+          p_ruta_id?: number
+          p_search?: string
+        }
+        Returns: {
+          boletos_count: number
+          boletos_total: number
+          bus_placa: string
+          encomiendas_count: number
+          encomiendas_total: number
+          id: number
+          ruta_ciudad_destino: string
+          ruta_ciudad_origen: string
+          salida: string
+          total_income: number
+        }[]
+      }
       crear_empresa_con_admin: {
         Args: {
           p_estado?: string

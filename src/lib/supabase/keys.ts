@@ -39,13 +39,21 @@ export const qk = {
   viajes: {
     all: ["viajes"] as const,
     detail: (id: number) => ["viajes", id] as const,
-    /** paginado con búsqueda: cada combinación es una entrada de caché distinta */
-    page: (params: { page: number; pageSize: number; search?: string }) =>
+    /** Resumen contable (RPC): rango de fechas + filtros opcionales. */
+    page: (params: {
+      desde: string;
+      hasta: string;
+      ruta_id?: number | null;
+      bus_id?: number | null;
+      search?: string | null;
+    }) =>
       [
         "viajes",
         "page",
-        params.page,
-        params.pageSize,
+        params.desde,
+        params.hasta,
+        params.ruta_id ?? "",
+        params.bus_id ?? "",
         params.search ?? "",
       ] as const,
     dia: (date: string) => ["viajes", "dia", date] as const,
