@@ -89,13 +89,13 @@ As implemented in `features/dashboard/api/db.ts` and `features/dashboard/api/ser
 ## Decisions for the team
 
 1. Which roles may record or correct `salida_real`, `completado_at` and expenses: `ADMIN` /
-   `OWNER` only, or also the user who operates the trip?
+   `OWNER` only, or also the user who operates the trip? ANSWER (Every authenticated user can modify those values)
 2. Should corrections overwrite the columns, or be recorded as adjustments? `viajes` has only
    `created_at` (no `updated_at`, no audit table), so today nothing says who changed a
-   timestamp.
+   timestamp. ANSWER (Overwrite)
 3. One-click current time, or a picker the user can adjust — for both `salida_real` and
-   `completado_at`?
+   `completado_at`? ANSWER (One click current time is way better)
 4. Is `gastos_viaje.categoria` constrained in the database, and are all five suggested
-   values in scope? Is `monto` an integer in soles, like `boletos.precio`?
+   values in scope? Is `monto` an integer in soles, like `boletos.precio`? ANSWER (Not constrained)
 5. Should a `CANCELADO` trip keep its `salida_real`/`completado_at` values (proposed: keep
-   them, exclude the trip from the KPIs by `estado`), and should cancelling be reversible?
+   them, exclude the trip from the KPIs by `estado`), and should cancelling be reversible? ANSWER(keep them, and exclude from the kpis by estado, cancelling should be reversible)

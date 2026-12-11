@@ -100,7 +100,7 @@ GET /api/exportes/periodo.xlsx?desde=YYYY-MM-DD&hasta=YYYY-MM-DD
 
 ## Decisions for the team
 
-1. Does the accountant reconcile by **trip departure date** or by **sale/receipt date**? A ticket sold on the 31st for a trip on the 1st falls in different months under each rule. Assumed departure date, with the `Boletos` sheet still carrying `fecha_registro` so both readings are possible.
-2. `anularBoleto()` writes `estado: "ANULADO"`, but the generated `BoletoEstado` only knows `DISPONIBLE | RESERVADO | PAGADO`. Either the types are stale or that call fails today. Cancelled-ticket handling in the report needs this settled first (regenerate the types after the DDL, per AGENTS).
-3. What else does the accountant expect in the pack: invoices only (`ruc`, `razon_social`), commission or retention lines, a fixed template they already use? If they have a template, step 3 should match its columns exactly.
-4. Which roles may export: `ADMIN`/`OWNER` only, or also an accountant role if one is planned?
+1. Does the accountant reconcile by **trip departure date** or by **sale/receipt date**? A ticket sold on the 31st for a trip on the 1st falls in different months under each rule. Assumed departure date, with the `Boletos` sheet still carrying `fecha_registro` so both readings are possible.ANSWER (sale/receipt date)
+2. `anularBoleto()` writes `estado: "ANULADO"`, but the generated `BoletoEstado` only knows `DISPONIBLE | RESERVADO | PAGADO`. Either the types are stale or that call fails today. Cancelled-ticket handling in the report needs this settled first (regenerate the types after the DDL, per AGENTS).ANSWER (Yes, i'll manually regenerate the types when needed, just ask for it)
+3. What else does the accountant expect in the pack: invoices only (`ruc`, `razon_social`), commission or retention lines, a fixed template they already use? If they have a template, step 3 should match its columns exactly. ANSWER (Invoices only, with basic columns for now, i'll be improved when talking with the consultant later)
+4. Which roles may export: `ADMIN`/`OWNER` only, or also an accountant role if one is planned? ANSWER (ADMIN only for now)

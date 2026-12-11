@@ -4,7 +4,8 @@ import { DataTable } from "@/components/common/data-table";
 import type { ColumnsType } from "antd/es/table";
 import type { AnyObject } from "antd/lib/_util/type";
 import { FilterOutlined } from "@ant-design/icons";
-const IGV_RATE = 0.18;
+import { splitIgv, formatoMoneda } from "@/lib/contable/igv";
+
 interface Ruta {
   ciudad_origen: string;
   ciudad_destino: string;
@@ -128,8 +129,8 @@ export default function TableContable() {
           0
         );
         const totalIncome = totalBoletos + totalEncomiendas;
-        const igv = totalIncome * IGV_RATE;
-        const totalIncomeWithIGV = totalIncome - igv;
+        const { base, igv } = splitIgv(totalIncome);
+        const totalConIgv = base + igv;
 
         return (
           <Tooltip
@@ -138,17 +139,14 @@ export default function TableContable() {
           >
             <Tag
               color={
-                totalIncomeWithIGV > 1000
+                totalConIgv > 1000
                   ? "green"
-                  : totalIncomeWithIGV > 800
+                  : totalConIgv > 800
                   ? "blue"
                   : "red"
               }
             >
-              {totalIncomeWithIGV.toLocaleString("es-PE", {
-                style: "currency",
-                currency: "PEN",
-              })}
+              {formatoMoneda(totalConIgv)}
             </Tag>
           </Tooltip>
         );

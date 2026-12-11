@@ -1,5 +1,11 @@
 import { useConductoresPorViaje } from "@/shared/api/bus-conductor/queries";
-import { useViajeCompleto } from "@/shared/api/viajes/queries";
+import {
+  useMarcarCancelado,
+  useMarcarCompletado,
+  useMarcarSalidaReal,
+  useViajeCompleto,
+} from "@/shared/api/viajes/queries";
+import { useDescargarReporte } from "@/shared/api/exportes/queries";
 
 import { useMessageStore } from "@/stores/message-store";
 import {
@@ -11,12 +17,12 @@ import {
   Space,
   Typography,
 } from "antd";
-import jsPDF from "jspdf";
-import autoTable from "jspdf-autotable";
-import { useEffect, useState } from "react";
-import { DownloadOutlined } from "@ant-design/icons";
+import { FileExcelOutlined, FilePdfOutlined } from "@ant-design/icons";
+import { useState } from "react";
+import dayjs from "dayjs";
 import { EncomiendasManifiestoTable } from "./encomiendas-table";
 import { PasajerosManifiestoTable } from "./pasajeros-table";
+import { GastosViaje } from "./gastos-viaje-modal";
 import styles from "./manifiesto.module.css";
 const { Title, Text } = Typography;
 type TConductor = {
@@ -27,28 +33,15 @@ type TConductor = {
   foto: string | null;
   numero_licencia: string;
 };
-type TEncomienda = {
-  id: number;
-  remitente_dni: string;
-  destinatario_dni: string;
-  descripcion: string;
-  fecha_envio: string;
-};
-type TPasajero = {
-  id: number;
-  pasajero_dni: string;
-  pasajero_nombres: string;
-  pasajero_apellidos: string;
-  asiento: number;
-  precio: number;
-};
 export function Manifiesto({ viajeId }: { viajeId: number }) {
   const [open, setOpen] = useState(false);
   const openMessage = useMessageStore((state) => state.openMessage);
   const { data: conductores, isLoading } = useConductoresPorViaje(viajeId);
   const { data: viajeCurrent } = useViajeCompleto(viajeId, { enabled: open });
-
-  const [print, setPrint] = useState(false);
+  const descargar = useDescargarReporte();
+  const marcarSalidaRealMutation = useMarcarSalidaReal();
+  const marcarCompletadoMutation = useMarcarCompletado();
+  const marcarCanceladoMutation = useMarcarCancelado();
 
   const showDrawer = () => {
     setOpen(true);
@@ -69,16 +62,122 @@ export function Manifiesto({ viajeId }: { viajeId: number }) {
     percent = (pagadoBoletosCount / totalAsientosCount) * 100;
   }
   const viajeStatus = viajeCurrent?.response?.estado;
-  function handlePrint() {
-    setPrint(true);
-    openMessage({
-      content: "Documento generado con éxito",
-      type: "success",
-    });
-    setTimeout(() => {
-      setPrint(false);
-    }, 2000);
-  }
+
+  // Sin onError por llamada: el mutation ya muestra el mensaje de error.
+  const descargarManifiesto = (formato: "pdf" | "xlsx") => {
+    descargar.mutate({ tipo: "manifiesto", formato, viajeId });
+  };
+
+  const descargarBoletos = (formato: "pdf" | "xlsx") => {
+    descargar.mutate({ tipo: "boletos", formato, viajeId });
+  };
+
+  const viaje = viajeCurrent?.response;
+
+  const handleSalidaReal = (salidaReal: Date | null) => {
+    if (!viaje) return;
+    const yaRegistrada = Boolean(viaje.salida_real);
+
+    marcarSalidaRealMutation.mutate(
+      { id: viajeId, salidaReal },
+      {
+        onSuccess: () => {
+          openMessage({
+            content: !salidaReal
+              ? "Salida real eliminada"
+              : yaRegistrada
+              ? "Salida real corregida"
+              : "Salida real registrada",
+            duration: 3,
+            type: "success",
+          });
+        },
+        onError: (error: unknown) => {
+          openMessage({
+            content: error instanceof Error ? error.message : "Error al registrar salida",
+            type: "error",
+            duration: 3,
+          });
+        },
+      }
+    );
+  };
+
+  const handleCompletado = (completadoAt: Date | null) => {
+    if (!viaje) return;
+    if (completadoAt && viaje.estado === "CANCELADO") {
+      openMessage({
+        content: "No se puede completar un viaje cancelado",
+        duration: 3,
+        type: "error",
+      });
+      return;
+    }
+    if (completadoAt && !viaje.salida_real) {
+      openMessage({
+        content: "Primero registra la salida real",
+        duration: 3,
+        type: "error",
+      });
+      return;
+    }
+    const yaCompletado = Boolean(viaje.completado_at);
+
+    marcarCompletadoMutation.mutate(
+      { id: viajeId, completadoAt },
+      {
+        onSuccess: () => {
+          openMessage({
+            content: !completadoAt
+              ? "Finalización eliminada"
+              : yaCompletado
+              ? "Finalización corregida"
+              : "Viaje marcado como completado",
+            duration: 3,
+            type: "success",
+          });
+        },
+        onError: (error: unknown) => {
+          openMessage({
+            content: error instanceof Error ? error.message : "Error al completar viaje",
+            type: "error",
+            duration: 3,
+          });
+        },
+      }
+    );
+  };
+
+  const handleCancelar = () => {
+    if (!viaje) return;
+    const estaCancelado = viaje.estado === "CANCELADO";
+    const nuevoEstado = estaCancelado ? "DISPONIBLE" : "CANCELADO";
+
+    marcarCanceladoMutation.mutate(
+      { id: viajeId, estado: nuevoEstado },
+      {
+        onSuccess: () => {
+          openMessage({
+            content: estaCancelado ? "Viaje reactivado" : "Viaje cancelado",
+            duration: 3,
+            type: "success",
+          });
+        },
+        onError: (error: unknown) => {
+          openMessage({
+            content: error instanceof Error ? error.message : "Error al cambiar estado",
+            type: "error",
+            duration: 3,
+          });
+        },
+      }
+    );
+  };
+
+  // En un viaje cancelado, salida/completado quedan deshabilitados, pero
+  // reactivar sigue disponible (cancelar es reversible).
+  const esCancelado = viaje?.estado === "CANCELADO";
+
   return (
     <>
       <Typography onClick={showDrawer}>Manifiesto</Typography>
@@ -101,16 +200,6 @@ export function Manifiesto({ viajeId }: { viajeId: number }) {
                 })}
               </Text>
             </Space>
-
-            <Button
-              type="primary"
-              title="Descargar PDF"
-              icon={<DownloadOutlined />}
-              onClick={handlePrint}
-            >
-              Descargar
-            </Button>
-            {print && <TablesToPrint viajeId={viajeId} />}
           </div>
         }
         placement="right"
@@ -130,6 +219,108 @@ export function Manifiesto({ viajeId }: { viajeId: number }) {
             percent={parseFloat(percent.toFixed(2))}
             size={[680, 10]}
           />
+
+          <Space wrap>
+            <Button
+              type="primary"
+              icon={<FilePdfOutlined />}
+              loading={descargar.isLoading}
+              disabled={descargar.isLoading}
+              onClick={() => descargarManifiesto("pdf")}
+            >
+              Manifiesto PDF
+            </Button>
+            <Button
+              icon={<FileExcelOutlined />}
+              loading={descargar.isLoading}
+              disabled={descargar.isLoading}
+              onClick={() => descargarManifiesto("xlsx")}
+            >
+              Manifiesto Excel
+            </Button>
+            <Button
+              icon={<FilePdfOutlined />}
+              loading={descargar.isLoading}
+              disabled={descargar.isLoading}
+              onClick={() => descargarBoletos("pdf")}
+            >
+              Boletos PDF
+            </Button>
+            <Button
+              icon={<FileExcelOutlined />}
+              loading={descargar.isLoading}
+              disabled={descargar.isLoading}
+              onClick={() => descargarBoletos("xlsx")}
+            >
+              Boletos Excel
+            </Button>
+          </Space>
+
+          {viaje && (
+            <Space direction="vertical" className={styles.fullStack}>
+              <Space className={styles.controlRow} wrap>
+                <Button
+                  disabled={esCancelado}
+                  loading={marcarSalidaRealMutation.isLoading}
+                  onClick={() => handleSalidaReal(new Date())}
+                >
+                  {viaje.salida_real
+                    ? "Corregir salida real"
+                    : "Registrar salida real"}
+                </Button>
+                {viaje.salida_real && (
+                  <Button
+                    disabled={esCancelado || Boolean(viaje.completado_at)}
+                    loading={marcarSalidaRealMutation.isLoading}
+                    onClick={() => handleSalidaReal(null)}
+                  >
+                    Deshacer salida real
+                  </Button>
+                )}
+                <Button
+                  disabled={esCancelado || !viaje.salida_real}
+                  loading={marcarCompletadoMutation.isLoading}
+                  onClick={() => handleCompletado(new Date())}
+                >
+                  {viaje.completado_at
+                    ? "Corregir finalización"
+                    : "Marcar completado"}
+                </Button>
+                {viaje.completado_at && (
+                  <Button
+                    disabled={esCancelado}
+                    loading={marcarCompletadoMutation.isLoading}
+                    onClick={() => handleCompletado(null)}
+                  >
+                    Deshacer finalización
+                  </Button>
+                )}
+                <Button
+                  loading={marcarCanceladoMutation.isLoading}
+                  danger={!esCancelado}
+                  onClick={handleCancelar}
+                >
+                  {esCancelado ? "Reactivar viaje" : "Cancelar viaje"}
+                </Button>
+              </Space>
+              {(viaje.salida_real || viaje.completado_at) && (
+                <Text type="secondary">
+                  {viaje.salida_real &&
+                    `Salida real: ${dayjs(viaje.salida_real).format(
+                      "DD/MM/YYYY HH:mm"
+                    )}`}
+                  {viaje.salida_real && viaje.completado_at ? " · " : ""}
+                  {viaje.completado_at &&
+                    `Finalización: ${dayjs(viaje.completado_at).format(
+                      "DD/MM/YYYY HH:mm"
+                    )}`}
+                </Text>
+              )}
+            </Space>
+          )}
+
+          <GastosViaje viajeId={viajeId} />
+
           <List
             dataSource={conductores?.response}
             bordered
@@ -180,116 +371,4 @@ export function Manifiesto({ viajeId }: { viajeId: number }) {
   );
 }
 
-const TablesToPrint = ({ viajeId }: { viajeId: number }) => {
-  (jsPDF as any).autoTableSetDefaults({
-    headStyles: { fillColor: [250, 173, 20] },
-  });
-  const { data: viaje } = useViajeCompleto(viajeId);
-  const viajeInfo = `Origen: ${
-    viaje?.response?.ruta?.ciudad_origen ?? ""
-  }\nDestino: ${viaje?.response?.ruta?.ciudad_destino ?? ""}
-  \nFecha: ${
-    viaje?.response?.salida
-      ? new Date(viaje?.response?.salida).toLocaleDateString()
-      : ""
-  }\nHora: ${
-    viaje?.response?.salida
-      ? new Date(viaje?.response?.salida).toLocaleTimeString([], {
-          hour: "2-digit",
-          minute: "2-digit",
-        })
-      : ""
-  }`;
-
-  useEffect(() => {
-    const doc = new jsPDF();
-    doc.setFontSize(16);
-    doc.text("MANIFIESTO DEL VIAJE", 14, 20);
-    doc.setFontSize(11);
-    doc.setTextColor(100);
-    doc.text(viajeInfo, 14, 30);
-    doc.setFontSize(14);
-    doc.setTextColor(0);
-    doc.text("CONDUCTORES", 14, 60);
-    autoTable(doc, {
-      startY: 65,
-      columns: [
-        { dataKey: "conductor_dni", header: "DNI" },
-        { dataKey: "nombres", header: "Nombres" },
-        { dataKey: "apellidos", header: "Apellidos" },
-        { dataKey: "numero_licencia", header: "Numero de Licencia" },
-      ],
-      body: viaje?.response?.conductores.map((conductor: TConductor) => ({
-        conductor_dni: conductor.conductor_dni,
-        nombres: conductor.nombres,
-        apellidos: conductor.apellidos,
-        numero_licencia: conductor.numero_licencia,
-      })),
-    });
-
-    const finalY1 = (doc as any).lastAutoTable.finalY as number;
-    doc.setFontSize(14);
-    doc.text("PASAJEROS", 14, finalY1 + 15);
-
-    autoTable(doc, {
-      startY: finalY1 + 20,
-      columns: [
-        { dataKey: "pasajero_dni", header: "DNI" },
-        { dataKey: "pasajero_nombres", header: "Nombres" },
-        { dataKey: "pasajero_apellidos", header: "Apellidos" },
-        { dataKey: "asiento", header: "Asiento" },
-      ],
-      body: viaje?.response?.boletos
-        .filter((b: { estado: string }) => b.estado === "PAGADO")
-        .map((pasajero: TPasajero) => ({
-          pasajero_dni: pasajero.pasajero_dni,
-          pasajero_nombres: pasajero.pasajero_nombres,
-          pasajero_apellidos: pasajero.pasajero_apellidos,
-          asiento: pasajero.asiento,
-        })),
-    });
-
-    const finalY2 = (doc as any).lastAutoTable.finalY as number;
-    doc.setFontSize(14);
-    doc.text("ENCOMIENDAS", 14, finalY2 + 15);
-    autoTable(doc, {
-      startY: finalY2 + 20,
-      columns: [
-        { dataKey: "remitente_dni", header: "DNI Remitente" },
-        { dataKey: "destinatario_dni", header: "DNI Destinatario" },
-        { dataKey: "descripcion", header: "Descripcion" },
-        { dataKey: "fecha_envio", header: "Fecha Envio" },
-      ],
-      body: viaje?.response?.encomiendas.map((encomienda: TEncomienda) => ({
-        remitente_dni: encomienda.remitente_dni,
-        destinatario_dni: encomienda.destinatario_dni,
-        descripcion: encomienda.descripcion,
-        fecha_envio: new Date(encomienda.fecha_envio).toLocaleDateString(),
-      })),
-    });
-
-    const finalY3 = (doc as any).lastAutoTable.finalY as number;
-    doc.setFontSize(11);
-    doc.setTextColor(100);
-    doc.text(
-      `Asientos ocupados: ${
-        viaje?.response?.boletos.filter(
-          (b: { estado: string }) => b.estado === "PAGADO"
-        ).length ?? 0
-      }`,
-      14,
-      finalY3 + 20
-    );
-    doc.text(
-      `Encomiendas Registradas: ${viaje?.response?.encomiendas.length ?? 0}`,
-      14,
-      finalY3 + 25
-    );
-
-    doc.save("manifiesto.pdf");
-  }, [viaje?.response, viajeInfo]);
-
-  return null;
-};
-
-export default TablesToPrint;
+export default Manifiesto;

@@ -8,6 +8,9 @@ import type {
   ViajeOcupacionRaw,
 } from "./types";
 
+/** Comisión que retiene la empresa sobre los ingresos (15 %). */
+export const COMISION_EMPRESA = 0.85;
+
 const contaBoletos = (
   boletos: ViajeOcupacionRaw["boletos"]
 ): { pagados: number; reservados: number; disponibles: number } => {
@@ -98,7 +101,7 @@ export const shapeKpisSemanales = (rows: KpisSemanalesRaw): KpisSemanales => {
   const totalGastos = rows.gastos.reduce((total, gasto) => total + gasto.monto, 0);
   const utilidadEmpresarial =
     totalIngresos > 0 && rows.gastos.length > 0
-      ? ((totalIngresos * 0.85 - totalGastos) / totalIngresos) * 100
+      ? ((totalIngresos * COMISION_EMPRESA - totalGastos) / totalIngresos) * 100
       : null;
 
   return {

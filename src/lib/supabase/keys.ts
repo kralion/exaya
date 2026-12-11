@@ -51,6 +51,8 @@ export const qk = {
     dia: (date: string) => ["viajes", "dia", date] as const,
     /** Endpoint de sólo lectura: el viaje que pinta el mapa de asientos. */
     publico: (id: number) => ["viajes", "publico", id] as const,
+    /** Gastos de un viaje (gastos_viaje). */
+    gastos: (viajeId: number) => ["viajes", "gastos", viajeId] as const,
   },
   conductores: {
     all: ["conductores"] as const,

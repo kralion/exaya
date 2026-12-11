@@ -62,7 +62,9 @@ export function ViajeForm({
         bus_id: values.busId,
         ruta_id: values.rutaId,
         salida: new Date(dayjs(values.salida).format("YYYY-MM-DD HH:mm:ss")),
-        estado: "DISPONIBLE",
+        // No se fuerza `estado` en edición: editar un viaje no debe reactivar uno
+        // cancelado silenciosamente. El estado solo se cambia desde el control
+        // dedicado (marcarCancelado).
         tarifa_general: values.tarifaGeneral,
         conductores: values.conductores,
         tarifas: [values.tarifaGeneral],

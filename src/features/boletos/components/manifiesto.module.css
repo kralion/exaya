@@ -26,3 +26,9 @@
 .sectionTitle {
   margin-top: 28px;
 }
+
+.controlRow {
+  gap: 8px;
+  margin-bottom: 16px;
+  justify-content: center;
+}
