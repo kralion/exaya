@@ -8,7 +8,7 @@ function rutaViaje(
   viajeId: number,
   formato: FormatoReporte
 ) {
-  return `/exportes/viaje/${viajeId}/${tipo}.${formato}`;
+  return `/exportes/viaje/${viajeId}/${tipo}/${formato}`;
 }
 
 /** Ruta del endpoint de exportes para un cierre de periodo. */
@@ -16,7 +16,7 @@ function rutaPeriodo(formato: FormatoReporte, desde?: string, hasta?: string) {
   const params: Record<string, string> = {};
   if (desde) params.desde = desde;
   if (hasta) params.hasta = hasta;
-  return { path: `/exportes/periodo.${formato}`, params };
+  return { path: `/exportes/periodo/${formato}`, params };
 }
 
 /** Llama al endpoint de descarga y devuelve { blob, filename }. */
