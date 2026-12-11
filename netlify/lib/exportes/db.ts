@@ -245,12 +245,14 @@ export type ContableResumenRow = {
 };
 
 export async function fetchResumenPeriodo({
+  tenantId,
   desde,
   hasta,
   ruta_id,
   bus_id,
   search,
 }: {
+  tenantId: number;
   desde: string;
   hasta: string;
   ruta_id?: number | null;
@@ -259,6 +261,7 @@ export async function fetchResumenPeriodo({
 }): Promise<ContableResumenRow[]> {
   const db = serviceClient();
   const { data, error } = await db.rpc("contable_resumen_periodo", {
+    p_tenant_id: tenantId,
     p_desde: desde,
     p_hasta: hasta,
     p_ruta_id: ruta_id ?? null,

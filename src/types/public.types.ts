@@ -730,6 +730,7 @@ export type Database = {
           p_hasta: string
           p_ruta_id?: number
           p_search?: string
+          p_tenant_id?: number
         }
         Returns: {
           boletos_count: number

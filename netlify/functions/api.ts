@@ -404,26 +404,13 @@ async function obtenerReportePeriodo(
     fetchBoletosRango({ tenantId, desde, hasta }),
     fetchEncomiendasRango({ tenantId, desde, hasta }),
     fetchGastosRango({ tenantId, desde, hasta }),
-    fetchResumenPeriodo({ desde, hasta }),
+    fetchResumenPeriodo({ tenantId, desde, hasta }),
   ]);
   const emp = empresa ?? EMPRESA_FALLBACK;
   const gastosReporte = gastos.map(aGasto);
 
-  // Filtrar resumen por tenant_id: el RPC no recibe tenant_id, así que se valida
-  // contra la tabla viajes para evitar fuga de datos entre tenants.
-  const viajeIdsResumen = resumen.map((r) => r.id);
-  let viajeIds: number[] = [];
-
-  if (viajeIdsResumen.length > 0) {
-    const { data: viajesTenant } = await serviceClient()
-      .from("viajes")
-      .select("id")
-      .in("id", viajeIdsResumen)
-      .eq("tenant_id", tenantId);
-    viajeIds = ((viajesTenant ?? []) as { id: number }[])
-      .map((v) => v.id)
-      .sort((a, b) => a - b);
-  }
+  // El RPC filtra por el tenant recibido en `p_tenant_id`.
+  const viajeIds = resumen.map((r) => r.id).sort((a, b) => a - b);
 
   if (viajeIds.length === 0 && gastosReporte.length === 0) {
     return reportePeriodo({
@@ -438,7 +425,8 @@ async function obtenerReportePeriodo(
   const viajesRes = await serviceClient()
     .from("viajes")
     .select("id, salida_real, estado, bus:buses(modelo, asientos)")
-    .in("id", viajeIds);
+    .in("id", viajeIds)
+    .eq("tenant_id", tenantId);
   if (viajesRes.error) throw viajesRes.error;
 
   const conductores = await fetchConductoresViajes({ tenantId, viajeIds });
@@ -450,11 +438,7 @@ async function obtenerReportePeriodo(
     bus: { modelo: string | null; asientos: number } | null;
   }[];
 
-  const resumenPorViaje = new Map(
-    resumen
-      .filter((r) => viajeIds.includes(r.id))
-      .map((r) => [r.id, r] as const)
-  );
+  const resumenPorViaje = new Map(resumen.map((r) => [r.id, r] as const));
 
   const condPorViaje = agruparPorViaje(conductores);
   const boletoPorViaje = agruparPorViaje(boletos);
@@ -602,7 +586,7 @@ export default async (request: Request) => {
 
       if (tipo === "manifiesto" || tipo === "boletos") {
         if (formato === "pdf" || formato === "xlsx") {
-          return exporteViaje(viajeId, perfil, tipo, formato);
+          return await exporteViaje(viajeId, perfil, tipo, formato);
         }
       }
       return fail("NOT_FOUND", "Ruta no encontrada");
@@ -617,18 +601,18 @@ export default async (request: Request) => {
       const perfil = requireAdmin(await caller(request));
 
       if (formato === "pdf" || formato === "xlsx") {
-        return exportePeriodo(desde, hasta, perfil, formato);
+        return await exportePeriodo(desde, hasta, perfil, formato);
       }
       return fail("NOT_FOUND", "Ruta no encontrada");
     }
 
     // ── Rutas públicas (sin sesión) ──
     if (segments[0] === "reniec" && segments[1]) {
-      return elDni(segments[1]);
+      return await elDni(segments[1]);
     }
 
     if (segments[0] === "shared" && segments[1] === "viaje" && segments[2]) {
-      return elViaje(segments[2]);
+      return await elViaje(segments[2]);
     }
 
     if (segments[0] === "boletos" && segments[1] === "asientos") {
@@ -638,7 +622,7 @@ export default async (request: Request) => {
       if (!viajeId || !estado) {
         return fail("VALIDATION", "Faltan viajeId y estado");
       }
-      return losAsientos(viajeId, estado);
+      return await losAsientos(viajeId, estado);
     }
 
     if (
@@ -646,14 +630,14 @@ export default async (request: Request) => {
       segments[1] === "rastreo" &&
       segments[2]
     ) {
-      return elRastreo(decodeURIComponent(segments[2]));
+      return await elRastreo(decodeURIComponent(segments[2]));
     }
 
     // ── Facturación electrónica: configuración por empresa y emisión ──
     // La rama verifica la sesión y habla con Nubefact por la empresa, así que
     // el token del proveedor nunca llega al navegador.
     if (segments[0] === "facturacion") {
-      return facturacion(request, segments.slice(1));
+      return await facturacion(request, segments.slice(1));
     }
 
     return fail("NOT_FOUND", "Ruta no encontrada");
@@ -661,6 +645,8 @@ export default async (request: Request) => {
     if (error instanceof ApiError) {
       return fail(error.code, error.message);
     }
+    // PostgrestError y demás no son `Error`, así que se registran tal cual.
+    console.error("api:", error);
     return fail("UNKNOWN", "Ocurrió un error inesperado.");
   }
 };
