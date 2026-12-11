@@ -115,7 +115,7 @@ create table public.comprobantes (
 
 ## Emission flow
 
-**Server only**, next to the other endpoints that talk to token services: a new `facturacion` branch in the existing Netlify function (`netlify/functions/api.ts`, `config.path = "/api/*"`), reusing `netlify/lib/supabase.ts` + `netlify/lib/auth.ts` from `PROPOSED-EXPORTS.md` (same `Authorization: Bearer <access_token>` → `auth.getUser` → `usuarios` check, service role, every query filtered by `tenant_id`). A Supabase Edge Function is the fallback if the Netlify 10 s synchronous limit becomes a problem.
+**Server only**, next to the other endpoints that talk to token services: a new `facturacion` branch in the existing Netlify function (`netlify/functions/api.ts`, `config.path = "/api/*"`), reusing `netlify/lib/supabase.ts` + `netlify/lib/auth.ts` — the same session check the exportes branch uses (`Authorization: Bearer <access_token>` → `auth.getUser` → `usuarios`, service role, every query filtered by `tenant_id`). A Supabase Edge Function is the fallback if the Netlify 10 s synchronous limit becomes a problem.
 
 ```
 GET  /api/facturacion/configuracion          # any user of the tenant: settings + token_configurado, never the token
@@ -143,7 +143,7 @@ POST /api/facturacion/comprobantes/:id/anular # pending (step 5)
 - `moneda: 1`, `enviar_automaticamente_a_la_sunat: true`, `enviar_automaticamente_al_cliente: false` (no e-mail is captured today), `formato_de_pdf: "A5"`, `codigo_unico: "boleto-<id>"`.
 - One `items[]` line: `unidad_de_medida: "ZZ"` (service), `descripcion` = `"Transporte de pasajeros <origen> - <destino>, asiento <n>, <placa>"` (≤ 250), `cantidad: 1`, `valor_unitario` without IGV, `precio_unitario` with IGV, `subtotal`, `tipo_de_igv`, `igv`, `total`, `anticipo_regularizacion: false`.
 
-**Tax treatment — needs the accountant's word.** Today's ticket (`travel-ticket.tsx`) prints `OP.NO Gravada` and `IGV 0.00`, i.e. passenger transport is being sold as **exonerated**: `tipo_de_igv: 8`, `total_exonerada = total`, `porcentaje_de_igv: 0`, `total_gravada: 0`. Parcels (cargo) are a different service and are quoted with 18% (`tipo_de_igv: 1`). `PROPOSED-EXPORTS.md` assumes 18% for every ticket, which would make the printed ticket and the CPE disagree — this must be settled before the first real emission.
+**Tax treatment — needs the accountant's word.** Today's ticket (`travel-ticket.tsx`) prints `OP.NO Gravada` and `IGV 0.00`, i.e. passenger transport is being sold as **exonerated**: `tipo_de_igv: 8`, `total_exonerada = total`, `porcentaje_de_igv: 0`, `total_gravada: 0`. Parcels (cargo) are a different service and are quoted with 18% (`tipo_de_igv: 1`). `src/lib/contable/igv.ts` (which `/contable` and the exportes share) assumes 18% on every ticket, which would make the printed ticket and the CPE disagree — this must be settled before the first real emission.
 
 **Where the app triggers it:** `registrar-pasaje-modal.tsx` awaits `useCreateBoleto()`, which now returns the new id. In its `onSuccess`, when the operation was a sale (`PAGADO`) and the tenant config is `activo` + `emitir_automaticamente`, it fires `useEmitirComprobante()` without awaiting: the sale is already saved, so a provider outage only shows a warning and the comprobante is kept as `PENDIENTE`. Pending: `boletos-table.tsx` still needs the comprobante state as a tag, the "Reintentar emisión" action for `PENDIENTE`/`RECHAZADO`, and the links to PDF/XML/CDR.
 
@@ -168,7 +168,7 @@ POST /api/facturacion/comprobantes/:id/anular # pending (step 5)
 **Shared between app and server**
 
 - `src/shared/api/http.ts` — `apiAuth<T>(method, path, body)`: the session JWT in `Authorization`, same handling and `AppError` mapping as `apiAdmin`. The credentials of the provider never travel through here.
-- `src/lib/contable/igv.ts` (from `PROPOSED-EXPORTS.md`, pending) — `splitIgv(total)` / exoneration helper, imported by the ticket, the CPE body and `/contable`.
+- `src/lib/contable/igv.ts` (already in the repo) — `splitIgv(total)` / exoneration helper, imported by the ticket, the CPE body and `/contable`.
 
 **Feature code**, following `db → services → queries → components`:
 

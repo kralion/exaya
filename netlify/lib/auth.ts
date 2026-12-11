@@ -83,9 +83,9 @@ export async function caller(request: Request): Promise<Perfil> {
 }
 
 /**
- * Solo administradores de la empresa: los exportes (decisión #4 del
- * PROPOSED-EXPORTS.md) y la configuración de facturación son de la empresa. En
- * esta app `OWNER` y `ADMIN` son el mismo nivel (`src/lib/auth/roles.ts`).
+ * Solo administradores de la empresa: los exportes y la configuración de
+ * facturación son de la empresa. En esta app `OWNER` y `ADMIN` son el mismo
+ * nivel (`src/lib/auth/roles.ts`).
  */
 export function requireAdmin(perfil: Perfil): Perfil {
   if (perfil.rol !== "ADMIN" && perfil.rol !== "OWNER") {
