@@ -1,7 +1,8 @@
 # Proposed: send the travel ticket by email (and WhatsApp) with Nightmail
 
-**Status:** proposal only, nothing implemented. Companion to `PROPOSED-INVOICING.md`;
-same conventions (`netlify/lib/<dominio>/`, `src/shared/api/<dominio>/`,
+**Status:** implemented (steps 1–6 and 8). Step 7 (adjunto PDF y webhook de
+rebotes) sigue siendo fase 2. Companion to `PROPOSED-INVOICING.md`; same
+conventions (`netlify/lib/<dominio>/`, `src/shared/api/<dominio>/`,
 `features/<dominio>/`).
 
 ## What this covers

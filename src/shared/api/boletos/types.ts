@@ -34,6 +34,8 @@ export type BoletoDetalle = Pick<
   | "pasajero_dni"
   | "pasajero_nombres"
   | "pasajero_apellidos"
+  | "pasajero_email"
+  | "pasajero_telefono"
 > & {
   viaje: {
     salida: string;
@@ -54,6 +56,8 @@ export type BoletoInput = {
   pasajero_dni: string;
   pasajero_nombres: string;
   pasajero_apellidos: string;
+  pasajero_email?: string | null;
+  pasajero_telefono?: string | null;
   precio: number;
   destino: string;
 };

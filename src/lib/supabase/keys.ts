@@ -80,6 +80,12 @@ export const qk = {
   facturacion: {
     configuracion: ["facturacion", "configuracion"] as const,
   },
+  entregas: {
+    /** Canales que el servidor tiene configurados. */
+    canales: ["entregas", "canales"] as const,
+    /** Historial de entregas de un boleto, del más nuevo al más viejo. */
+    porBoleto: (boletoId: number) => ["entregas", "boleto", boletoId] as const,
+  },
   encomiendas: {
     all: ["encomiendas"] as const,
     detail: (id: number) => ["encomiendas", id] as const,

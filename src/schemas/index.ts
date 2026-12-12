@@ -13,6 +13,21 @@ export const boletoSchema = z.object({
   pasajero_dni: z.string().min(8).max(8),
   pasajero_nombres: z.string().default("No Registrado"),
   pasajero_apellidos: z.string(),
+  // Con el correo se envía el boleto al pasajero; el boleto puede no tenerlo.
+  pasajero_email: z
+    .string()
+    .trim()
+    .email("Correo inválido")
+    .max(254)
+    .optional()
+    .or(z.literal("")),
+  // El celular sólo lo usa WhatsApp: 9 dígitos, empieza con 9, y es opcional.
+  pasajero_telefono: z
+    .string()
+    .trim()
+    .regex(/^9\d{8}$/, "El celular debe tener 9 dígitos")
+    .optional()
+    .or(z.literal("")),
   precio: z.number().nonnegative().min(1),
 });
 

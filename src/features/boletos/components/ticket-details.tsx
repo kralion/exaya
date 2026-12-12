@@ -37,6 +37,12 @@ export const TravelTicketDetails = ({ id }: { id: number }) => {
         {boleto.pasajero_nombres} {boleto.pasajero_apellidos}
       </Descriptions.Item>
       <Descriptions.Item label="DNI">{boleto.pasajero_dni}</Descriptions.Item>
+      <Descriptions.Item label="Correo">
+        {boleto.pasajero_email ?? "—"}
+      </Descriptions.Item>
+      <Descriptions.Item label="Celular">
+        {boleto.pasajero_telefono ?? "—"}
+      </Descriptions.Item>
       <Descriptions.Item label="Ruta">
         {boleto.viaje.ruta.ciudad_origen} → {boleto.destino}
       </Descriptions.Item>

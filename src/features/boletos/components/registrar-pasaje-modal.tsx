@@ -6,6 +6,7 @@ import {
   useUpdateBoleto,
 } from "@/shared/api/boletos/queries";
 
+import { EnviarBoleto } from "./enviar-boleto";
 import { TravelTicketDetails } from "./ticket-details";
 import TravelTicketPrint from "./travel-ticket";
 import { useMessageStore } from "@/stores/message-store";
@@ -38,7 +39,7 @@ import { confirmDelete } from "@/components/common/confirm-delete";
 import { useSession } from "@/hooks/use-session";
 import type React from "react";
 import { useEffect, useRef, useState } from "react";
-import { BorderOutlined } from "@ant-design/icons";
+import { BorderOutlined, PhoneOutlined } from "@ant-design/icons";
 import type { z } from "zod";
 // eslint-disable-next-line @typescript-eslint/consistent-type-imports
 import { boletoSchema } from "@/schemas";
@@ -174,6 +175,8 @@ export const RegistrarPasajeModal = ({ viajeId }: { viajeId: number }) => {
       {
         ...values,
         usuario_id: session!.user.id,
+        pasajero_email: values.pasajero_email?.trim() || null,
+        pasajero_telefono: values.pasajero_telefono?.trim() || null,
         pasajero_dni: values.pasajero_dni.toString(),
         asiento: selectedSeat,
         estado: boletoStatus,
@@ -226,6 +229,8 @@ export const RegistrarPasajeModal = ({ viajeId }: { viajeId: number }) => {
         ...values,
         id: selectedBoleto!.id,
         usuario_id: session!.user.id,
+        pasajero_email: values.pasajero_email?.trim() || null,
+        pasajero_telefono: values.pasajero_telefono?.trim() || null,
         pasajero_dni: values.pasajero_dni.toString(),
         asiento: selectedSeat,
         estado: boletoStatus,
@@ -271,6 +276,11 @@ export const RegistrarPasajeModal = ({ viajeId }: { viajeId: number }) => {
     if (selectedBoleto?.id) {
       form.setFieldsValue({
         pasajero_dni: boletoSingle?.response?.pasajero_dni,
+        pasajero_email: boletoSingle?.response?.pasajero_email,
+        // El CHECK guarda E.164: el campo pide los 9 dígitos.
+        pasajero_telefono: boletoSingle?.response?.pasajero_telefono
+          ?.replace(/\D/g, "")
+          .slice(-9),
         precio: boletoSingle?.response?.precio,
         estado: boletoSingle?.response?.estado,
         destino: boletoSingle?.response?.destino,
@@ -460,6 +470,11 @@ export const RegistrarPasajeModal = ({ viajeId }: { viajeId: number }) => {
                   <Button type="primary" onClick={handlePrint}>
                     Imprimir
                   </Button>
+                  <EnviarBoleto
+                    boletoId={selectedBoleto.id}
+                    email={boletoSingle?.response?.pasajero_email}
+                    telefono={boletoSingle?.response?.pasajero_telefono}
+                  />
                   <Button
                     loading={isLoadingAnularBoleto}
                     danger
@@ -559,6 +574,38 @@ export const RegistrarPasajeModal = ({ viajeId }: { viajeId: number }) => {
                 type="number"
                 maxLength={8}
                 className={styles.full}
+              />
+            </Form.Item>
+
+            <Form.Item
+              name="pasajero_email"
+              label="Correo del pasajero"
+              rules={[{ type: "email", message: "Correo inválido" }]}
+            >
+              <Input
+                style={{ width: 320 }}
+                maxLength={254}
+                placeholder="opcional"
+              />
+            </Form.Item>
+
+            <Form.Item
+              name="pasajero_telefono"
+              label="Celular del pasajero"
+              // 9 dígitos: el E.164 con `+51` lo arma `db.ts` al guardar.
+              normalize={(valor: string) => valor.replace(/\D/g, "")}
+              rules={[
+                {
+                  pattern: /^9\d{8}$/,
+                  message: "El celular debe tener 9 dígitos y empezar con 9",
+                },
+              ]}
+            >
+              <Input
+                addonBefore={<PhoneOutlined />}
+                style={{ width: 320 }}
+                maxLength={9}
+                placeholder="opcional"
               />
             </Form.Item>
 

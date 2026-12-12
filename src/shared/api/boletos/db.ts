@@ -24,6 +24,18 @@ import type {
 const CON_RELACIONES =
   "*,viaje:viajes(*,ruta:rutas(*),usuario:usuarios(*,sede:sedes(*)))";
 
+/**
+ * `9xxxxxxxx` → `+519xxxxxxxx`; vacío → `null`.
+ *
+ * El CHECK de la columna exige E.164 con el `+`, y el formulario sólo pide los
+ * 9 dígitos: la conversión va aquí, donde se escribe la fila.
+ */
+const telefonoE164 = (telefono: string | null | undefined): string | null => {
+  const limpio = (telefono ?? "").trim();
+  if (!limpio) return null;
+  return /^9\d{8}$/.test(limpio) ? `+51${limpio}` : limpio;
+};
+
 export async function fetchBoletos(): Promise<BoletoConRelaciones[]> {
   const { data, error } = await getSupabase()
     .from("boletos")
@@ -40,7 +52,7 @@ export async function fetchBoletoById(
   const { data, error } = await getSupabase()
     .from("boletos")
     .select(
-      "id,codigo,asiento,destino,precio,metodo_pago,estado,fecha_registro,pasajero_dni,pasajero_nombres,pasajero_apellidos,viaje:viajes(salida,ruta:rutas(ciudad_origen)),usuario:usuarios(nombres,sede:sedes(agencia_ubicacion))"
+      "id,codigo,asiento,destino,precio,metodo_pago,estado,fecha_registro,pasajero_dni,pasajero_nombres,pasajero_apellidos,pasajero_email,pasajero_telefono,viaje:viajes(salida,ruta:rutas(ciudad_origen)),usuario:usuarios(nombres,sede:sedes(agencia_ubicacion))"
     )
     .eq("id", id)
     .maybeSingle();
@@ -118,7 +130,11 @@ export async function insertBoleto(
   const tenantId = useAuthStore.getState().user?.tenantId;
   const { data, error } = await getSupabase()
     .from("boletos")
-    .insert({ ...input, tenant_id: tenantId } as TablesInsert<"boletos">)
+    .insert({
+      ...input,
+      pasajero_telefono: telefonoE164(input.pasajero_telefono),
+      tenant_id: tenantId,
+    } as TablesInsert<"boletos">)
     .select("id, codigo")
     .single();
 
@@ -132,7 +148,10 @@ export async function patchBoleto(
 ): Promise<void> {
   const { error } = await getSupabase()
     .from("boletos")
-    .update(input)
+    .update({
+      ...input,
+      pasajero_telefono: telefonoE164(input.pasajero_telefono),
+    })
     .eq("id", id);
   if (error) throw toAppError(error);
 }

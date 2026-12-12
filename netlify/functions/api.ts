@@ -1,7 +1,8 @@
 /**
  * Superficie pública sin sesión (sólo lecturas) más las ramas autenticadas de
- * exportes (PDF/XLSX de manifiestos, boletos y cierre del contador) y de
- * facturación electrónica (configuración por empresa y emisión del comprobante).
+ * exportes (PDF/XLSX de manifiestos, boletos y cierre del contador), de
+ * facturación electrónica (configuración por empresa y emisión del comprobante) y
+ * de entregas (envío del boleto al pasajero y su historial).
  *
  * Las operaciones públicas no pueden ir por PostgREST desde el navegador porque `anon` no
  * tiene grants en `public` (§5.1 del plan). Las compras y registros van por PostgREST con
@@ -11,6 +12,7 @@
  * de tRPC, para que el cliente sólo cambie de transporte y no de forma.
  */
 import { serviceClient } from "../lib/supabase";
+import { entregas } from "../lib/entregas/router";
 import { facturacion } from "../lib/facturacion/router";
 import {
   ApiError,
@@ -638,6 +640,13 @@ export default async (request: Request) => {
     // el token del proveedor nunca llega al navegador.
     if (segments[0] === "facturacion") {
       return await facturacion(request, segments.slice(1));
+    }
+
+    // ── Entregas: envío del boleto al pasajero y su historial ──
+    // La clave del proveedor de correos vive en el entorno del servidor: el
+    // navegador sólo manda el id del boleto y, si falta, el correo.
+    if (segments[0] === "entregas") {
+      return await entregas(request, segments.slice(1));
     }
 
     return fail("NOT_FOUND", "Ruta no encontrada");
